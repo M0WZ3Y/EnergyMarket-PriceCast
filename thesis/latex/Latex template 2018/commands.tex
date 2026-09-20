@@ -70,6 +70,18 @@
 \usepackage{verbatim}
 \makeindex
 \usepackage{sectsty}
+% TikZ برای شکل مفهومیِ جایگاه ادبیات در بخش ۲-۹. پیش از xepersian بارگذاری
+% می‌شود؛ محتوای فارسیِ داخل شکل با \rl{} راست‌چین می‌گردد.
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+
+% ترازِ راست‌چین در متنی که واژه‌های لاتینِ بلند (درونِ \lr{}) دارد، به‌آسانی
+% به‌هم می‌ریزد: آن واژه‌ها شکسته نمی‌شوند، پس تِک ناچار فاصله‌ی میان‌کلمه‌ای را
+% بیش از حد باز می‌کند. سه تنظیم زیر به تِک اجازه می‌دهد سطرِ کمی بدتر اما
+% یکدست‌تری را بپذیرد، به‌جای آنکه فاصله‌ها را بکشد.
+\tolerance=2000
+\emergencystretch=3em
+\hbadness=2000
 % فراخوانی بسته زی‌پرشین و تعریف قلم فارسی و انگلیسی
 \usepackage{xepersian}%[extrafootnotefeatures]
 \SepMark{-}

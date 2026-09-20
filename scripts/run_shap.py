@@ -89,6 +89,85 @@ BEESWARM_HOUR = 18
 
 ATTRIBUTION = "Data: Lago et al. (2021) open EPEX-DE benchmark via epftoolbox."
 
+# --------------------------------------------------------------------------
+# Persian figure labels (thesis review, 2026-09-20)
+# --------------------------------------------------------------------------
+# The examiner asked that the axis/legend labels carry standard power-
+# engineering terms instead of the raw python identifiers (exog_2_D0_h17 and
+# friends). Matplotlib cannot shape Arabic-script text on its own, so the
+# labels go through arabic_reshaper + python-bidi and are drawn in B Nazanin,
+# the same face the thesis body uses.
+#
+# This affects LABELS ONLY. No cached SHAP value, no model and no number is
+# touched; `--figures-only` redraws from the committed cache.
+PERSIAN_FIGURES = True
+# Tahoma, not B Nazanin: the figure labels mix Persian with Latin identifiers
+# and dates, and B Nazanin carries no Latin glyphs (the same gap that produces
+# the thesis's "Missing character" warnings). Tahoma covers both scripts.
+PERSIAN_FONT_CANDIDATES = ("Tahoma", "B Nazanin", "DejaVu Sans")
+
+_GROUP_FA = {
+    "price_D-1": "قیمت محقق‌شده روز قبل",
+    "price_D-2": "قیمت محقق‌شده دو روز قبل",
+    "price_D-3": "قیمت محقق‌شده سه روز قبل",
+    "price_D-7": "قیمت محقق‌شده هفت روز قبل",
+    "exog_1_D0": "پیش‌بینی بار مصرفی - روز هدف",
+    "exog_1_D-1": "پیش‌بینی بار مصرفی - روز قبل",
+    "exog_1_D-7": "پیش‌بینی بار مصرفی - هفت روز قبل",
+    "exog_2_D0": "پیش‌بینی تولید تجدیدپذیر - روز هدف",
+    "exog_2_D-1": "پیش‌بینی تولید تجدیدپذیر - روز قبل",
+    "exog_2_D-7": "پیش‌بینی تولید تجدیدپذیر - هفت روز قبل",
+    "dow": "متغیر روزهای هفته",
+}
+
+
+def _fa(text: str) -> str:
+    """Persian label passthrough.
+
+    Deliberately a no-op. Matplotlib's text stack already does BOTH Arabic
+    shaping (joined letter forms) and the bidi reordering for these labels,
+    provided the font carries the glyphs -- verified 2026-09-20 by rendering
+    the same string four ways. Running it through arabic_reshaper +
+    python-bidi's get_display() reorders it a SECOND time and the label comes
+    out mirrored, which is what the first regenerated figures showed.
+
+    Kept as a named hook so the intent is visible at each call site and so a
+    renderer that does need pre-shaping can be handled in one place.
+    """
+    return text
+
+
+def _fa_feature(name: str) -> str:
+    """Translate one feature identifier to its Persian engineering name.
+
+    Handles both the family form (`exog_2_D0`) and the per-hour form
+    (`exog_2_D0_h17`), which the beeswarm uses.
+    """
+    base, hour = name, None
+    if "_h" in name:
+        head, _, tail = name.rpartition("_h")
+        if tail.isdigit():
+            base, hour = head, int(tail)
+    label = _GROUP_FA.get(base)
+    if label is None:
+        return _fa(name)
+    if hour is not None:
+        label = f"{label} - ساعت {hour}"
+    return _fa(label)
+
+
+def _apply_persian_font() -> None:
+    if not PERSIAN_FIGURES:
+        return
+    import matplotlib.font_manager as fm
+
+    available = {f.name for f in fm.fontManager.ttflist}
+    chosen = [n for n in PERSIAN_FONT_CANDIDATES if n in available]
+    if chosen:
+        plt.rcParams["font.family"] = "sans-serif"
+        plt.rcParams["font.sans-serif"] = chosen
+        plt.rcParams["axes.unicode_minus"] = False
+
 
 def _rel(path: Path) -> str:
     try:
@@ -412,14 +491,15 @@ def _order(series: pd.Series) -> pd.Series:
 
 def figure_global_importance(splits: pd.DataFrame, facts: dict) -> None:
     imp = _order(splits["hourly_all"])
-    fig, ax = plt.subplots(figsize=(7, 4.5))
-    ax.barh(imp.index, imp.to_numpy(), color="#2b6cb0")
-    ax.set_xlabel("Mean |SHAP| (EUR/MWh), averaged over the 24 hourly models")
-    ax.set_ylabel("Feature family")
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    ax.barh([_fa_feature(i) for i in imp.index], imp.to_numpy(), color="#2b6cb0")
+    ax.set_xlabel(_fa("میانگین قدرمطلق مقدار شپلی (یورو بر مگاوات‌ساعت)"))
+    ax.set_ylabel(_fa("خانواده‌ی ویژگی"))
     ax.set_title(
-        f"Global feature importance, hourly LightGBM (static fit)\n"
-        f"{facts['n_test_days']} unseen test days "
-        f"({facts['test_start']} to {facts['test_end']})",
+        _fa("اهمیت سراسری ویژگی‌ها - مدل ساعتی")
+        + f"\n{facts['n_test_days']} "
+        + _fa("روز آزمون دیده‌نشده")
+        + f" ({facts['test_start']} / {facts['test_end']})",
         fontsize=11,
     )
     ax.grid(axis="x", alpha=0.3)
@@ -432,16 +512,17 @@ def figure_beeswarm(beeswarm: pd.DataFrame, beeswarm_data: pd.DataFrame, facts: 
     expl = shap.Explanation(
         values=beeswarm.to_numpy(),
         data=beeswarm_data.to_numpy(),
-        feature_names=list(beeswarm.columns),
+        feature_names=[_fa_feature(c) for c in beeswarm.columns],
     )
     shap.plots.beeswarm(expl, max_display=20, show=False)
     fig = plt.gcf()
-    fig.set_size_inches(7.5, 6)
+    fig.set_size_inches(9, 6.5)
     ax = plt.gca()
-    ax.set_xlabel("SHAP value (EUR/MWh)")
+    ax.set_xlabel(_fa("مقدار شپلی (یورو بر مگاوات‌ساعت)"))
     ax.set_title(
-        f"Feature attributions at hour {facts['beeswarm_hour']:02d} (evening peak)\n"
-        f"top 20 individual features, {facts['n_test_days']} unseen test days"
+        _fa(f"سهم ویژگی‌ها در ساعت {facts['beeswarm_hour']:02d} (اوج عصرگاهی)")
+        + "\n"
+        + _fa(f"بیست ویژگی برتر، {facts['n_test_days']} روز آزمون دیده‌نشده")
     )
     _savefig(fig, FIG_DIR / "11_shap_beeswarm_hourly.png")
 
@@ -453,15 +534,16 @@ def figure_hour_profile(by_hour: pd.DataFrame, facts: dict) -> None:
     ax.set_xticks(range(len(ordered.columns)))
     ax.set_xticklabels([f"{h:02d}" for h in ordered.columns], fontsize=8)
     ax.set_yticks(range(len(ordered.index)))
-    ax.set_yticklabels(ordered.index, fontsize=9)
-    ax.set_xlabel("Target hour of day")
-    ax.set_ylabel("Feature family")
+    ax.set_yticklabels([_fa_feature(i) for i in ordered.index], fontsize=9)
+    ax.set_xlabel(_fa("ساعت روز هدف"))
+    ax.set_ylabel(_fa("خانواده‌ی ویژگی"))
     ax.set_title(
-        "Which features matter at which hour — hourly LightGBM\n"
-        f"{facts['n_test_days']} unseen test days"
+        _fa("کدام ویژگی در کدام ساعت اهمیت دارد - مدل ساعتی")
+        + f"\n{facts['n_test_days']} "
+        + _fa("روز آزمون دیده‌نشده")
     )
     cbar = fig.colorbar(im, ax=ax)
-    cbar.set_label("Mean |SHAP| (EUR/MWh)")
+    cbar.set_label(_fa("میانگین قدرمطلق مقدار شپلی"))
     _savefig(fig, FIG_DIR / "12_shap_hour_profile.png")
 
 
@@ -517,11 +599,11 @@ def figure_waterfall(waterfall: pd.DataFrame, facts: dict) -> None:
         values=waterfall["shap_value"].to_numpy(),
         base_values=facts["daily_expected_value"],
         data=waterfall["feature_value"].to_numpy(),
-        feature_names=list(waterfall.index),
+        feature_names=[_fa_feature(i) for i in waterfall.index],
     )
     shap.plots.waterfall(expl, max_display=15, show=False)
     fig = plt.gcf()
-    fig.set_size_inches(8, 5.5)
+    fig.set_size_inches(9.5, 5.5)
     # The title states the miss, it does not hide it. On the most extreme day
     # of the test period the direct-daily model reaches only a fraction of the
     # realized baseload, and a figure that quoted the actual value while the
@@ -588,6 +670,7 @@ def export_table(splits: pd.DataFrame, facts: dict) -> None:
 
 
 def make_figures() -> None:
+    _apply_persian_font()
     by_hour, splits, beeswarm, beeswarm_data, waterfall, facts = load_cache()
     figure_global_importance(splits, facts)
     figure_beeswarm(beeswarm, beeswarm_data, facts)

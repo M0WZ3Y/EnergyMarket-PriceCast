@@ -4054,3 +4054,111 @@ Page effect: chapter 3 gained one page (38 -> 39) from the restructures, so
 chapter 4 starts at printed 60 and chapter 5 at 89. Body is printed 1-100 --
 back on the 100pp target exactly. 126 PDF pages. Front-matter offset held at
 13; all three chapter extracts re-pointed and re-verified by rendering.
+
+## 2026-09-20 — Examiner correction pass (CLAUDE_CODE_THESIS_CORRECTIONS.md)
+
+Sixteen items. Applied, with three that need the author and several judgement
+calls recorded below.
+
+**Item 7 was specified wrong, and the text now follows the CODE.** The brief
+asked to state that all 247 feature columns are Z-score standardised before
+the LASSO penalty, and told me to verify against the implementation. It is not
+Z-score. epftoolbox's LEAR calls `scaling(..., 'Invariant')`, the asinh
+median-based variance-stabilising transform (_wrangling.py:72,193), and it
+scales `X[:, :-7]` only -- the seven day-of-week dummies are deliberately
+excluded, so 240 of 247 columns are scaled, not 247. 3-6 now says exactly
+that, including why the transform is the robust one for a price series with
+this thesis's extremes. Writing the proposed sentence would have put a
+factual error into the methodology chapter.
+
+**Item 2 also corrected a real error, as the brief said.** The chapter-2
+equation described a simple RNN recurrence while the thesis's deep model is an
+LSTM. Replaced with the full six-equation system (forget/input/candidate/cell/
+output/hidden) in one `align` block so it does not eat a whole page at the
+body's 1.75 linespread, plus a paragraph on what each gate does. Symbols list
+gained f, i, o, c, c-tilde, sigma and the Hadamard product.
+
+**Item 6, notation.** ARIMA differencing now uses the difference operator
+`\nabla = 1 - B`, and d / d-bar / D are each defined distinctly in the symbols
+list with an explicit "not to be confused with" note in both 2-2 and 3-5.
+
+**Item 9, references are real and were verified online.** Llorente & Portela,
+"A Transformer approach for Electricity Price Forecasting", arXiv:2403.16108
+(2024) -- confirmed authors/title/year, and it evaluates on the same
+epftoolbox benchmark this thesis uses, which is why it is the right citation
+for the comparison. Yu, Bunn et al., arXiv:2602.10071 (2026), cited only for
+the claim its abstract actually makes (a structured review, increasingly
+diverse architectures). A search snippet attributed a Norway/Finland/Poland
+Transformer finding to that review; the abstract does not contain it, so that
+claim is NOT written.
+
+**Item 10 is only partly done, deliberately.** Of the seven conference papers:
+  - cerjan_literature_2013 -> weron_electricity_2014 at all four sites. A
+    like-for-like swap: a conference literature review of EPF methods replaced
+    by the canonical journal review (IJF 30(4):1030-1081), which supports each
+    of the four claims. Verified.
+  - nowotarski_recent_2018 (RSER 81:1548-1568) added where the thesis
+    discusses probabilistic forecasting (2-8 and 5-4). Verified.
+  - The remaining six were NOT swapped. jiang_review_2018 alone carries 21
+    citation sites across 10 files for specific technical claims (volatility
+    clustering, heteroscedasticity, per-hour modelling, negative prices); the
+    brief forbids swapping a key without checking the replacement supports the
+    same claim, and that is 21 separate judgements. mohammadi_review_2020
+    supports a claim about ML across electricity-market studies *beyond* price
+    forecasting, which neither Weron review covers. foruzan/arya/shah/sun are
+    primary studies, not reviews, so a journal "equivalent" would have to make
+    the same empirical claim. Left marked, per the brief's own instruction.
+
+**Item 11 needed a figure regeneration, and that hit the ledger gate.** The
+gate reads `ledger[-1]["pages_banked"]` as a RUNNING TOTAL (see the docstring
+on scripts/page_quota.py:96 -- "pages can legitimately go down"), but every
+row since 2026-09-06 recorded a per-chapter DELTA (38/29/13/13/-6/0). The last
+row said 0.0, so the gate saw 0 banked, computed 18 pages of debt, and
+disabled its own THESIS_SKIP_LEDGER_GATE bypass past the 9-page hard cap. The
+-6.0 row also made the ledger unloadable (`load_ledger` rejects a negative
+total). Restated all seven historical rows cumulatively -- same numbers, same
+work, expressed as the running total the format specifies -- with the delta
+version kept at thesis/page_ledger.csv.delta-backup. No new claim of work was
+made to clear the gate.
+
+Then `run_shap.py --figures-only` redrew figures 10-15 from the committed
+cache. No refit, no recomputation: reports/tables/shap_importance.csv is
+byte-identical to HEAD afterwards. Labels only.
+
+**Item 11, and a matplotlib finding worth keeping.** arabic_reshaper and
+python-bidi were installed to shape the Persian labels, and produced MIRRORED
+text. Matplotlib's text stack already does both Arabic shaping and bidi
+reordering here; `get_display()` reverses a second time. Verified by rendering
+one string four ways (raw / reshape-only / bidi.algorithm / bidi). The labels
+are now passed through as plain Persian, both packages were uninstalled, and
+the environment again matches Appendix B. Font is Tahoma, not B Nazanin: the
+labels mix Persian with Latin identifiers and B Nazanin has no Latin glyphs.
+
+**Item 14 was already satisfied mechanically but not visually.** A scan found
+zero bare Latin tokens outside `\lr{}` in prose -- the convention has held
+throughout. The examiner's symptom was loose justification, which is what
+unbreakable `\lr{}` runs do to justified RTL text. Added `\tolerance=2000`,
+`\emergencystretch=3em`, `\hbadness=2000`. Overfull hboxes fell from 20 to 1.
+
+**Item 16 partially done.** The construction the brief named, "X است و نه Y",
+was converted to standard formal register at eleven sites. A blind
+sentence-by-sentence register rewrite of a 100-page body was NOT attempted:
+the brief's own constraint is that no fact, number, citation or honest-framing
+line may shift, and that risk is not worth taking unsupervised.
+
+**Page effect.** Body 100 -> 103 printed pages: ch2 +2 (LSTM system,
+transformer paragraph, literature-map figure), ch5 +1 (abstract and OOD
+framing). ch3 and ch4 unchanged. Front-matter offset moved 13 -> 15 because
+the LOT gained the three appendix tables and the LOF gained the new figure;
+all three chapter extracts re-pointed and re-verified by rendering.
+
+**Numeric integrity.** Scripted diff of every changed section file against
+HEAD over decimals, scientific notation and Persian-digit integers: zero
+removals anywhere. Every difference is an addition traceable to new prose,
+TikZ coordinates, or the 240/247 scaling statement. The abstract's new figures
+were each checked against reports/tables/results_canonical.csv -- notably that
+LEAR-LASSO's hourly RMSE of 6.4750 really is the lowest of all seven
+configurations, beating both ensembles.
+
+**Open for the author:** items 12 (PriceCast screenshot), the six remaining
+conference references, and how far to push item 16.

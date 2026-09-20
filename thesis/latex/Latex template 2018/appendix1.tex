@@ -1,29 +1,122 @@
+% appendix1.tex
+%  Replaces the AUTthesis template's Maple/differential-geometry sample
+%  appendix, which had nothing to do with this thesis.
+%  Two appendices, both read straight from the repository:
+%   A: configs/tuned/*.yaml  (Optuna best hyperparameters, 50 trials, seed 42)
+%   B: installed package versions, verified from the project venv on 2026-09-20
+%  Rules: decimals in \lr{}; integers Persian; every table cell in \lr{}.
+
 \chapter*{‌پیوست}
 \markboth{پیوست}{}
 \addcontentsline{toc}{chapter}{پیوست}
-موضوعات مرتبط با متن گزارش پایان نامه كه در يكی از گروه‌های زير قرار می‌گيرد، در بخش پيوست‌ها آورده شوند:
-\begin{enumerate}
-\item  اثبات های رياضی يا عمليات رياضی طولانی‌.‌
-\item داده و اطلاعات نمونه (های) مورد مطالعه (\lr{Case Study}) چنانچه طولانی باشد‌.‌
-\item نتايج كارهای ديگران چنانچه نياز به تفصيل باشد‌.‌
-\item مجموعه تعاريف متغيرها و پارامترها، چنانچه طولانی بوده و در متن به انجام نرسيده باشد‌.‌
-\end{enumerate}
-% براي شماره‌گذاري روابط، جداول و اشكال موجود در پيوست‌ از ساختار متفاوتي نسبت به متن اصلي استفاده مي‌شود كه در زير به‌عنوان نمونه نمايش داده شده‌است. 
-% \begin{equation}
-%F=ma
-%\end{equation}
-\section*{کد میپل }
-\begin{latin}
-\begin{verbatim}
 
-with(DifferentialGeometry):
-with(Tensor):
-DGsetup([x, y, z], M)
-																	frame name: M
-a := evalDG(D_x)
-																	D_x
-b := evalDG(-2 y z D_x+2 x D_y/z^3-D_z/z^2)
+\section*{پیوست الف: ابرپارامترهای بهینه‌ی خروجی \lr{Optuna}}
 
+ابرپارامترهای زیر خروجیِ جست‌وجوی \lr{Optuna} با ۵۰ آزمایش به‌ازای هر مدل‌اند.
+جست‌وجو بر پنجره‌ی اعتبارسنجیِ ۵ ژانویه‌ی ۲۰۱۵ تا ۳ ژانویه‌ی ۲۰۱۶ انجام شده است
+\lr{—} یعنی اکیداً پیش از آغاز دوره‌ی آزمون \lr{—} و برازشِ هر آزمایش بر پنجره‌ی
+۱۶ ژانویه‌ی ۲۰۱۲ تا ۴ ژانویه‌ی ۲۰۱۵ صورت گرفته است. بذر نمونه‌گیر در همه‌ی
+اجراها ۴۲ است. ستون آخر، خطای مطلق میانگین بر همان پنجره‌ی اعتبارسنجی است و نه
+بر دوره‌ی آزمون؛ اعداد دوره‌ی آزمون تنها در فصل چهارم می‌آیند.
 
-\end{verbatim}
-\end{latin}
+دو مدل دیگرِ پژوهش ابرپارامترِ تنظیم‌شده‌ی دستی ندارند: مدل ساده هیچ پارامتری
+برازش نمی‌کند، و \lr{LEAR-LASSO} ضریب جریمه‌ی خود را در هر بازبرازش با معیار
+اطلاعات آکائیکه از نو انتخاب می‌کند (\cref{sec:3-6}). مرتبه‌های \lr{SARIMAX} نیز
+مطابق \cref{sec:3-6} ثابت و از پیش تعیین‌شده‌اند.
+
+\begin{table}[htbp]
+\centering
+\caption{ابرپارامترهای بهینه‌ی \lr{LightGBM} برای دو افق، خروجیِ ۵۰ آزمایش
+\lr{Optuna} با بذر ۴۲.}
+\label{tab:app-lgbm-params}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrr}
+\toprule
+ابرپارامتر & افق ساعتی & افق روزانه \\
+\midrule
+\lr{objective} & \lr{regression\_l1} & \lr{regression\_l1} \\
+\lr{n\_estimators} & \lr{963} & \lr{776} \\
+\lr{learning\_rate} & \lr{0.024499} & \lr{0.010034} \\
+\lr{num\_leaves} & \lr{15} & \lr{167} \\
+\lr{min\_child\_samples} & \lr{11} & \lr{27} \\
+\lr{feature\_fraction} & \lr{0.542000} & \lr{0.774926} \\
+\lr{bagging\_fraction} & \lr{0.513197} & \lr{0.812532} \\
+\lr{bagging\_freq} & \lr{3} & \lr{1} \\
+\lr{lambda\_l1} & \lr{0.316355} & \lr{8.292e-06} \\
+\lr{lambda\_l2} & \lr{7.039e-08} & \lr{3.129e-04} \\
+\midrule
+\lr{MAE} اعتبارسنجی & \lr{3.7316} & \lr{2.6103} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{ابرپارامترهای بهینه‌ی \lr{LSTM} برای دو افق، خروجیِ ۵۰ آزمایش
+\lr{Optuna} با بذر ۴۲.}
+\label{tab:app-lstm-params}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrr}
+\toprule
+ابرپارامتر & افق ساعتی & افق روزانه \\
+\midrule
+\lr{units} & \lr{29} & \lr{61} \\
+\lr{epochs} & \lr{47} & \lr{100} \\
+\lr{batch\_size} & \lr{32} & \lr{64} \\
+\lr{learning\_rate} & \lr{0.000832} & \lr{0.002426} \\
+\midrule
+\lr{MAE} اعتبارسنجی & \lr{3.6960} & \lr{2.8965} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{پیوست ب: بسته‌های نرم‌افزاری و محیط اجرای پایتون}
+
+جدول زیر نسخه‌ی دقیق بسته‌هایی را می‌آورد که نتایج این پایان‌نامه با آن‌ها تولید
+شده است. نسخه‌ها از محیط مجازیِ خودِ پروژه خوانده شده‌اند، نه از فایل
+\lr{requirements}؛ زیرا آن فایل تنها نام بسته‌ها را قید می‌کند و آنچه برای
+بازتولید اهمیت دارد، نسخه‌ای است که واقعاً اجرا شده است. مفسر پایتون نسخه‌ی
+\lr{3.11.9} است.
+
+\begin{table}[htbp]
+\centering
+\caption{بسته‌های نرم‌افزاری محیط اجرا و نسخه‌های تثبیت‌شده‌ی آن‌ها.}
+\label{tab:app-packages}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{llp{6.2cm}}
+\toprule
+بسته & نسخه & نقش در پژوهش \\
+\midrule
+\lr{python} & \lr{3.11.9} & مفسر \\
+\lr{numpy} & \lr{2.4.6} & محاسبات عددی \\
+\lr{pandas} & \lr{3.0.3} & ساخت و اداره‌ی ماتریس ویژگی \\
+\lr{scipy} & \lr{1.17.1} & توابع آماری \\
+\lr{scikit-learn} & \lr{1.9.0} & لاسو و ابزارهای پیش‌پردازش \\
+\lr{statsmodels} & \lr{0.14.6} & \lr{SARIMAX} و تصحیح \lr{HAC} \\
+\lr{lightgbm} & \lr{4.6.0} & مدل درختی تقویت‌شده \\
+\lr{tensorflow} & \lr{2.21.0} & شبکه‌ی \lr{LSTM} \\
+\lr{optuna} & \lr{4.9.0} & تنظیم ابرپارامتر \\
+\lr{shap} & \lr{0.51.0} & تحلیل تفسیرپذیری (\cref{sec:4-6}) \\
+\lr{epftoolbox} & \lr{1.0} & پیاده‌سازی مرجع \lr{LEAR} و سنجه‌ها \\
+\lr{matplotlib} & \lr{3.11.0} & رسم شکل‌ها \\
+\lr{seaborn} & \lr{0.13.2} & رسم شکل‌ها \\
+\lr{plotly} & \lr{6.8.0} & نمودارهای تعاملی ابزار \\
+\lr{streamlit} & \lr{1.58.0} & رابط کاربری \lr{PriceCast} (\cref{sec:5-3}) \\
+\lr{holidays} & \lr{0.99} & تقویم تعطیلات \\
+\lr{pyyaml} & \lr{6.0.3} & خواندن فایل‌های پیکربندی \\
+\lr{requests} & \lr{2.34.2} & دریافت یک‌باره‌ی داده‌ی زنده \\
+\lr{loguru} & \lr{0.7.3} & ثبت رویداد \\
+\lr{openpyxl} & \lr{3.1.5} & خروجی جدول \\
+\lr{pytest} & \lr{9.1.1} & آزمون‌های نشت و یکپارچگی \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+بذر تصادفی در سراسر پژوهش برابر ۴۲ است و در هر سه لایه‌ی \lr{numpy}،
+\lr{tensorflow} و \lr{optuna} تنظیم می‌شود. با این‌همه، بازتولیدِ بیت‌به‌بیتِ
+\lr{SARIMAX} میان نصب‌های متفاوتِ کتابخانه‌های جبر خطی تضمین‌شدنی نیست؛ به همین
+دلیل پیش‌بینی‌های آن مدل در مخزن نگهداری می‌شود تا نتایج تثبیت‌شده مستقل از
+محیط قابل وارسی بماند.
