@@ -7,3 +7,4 @@ date,pages_banked,note
 2026-09-09,87.0,"Spacing pass: removed six pages wasted on stranded lines (form-page bullet, abstract keywords, TOC/LOF/LOT tails, glossary tails, thesis final line). Body now printed 1-99; 125 PDF pages."
 2026-09-10,87.0,"Polish pass: defense date شهریور ۱۴۰۵; symbols list expanded 4->30 entries (one page); 2-5 ensemble equation harmonized to (m,M,p-hat); style diversification. Body still exactly 100pp (ch3 21-59, ch4 60-88, ch5 89-100); 126 PDF pages."
 2026-09-20,103.0,"Examiner correction pass: new appendix (Optuna hyperparameters + environment), full LSTM equation system, transformer discussion, literature-map figure, LASSO scaling paragraph, rewritten FA/EN abstracts. Body printed 1-103."
+2026-09-21,104.0,"Examiner actions 1-3: PriceCast figure regenerated (legible, metrics row visible, 300 DPI); jiang_review_2018 and cerjan retired to journal sources; register formalisation pass. Body printed 1-104."

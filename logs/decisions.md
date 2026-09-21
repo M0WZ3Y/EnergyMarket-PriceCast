@@ -4162,3 +4162,82 @@ configurations, beating both ensembles.
 
 **Open for the author:** items 12 (PriceCast screenshot), the six remaining
 conference references, and how far to push item 16.
+
+## 2026-09-21 — Examiner actions 1-3
+
+**Action 1: figure 5-1 regenerated.** The app was run again and captured with
+the sidebar hidden (explicitly permitted), the base font raised to 18px and the
+content column narrowed, so the label text occupies far more of the image width
+than before -- which, not DPI, was the real cause of the illegibility. The old
+file was already 300 DPI at 2700px wide; it simply showed too much UI. The new
+capture is 909x1327 at 300 DPI, portrait, so 5-3 now sizes it with
+width=0.62\textwidth rather than 0.95.
+
+Two traps on the way, both worth recording. First, the viewport is ~740px and
+the page is ~1390px, so a single screenshot cannot hold it; the figure is two
+captures stitched by brute-force row alignment (match error 0.60/255, printed
+by the stitcher) rather than by arithmetic about scroll offsets. Second, an
+earlier attempt used Plotly.relayout to shrink the chart and silently DROPPED
+the forecast trace -- the y-range was still [13, 320] but the SVG clip desynced
+from the container. That version was discarded. The final capture touches no
+Plotly state at all.
+
+**Action 2: two conference keys retired, five flagged.**
+  RETIRED
+  - cerjan_literature_2013 (Eurocon 2013) -> weron_electricity_2014,
+    IJF 30(4):1030-1081. Four sites, like-for-like: a conference EPF literature
+    review replaced by the canonical journal EPF review.
+  - jiang_review_2018 (ICARCV 2018) -> fifteen sites, mapped claim by claim:
+      * price characteristics (volatility, spikes, heteroscedasticity,
+        multiple seasonality), no-single-best-method, the linearity limitation,
+        and forecast combination -> weron_electricity_2014
+      * "each hour of the day behaves differently", i.e. the per-hour
+        modelling decision -> ziel_weron_2018, Energy Economics 70:396-420,
+        which is precisely the univariate-vs-multivariate question
+      * the statistical-to-AI trend of the literature -> lago_forecasting_2021
+      * tree ensembles / deep families as the dominant non-linear pair ->
+        oconnor_review_2025, which already co-cited those two sites
+  ADDED and used: uniejewski_automated_2016, Energies 9(8):621, cited in 3-6
+  where LASSO variable selection and shrinkage is discussed.
+  All four new keys were verified by search before use (authors, title,
+  journal, volume, pages, DOI).
+
+  FLAGGED -- no verifiable ISI journal paper supporting the SAME claim was
+  found, so per the brief these were left rather than force-swapped:
+  - mohammadi_review_2020 (SMAGRIMET), 1 site. Claim: a review of ML across
+    electricity-market studies BEYOND price forecasting, market design
+    included. Neither Weron review covers market design; the closest match
+    found (Kell et al., ML for electricity-market agent-based models) is a
+    conference/arXiv item, not ISI journal.
+  - foruzan_comparative_2015 (NAPS), 2 sites. Claim: ANN vs SVM comparison in
+    which ant-colony feature selection markedly improves ANN accuracy.
+    uniejewski_automated_2016 supports the general "selection/shrinkage helps"
+    claim but not ACO+ANN specifically; swapping would need the sentence
+    rewritten, which is a content change, not a reference change.
+  - arya_machine_2021 (IPRECON), 3 sites. Claim: ML under COVID-era volatility
+    on the US MISO market. Searched; the journal hits were on energy equity
+    prices and uncertainty indices, not day-ahead electricity price.
+  - shah_short-term_2021 (iCORE), 2 sites. Claim: ensembles of statistical
+    methods and neural networks; also cited as the India market example.
+  - sun_day-ahead_2022 (AEEES), 1 site. Claim: optimisation algorithms used to
+    tune hyperparameters and model structure.
+
+**Action 3: register pass.** Scanned first rather than rewriting blind. The
+raw "short sentence" count (152) is misleading -- most are formal clause
+openers ending in a colon, or LaTeX fragments. The genuine informality markers
+were: telegraphic verbless fragments, four paragraph-initial «اما», a handful
+of rhetorical framings, and the residual «X است و نه Y». Seventeen edits in
+ten files. Of the eighteen question marks, fourteen are the research questions
+themselves (stated in 1-3, quoted in 4-7) and were left as questions.
+
+Every edit was checked mechanically: scripts/verify_register.py compares the
+tree against the pre-pass commit f164cba over decimals, scientific notation,
+Persian-digit integers, \cite keys, \cref targets, \label names, equation
+bodies and \lr{} contents. Result: 10 files compared, 0 invariant violations.
+A full sentence-by-sentence rewrite of all 42 section files was NOT attempted;
+the risk to the honest framing outweighs the stylistic gain, and the brief's
+own constraint is that no claim may shift.
+
+Build: 136 pages, 0 errors, 0 undefined refs/citations, 18 figures, 18 tables,
+46 references, 1 overfull hbox, 8 missing characters (the bidi multicol
+depth-probe, documented 2026-09-20). Body is printed 1-104; offset held at 15.
