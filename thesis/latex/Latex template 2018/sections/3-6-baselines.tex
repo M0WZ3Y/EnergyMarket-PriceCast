@@ -4,7 +4,7 @@
 %   the 1092-day calibration window and the published forecast files used for
 %   the end-to-end verification -> lago_forecasting_2021 ;
 %   earlier LEAR/DNN treatment in the same benchmark line -> lago_forecasting_2018 ;
-%   per-hour decomposition as standard practice in EPF -> jiang_review_2018 .
+%   per-hour decomposition as standard practice in EPF -> weron_electricity_2014 .
 %  Numbers verified against reports/tables/results_canonical.csv and
 %   lago_comparison.csv: naive 7.750/0.849 ; SARIMAX 4.351/0.477 ;
 %   LEAR-LASSO 3.899/0.427 ; LEAR 1092 (shipped) 3.930 ; DNN Ensemble 3.413 ;
@@ -50,7 +50,7 @@
 به‌عنوان نماینده‌ی رویکرد کلاسیک آماری، ۲۴ مدل \lr{SARIMAX} مستقل \lr{—} یکی به‌ازای
 هر ساعت شبانه‌روز \lr{—} برازش می‌شود. این تجزیه‌ی ساعت‌به‌ساعت با ساختار مدل
 \lr{LEAR-LASSO} هم‌قرینه است و با ادبیات بازار برق سازگار، زیرا هر ساعت از شبانه‌روز
-رفتار آماری متمایزی دارد \cite{jiang_review_2018}؛ \cref{sec:3-3-3} دامنه‌ی این تفاوت را
+رفتار آماری متمایزی دارد \cite{ziel_weron_2018}؛ \cref{sec:3-3-3} دامنه‌ی این تفاوت را
 نشان داد.
 
 مرتبه‌ی مدل $(1,1,1)$ و مرتبه‌ی فصلی $(1,0,1)_{7}$ با دوره‌ی تناوب هفت‌روزه انتخاب شده
@@ -96,6 +96,9 @@
 پنجره‌ی واسنجی، $J$ شمار ویژگی‌ها و $\lambda$ ضریب جریمه است. جمله‌ی دوم، مجموع قدرمطلق
 ضرایب را جریمه می‌کند و در نتیجه بسیاری از آن‌ها را دقیقاً صفر می‌کند؛ همین ویژگی
 است که لاسو را برای ماتریسی با ۲۴۷ ستون و پنجره‌ای با ۱۰۹۲ سطر مناسب می‌سازد.
+کارآمدیِ همین خانواده از روش‌های انتخابِ خودکارِ متغیر و انقباض برای پیش‌بینیِ
+قیمتِ روز-پیش، پیش‌تر به‌صورت نظام‌مند سنجیده شده است
+\cite{uniejewski_automated_2016}.
 
 \textbf{مقیاس‌بندی، که بدونِ آن جریمه‌ی لاسو بی‌معنا می‌شود.} ستون‌های ماتریس
 ویژگی در مقیاس‌های بسیار متفاوتی زندگی می‌کنند: بار مصرفی بر حسب مگاوات و در

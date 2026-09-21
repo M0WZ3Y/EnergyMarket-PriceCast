@@ -1,7 +1,7 @@
 % 3-7-1-lightgbm.tex
 %  Budget: 3pp.  Converted from thesis/drafts/3-7-1-lightgbm.md.
 %  Source map: gradient boosting on trees as a standard non-linear baseline in
-%   recent EPF work -> jiang_review_2018 , oconnor_review_2025 ;
+%   recent EPF work -> weron_electricity_2014 , oconnor_review_2025 ;
 %   the per-hour decomposition mirrors the LEAR reference -> lago_forecasting_2021 .
 %  Hyperparameters verified 2026-09-05 against configs/tuned/lightgbm_params.yaml:
 %   n_estimators 963, lr 0.024499, num_leaves 15, min_child_samples 11,
@@ -16,7 +16,7 @@
 
 نخستین مدل غیرخطی این پژوهش \lr{LightGBM} است: پیاده‌سازی کارآمدی از تقویت گرادیانی
 بر درخت‌های تصمیم، که در ادبیات پیش‌بینی قیمت برق به‌عنوان نماینده‌ی استاندارد
-خانواده‌ی مدل‌های درختی به کار می‌رود \cite{jiang_review_2018, oconnor_review_2025}.
+خانواده‌ی مدل‌های درختی به کار می‌رود \cite{oconnor_review_2025}.
 انتخاب آن \lr{—} به‌جای جنگل تصادفی یا \lr{XGBoost} که هر دو آگاهانه از دامنه‌ی پژوهش
 کنار گذاشته شدند \lr{—} بر دو ملاحظه استوار است: کارایی محاسباتی، که واسنجی روزانه
 را در ۷۲۸ مبدأ ممکن می‌سازد، و توان بالای آن در داده‌های جدولی با ویژگی‌های ناهمگن،
