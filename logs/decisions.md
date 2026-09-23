@@ -4296,3 +4296,41 @@ ALREADY true before the pass, because the supervisor-mandated abstract rewrite
 made it longer than one page. Reported, not fixed by editing prose.
 
 Page reconciliation (2026-09-23): no pages banked. Copy-edit and reference swap are revision, not new content (net -1 page).
+
+## 2026-09-23 — AUT template writing rules applied
+
+Source: the template's own guidance chapters, kept in
+thesis/latex/_template_reference/ (chapter3 = «نگارش صحیح», chapter4 =
+«مشخصات یک پایان‌نامه»). Audited mechanically, then fixed only what the rules
+require:
+  - «پس از عنوان فصل باید حداقل توضیحی کوتاه ... نوشته شود» (also after
+    sections): 11 headings went straight into a sub-heading. Short descriptive
+    lead-ins were added, and each one only names the parts that follow (no
+    numbers, no citations, no claims): chapters 1, 2 and 5, plus 3-3-1, 3-3-2,
+    3-4, 3-5, 3-8, 4-5-1, 4-5-2 and 4-6. Chapters 3 and 4 open with a «مقدمه»
+    section, the template's own pattern, so they were left as they are. Each
+    insertion carries a dated comment.
+  - Abbreviation expanded in a footnote at first use: 7 were missing (LEAR,
+    DE-LU, DE-AT-LU, XGBoost, DNN, API, CSV).
+  - Arabic plural of a Persian word: «پیشنهادات» -> «پیشنهادها» in the chapter
+    5 title and the 5-4 title.
+  - Persian->English glossary: 4 pairs out of Persian alphabetical order
+    (ر<ص, د<م, ن<و<ه; the و group now precedes ه). Entries are unchanged.
+Checked and compliant, no change: spacing around punctuation and inside
+parentheses; «می» with ZWNJ; «به‌صورت/به‌عنوان» joined; no paragraph over 15
+lines (estimate calibrated against a rendered page); references ordered by
+first citation (unsrt-fa). Two «در جهت» are literal ("in the opposite
+direction"), not the «برای» substitute the rule targets. Hamza spellings
+(مؤثر، ارائه، شیء، جزء) are Academy-standard and were kept.
+NOT changed, left for the author: about 218 paragraphs under 3 lines (the
+template asks for at least 3-4 lines; merging them restructures approved
+prose); «به کار» / «به‌کار» (34 vs 7): the copy-edit standardised on the
+spaced form, while the template's own text uses ZWNJ.
+Protection check: fingerprint of every changed file vs HEAD. Zero removals of
+any citation, numeral, \lr token, label/ref or float, and no changed floats.
+The supervisor-driven content was grep-confirmed present afterwards.
+A script bug wrote a form-feed in place of "\f" in the 7 footnotes: it showed as
++49 missing-character warnings, was found in the log, and was fixed before commit.
+Build: 136 pages (+2), 0 errors, 0 undefined, missing characters 8 (baseline).
+Pytest unchanged (487/1, the ledger-gate test failing as before).
+Page reconciliation: no pages banked; conformance edits, not new content.
