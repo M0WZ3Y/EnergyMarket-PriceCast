@@ -4241,3 +4241,58 @@ own constraint is that no claim may shift.
 Build: 136 pages, 0 errors, 0 undefined refs/citations, 18 figures, 18 tables,
 46 references, 1 overfull hbox, 8 missing characters (the bidi multicol
 depth-probe, documented 2026-09-20). Body is printed 1-104; offset held at 15.
+
+## 2026-09-23 — Farsi copy-edit bundle applied; all seven conference references retired
+
+**Copy-edit bundle (Thesis_wiring/claude_code_handoff_edit_bundle.zip).** 43 files.
+Its base hashes equal HEAD, so it was cut from b28046c. 39 files matched base
+exactly: copied byte-for-byte, and tools/verify_edit.py returned PASS (only the
+reviewed intentional diffs). The other 4 (2-1, 2-3, 2-5, 2-7) did not match,
+and the only reason was the uncommitted reference swap below. They were 3-way
+merged (git merge-file). 2-7 merged clean. 2-1, 2-3 and 2-5 had 4 conflict
+blocks, and every one was a paragraph the copy-edit reworded that still cited a
+retired conference paper. Resolution: the copy-edited wording, with only the
+cited sentence replaced. verify_edit.py run payload-vs-merged: the only
+protected-token differences are the citation swaps and the sentences removed
+with them (their dash pair and the MISO footnote). The section-2 handoff items in
+§7 (SHAP window wording, OOD term, ezafe, etc.) were NOT applied — still open.
+
+**References: author + supervisor ordered the remaining five swaps.** On
+2026-09-21 these were flagged instead of swapped. The brief then forbade
+swapping a key unless the replacement carried the same claim, and each of the
+five was a specific primary-study claim with no journal equivalent (see
+2026-09-21). With an explicit order to replace them, the fix is to rewrite the
+SENTENCE down to a claim a journal source makes, instead of hunting for a
+paper that repeats a conference claim:
+  - mohammadi_review_2020 -> nowotarski_recent_2018 (RSER): the literature
+    extends past point forecasts to interval/density forecasts.
+  - foruzan_comparative_2015 -> ziel_forecasting_2016 (IEEE TPWRS 31(6),
+    verified on Crossref) + uniejewski_automated_2016: automated selection /
+    shrinkage improves day-ahead accuracy. The ANN/SVM sentence now cites
+    weron_electricity_2014. The ACO claim is gone.
+  - arya_machine_2021 -> lago_forecasting_2018. The first draft of this swap
+    (found uncommitted in the tree) said "several European markets". That is wrong:
+    the paper is EPEX-Belgium only, 2010-2016, checked in the PDF. Now: 27 methods
+    on the Belgian day-ahead market, with ML generally more accurate than
+    statistical models, which is the abstract's finding (i). The MISO/COVID example
+    and its glossary entry are removed.
+  - shah_short-term_2021 -> weron_electricity_2014 only (forecast combination).
+    The draft also cited lago_forecasting_2018 for "usefulness of combining
+    statistical and neural families", but that paper's abstract finding (iii)
+    is that hybrid models do NOT beat simpler ones. Removed. Also dropped from
+    the 2-7 market list (India).
+  - sun_day-ahead_2022 -> lago_forecasting_2018: systematic hyperparameter and
+    structure search (it uses Bayesian optimisation; checked in the PDF).
+Rendered bibliography: none of the seven named conference papers appear.
+Four proceedings items are still cited but were NOT in the supervisor's list:
+miletic_day-ahead_2022, zhang_forecasting_2018, moradzadeh_hybrid_2025,
+yousefi_long-term_2019 (lundberg_unified_2017 is NeurIPS, the canonical SHAP
+source). Left for the author.
+
+**Build.** 135 -> 134 pages (ch3 -1), 0 errors, 0 undefined refs/citations,
+overfull 1 -> 1. Layout: licence line, end of 4-7 and end of 5-5 are fine.
+The Farsi abstract spills onto page «آ» (keywords plus 2-3 lines). This was
+ALREADY true before the pass, because the supervisor-mandated abstract rewrite
+made it longer than one page. Reported, not fixed by editing prose.
+
+Page reconciliation (2026-09-23): no pages banked. Copy-edit and reference swap are revision, not new content (net -1 page).
