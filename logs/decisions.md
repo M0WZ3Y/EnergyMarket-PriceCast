@@ -4334,3 +4334,32 @@ A script bug wrote a form-feed in place of "\f" in the 7 footnotes: it showed as
 Build: 136 pages (+2), 0 errors, 0 undefined, missing characters 8 (baseline).
 Pytest unchanged (487/1, the ledger-gate test failing as before).
 Page reconciliation: no pages banked; conformance edits, not new content.
+
+## 2026-09-24 — Full-tree verification; reference numbering bug fixed
+
+Clean rebuild (all .aux/.toc/.lof/.lot/.bbl/.log wiped) plus a completeness
+check. Every \input resolves (60 files; 42/42 section files included); all 19
+images exist (17 figure PNGs + besm + fa-logo; LoF = 17 PNG figures + the TikZ
+literature map = 18); 42 cited keys all in the .bib and all 42 rendered; none
+of the seven supervisor-listed conference papers remains; 64 labels, every
+reference target defined, no duplicates; 0 errors, 0 undefined, 0 rerun
+requests; missing characters 8 (the documented baseline); no blank pages.
+Nothing in the repo points at the Thesis_wiring copies removed on 09-24.
+
+FOUND AND FIXED: the caption of table 4-8 contained \cite{lago_forecasting_2021}.
+The caption is copied into the List of Tables, which precedes chapter 1, so
+unsrt-fa numbered Lago 2021 as [1] instead of by its first citation in the body
+text. Every earlier delivered PDF carried that numbering (Lago [1], Weron [2],
+...). The AUT template says references are numbered by first citation in the
+text. The table now has a short optional caption for the List of Tables,
+without the \cite; the in-text caption and its citation are unchanged.
+Result: Weron [1] ... Lago [6]. Two independent clean builds and one
+incremental build are now text-identical, so the build is reproducible.
+The only other difference from the previous delivered PDF is the shortened
+List of Tables entry for table 4-8.
+
+Pytest 487 passed / 1 failed. The failure is
+test_the_repo_ledger_is_blocking_today, which asserts the page ledger was
+behind on 2026-08-27. Since the 09-20 cumulative restatement the ledger is
+caught up, so the premise is stale. It is not a thesis defect, and the test
+was left untouched.
