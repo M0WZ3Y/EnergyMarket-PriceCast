@@ -83,7 +83,9 @@
 %اگر مایل به داشتن صفحه نمایه نیستید، خط زیر را غیر فعال کنید.
 \pagestyle{style7}
 \printindex
-\pagestyle{style7}
+% 2026-09-24: was style7 («نمایه» header); the English abstract's continuation page
+% inherited it. Empty matches the abstract's first page and the English title page.
+\pagestyle{empty}
 \include{en-abstract}
 \input{en_title}
 \end{document}

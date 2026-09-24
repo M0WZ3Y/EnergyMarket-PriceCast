@@ -90,7 +90,7 @@ Everything below was read from the final build (`.toc`, `.lof`, `.lot`, `.bbl`, 
 **Figures.** 2-1 literature map (TikZ, p.21) · 3-1 to 3-10 EDA: distribution, hourly/weekly/annual profiles, volatility clustering, ACF/PACF, exogenous and rolling correlation, structural breaks, daily baseload (pp.33–37) · 4-1 to 4-6 SHAP: global importance, beeswarm, hour profile, calm vs stressed, hourly vs daily, single-day waterfall (pp.82–86) · 5-1 PriceCast screenshot (p.100).
 Image files: `reports/figures/01…16_*.png`, via `\graphicspath`. Figure 2-1 is TikZ in `sections/2-9-gap.tex`.
 
-**Tables.** 2-1 methodological comparison with key studies (p.22) · 3-1 fitted ensemble weights (p.61) · 4-1 hourly accuracy (p.65) · 4-2 daily accuracy (p.68) · 4-3 direct vs aggregated (p.70) · 4-4 DM p-values, HAC (p.73) · 4-5 Holm–Bonferroni (p.73) · 4-6 regime split (p.75) · 4-7 block-bootstrap sensitivity (p.76) · 4-8 vs Lago et al. variants (p.77) · 4-9 DM vs published variants (p.77) · 4-10 LSTM seed averaging, supplementary (p.79) · 4-11 SHAP by feature family (p.81) · 5-1 OOD on 173 live days (p.95) · 5-2 rolling bias correction (p.96) · appendix 3–5 LightGBM and LSTM hyperparameters, software versions (pp.112–113).
+**Tables.** 2-1 methodological comparison with key studies (p.22) · 3-1 fitted ensemble weights (p.61) · 4-1 hourly accuracy (p.65) · 4-2 daily accuracy (p.68) · 4-3 direct vs aggregated (p.70) · 4-4 DM p-values, HAC (p.73) · 4-5 Holm–Bonferroni (p.73) · 4-6 regime split (p.75) · 4-7 block-bootstrap sensitivity (p.76) · 4-8 vs Lago et al. variants (p.77) · 4-9 DM vs published variants (p.77) · 4-10 LSTM seed averaging, supplementary (p.79) · 4-11 SHAP by feature family (p.81) · 5-1 OOD on 173 live days (p.95) · 5-2 rolling bias correction (p.96) · appendix الف-۱, الف-۲ (LightGBM and LSTM hyperparameters) and ب-۱ (software versions) (pp.112–113).
 
 ## 4. Headline results as printed
 
@@ -151,8 +151,8 @@ The reasoning for each is in `logs/decisions.md` (entries 2026-09-20 to 2026-09-
 ## 8. Known issues in the rendered PDF (not fixed)
 
 1. **Farsi abstract runs to two pages** (PDF 8–9). The keywords sit on the second page. It is too long for one page since the supervisor-mandated rewrite.
-2. **English abstract runs to two pages** (PDF 134–135). The second page carries the running header «نمایه» (Index) and a Persian page number, inherited from `\printindex`, which runs just before `en-abstract`. Fix: give that page an empty or English page style, or shorten the abstract to one page.
-3. **Appendix tables are numbered 3, 4, 5** (LoT and captions). They continue a plain counter instead of an appendix scheme such as «الف-۱». Cosmetic.
+2. **English abstract runs to two pages** (PDF 134–135). *Fixed 2026-09-24:* the continuation page no longer carries the «نمایه» header and Persian page number; it now uses the empty style, like the abstract's first page.
+3. *Fixed 2026-09-24:* **appendix tables** are now «الف-۱», «الف-۲» and «ب-۱» (they were 3, 4, 5), with the List of Tables number and page-number columns widened for those entries.
 4. **Page budget:** the body is 105 pages against the outline's 100 (chapter 1 +2, chapter 2 −4, chapter 3 +3, chapter 4 ±0, chapter 5 +4).
 
 ## 9. Open decisions for the author

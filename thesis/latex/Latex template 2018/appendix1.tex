@@ -11,6 +11,17 @@
 \addcontentsline{toc}{chapter}{پیوست}
 
 \section*{پیوست الف: ابرپارامترهای بهینه‌ی خروجی \lr{Optuna}}
+% 2026-09-24: appendix tables numbered الف-n / ب-n. \appendix zeroes the chapter
+% but not the table counter, so they printed as 3, 4, 5 after chapter 5's tables.
+% \theHtable keeps hyperref anchors unique across the two resets.
+\setcounter{table}{0}
+% «الف-۱» is wider than the default 2.3em number box in the List of Tables.
+\makeatletter
+\addtocontents{lot}{\protect\renewcommand*{\protect\l@table}{\protect\@dottedtocline{1}{1.5em}{3.6em}}}
+\addtocontents{lot}{\protect\renewcommand*{\protect\@pnumwidth}{1.8em}}
+\makeatother
+\renewcommand{\thetable}{الف-\arabic{table}}
+\renewcommand{\theHtable}{appA.\arabic{table}}
 
 ابرپارامترهای زیر خروجیِ جست‌وجوی \lr{Optuna} با ۵۰ آزمایش به‌ازای هر مدل‌اند.
 جست‌وجو بر پنجره‌ی اعتبارسنجیِ ۵ ژانویه‌ی ۲۰۱۵ تا ۳ ژانویه‌ی ۲۰۱۶ انجام شده است
@@ -73,6 +84,9 @@
 \end{table}
 
 \section*{پیوست ب: بسته‌های نرم‌افزاری و محیط اجرای پایتون}
+\setcounter{table}{0}
+\renewcommand{\thetable}{ب-\arabic{table}}
+\renewcommand{\theHtable}{appB.\arabic{table}}
 
 جدول زیر نسخه‌ی دقیق بسته‌هایی را می‌آورد که نتایج این پایان‌نامه با آن‌ها تولید
 شده است. نسخه‌ها از محیط مجازیِ خودِ پروژه خوانده شده‌اند، نه از فایل

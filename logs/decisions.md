@@ -4363,3 +4363,19 @@ test_the_repo_ledger_is_blocking_today, which asserts the page ledger was
 behind on 2026-08-27. Since the 09-20 cumulative restatement the ledger is
 caught up, so the premise is stale. It is not a thesis defect, and the test
 was left untouched.
+
+## 2026-09-24 — Two layout fixes from the final handoff
+
+1. English abstract continuation page (PDF 135): AUTthesis.tex re-applied
+   \pagestyle{style7} («نمایه» header, Persian page number) before
+   \include{en-abstract}, but the thesis has no index. It is now \pagestyle{empty},
+   matching the abstract's first page and the English title page.
+2. Appendix tables: \appendix zeroes the chapter number but not the table
+   counter, so they printed as 3, 4, 5. Each appendix section now resets the
+   counter with an «الف-»/«ب-» prefix, and \theHtable is unique per appendix
+   (no duplicate hyperref destinations). The List of Tables number box (3.6em)
+   and page-number box (1.8em) are widened for those entries only; without that
+   the number ran into its title, and 3 new 1pt overfulls appeared.
+Clean rebuild: 136 pages, 0 errors, 0 undefined, overfull 1, missing characters 8.
+Text diff against the previous delivered PDF: only PDF pages 14, 127, 128 and 135
+changed. No prose, number or citation was touched.
