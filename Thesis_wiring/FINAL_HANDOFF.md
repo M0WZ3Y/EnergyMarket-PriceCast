@@ -9,7 +9,7 @@ Date on the title page: شهریور ۱۴۰۵.
 |---|---|
 | Final PDF | `Thesis_wiring/final/thesis-final-copyedit.pdf` (136 PDF pages; body printed 1–105) |
 | Built from | `thesis/latex/Latex template 2018/AUTthesis.tex`, the only source tree |
-| Git | branch `copyedit/farsi-2026-09`, head `d4a4031`, committed locally, **never pushed** (repo is public) |
+| Git | branch `copyedit/farsi-2026-09` (see `git log` for the head), committed locally, **never pushed** (repo is public) |
 | Build status | clean rebuild: 0 errors, 0 undefined refs/citations; two clean builds and one incremental build give identical text |
 
 Everything below was read from the final build (`.toc`, `.lof`, `.lot`, `.bbl`, the PDF itself) and from the frozen results tables. Nothing is quoted from memory.
@@ -133,6 +133,7 @@ All seven conference papers the supervisor named (Eurocon, ICARCV, SMAGRIMET, NA
 | `2a282a0` | AUT template writing rules: 11 lead-in paragraphs, 7 abbreviation footnotes, «پیشنهادها», glossary order |
 | `9280abd` | Superseded copies removed from `Thesis_wiring/` |
 | `d4a4031` | Caption citation no longer renumbers the bibliography; full-tree verification |
+| `35f9977` | English-abstract header and appendix table numbering fixed |
 
 The reasoning for each is in `logs/decisions.md` (entries 2026-09-20 to 2026-09-24).
 
