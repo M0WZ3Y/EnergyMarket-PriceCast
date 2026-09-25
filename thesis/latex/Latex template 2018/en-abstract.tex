@@ -3,47 +3,32 @@
 \latinkeywords{Electricity Price Forecasting; Daily Price; Machine Learning; Deep Learning; Energy Markets; Predictive Modeling; Market Dynamics; Forecast Accuracy.}
 
 \en-abstract{
-This thesis addresses day-ahead electricity price forecasting for the German
-market (EPEX-DE) on two horizons: the 24-value vector of hourly prices for the
-following day, and the daily baseload average. The underlying data is the
-public benchmark dataset of Lago et al., comprising 52,416 hourly observations
-from 2012 to 2017, whose final two years -- 728 daily forecast origins across
-2016 and 2017 -- are held out entirely and used only for testing. Five model
-families -- naive, SARIMAX, LEAR-LASSO, LightGBM and LSTM -- together with a
-static and a regime-aware weighted ensemble, are evaluated under a walk-forward
-protocol with daily recalibration. Results are reported using MAE, RMSE, sMAPE
-and rMAE alongside Diebold-Mariano tests with HAC correction and
-Holm-Bonferroni correction for multiplicity. Model behaviour is further
-examined through SHAP interpretability analysis of the tree model, and the
-frozen models are subjected to an out-of-distribution stress test on live 2026
-data.
+This thesis studies day-ahead electricity price forecasting for the German market
+(EPEX-DE) on two horizons: the 24-value vector of next-day hourly prices and the
+daily baseload average. It uses the public benchmark dataset of Lago et al., with
+52,416 hourly observations from 2012 to 2017; its final two years, 728 daily
+forecast origins in 2016 and 2017, are held out entirely for testing. Five models
+-- naive, SARIMAX, LEAR-LASSO, LightGBM and LSTM -- and two weighted ensembles,
+static and regime-aware, are evaluated under walk-forward validation with daily
+recalibration, and differences are tested with HAC-corrected Diebold-Mariano tests
+and Holm-Bonferroni correction.
 \\[.35cm]
-On MAE, the best configuration is the regime-aware ensemble at 3.5569 EUR/MWh
-against 7.7501 for the naive model. Its advantage over the static ensemble,
-however, arises exclusively on the 77 stressed days (p = 0.0063) and is absent
-across the 651 calm days (p = 0.8465). On RMSE the picture differs: the linear
-LEAR-LASSO model, at 6.4750, outperforms every other model including both
-ensembles, so the linear specification is the stronger one at controlling
-extreme errors. Statistically, the best deep model and the best linear model
-are indistinguishable (LSTM versus LEAR-LASSO, p = 0.4036); deep learning
-bought no defensible advantage in this configuration. This work does not beat
-the best published model: it ties two of the reference variants and loses to
-their DNN ensemble (p = 0.0127). The SHAP analysis shows that the previous
-day's price is the most influential feature and that its share rises sharply
-under stressed conditions.
+The regime-aware ensemble achieves the best MAE (3.5569 EUR/MWh, against 7.7501
+for the naive model), sMAPE (14.6439) and rMAE (0.3897), but the lowest RMSE of all
+seven configurations, including both ensembles, belongs to the linear LEAR-LASSO
+model (6.4750). LSTM and LEAR-LASSO are statistically indistinguishable
+(p = 0.4036). The regime-aware ensemble improves on the static one only on the
+77 stressed days (p = 0.0063), with no advantage on the 651 calm days
+(p = 0.8465). Against the published results, this work ties two reference variants
+and loses to the DNN ensemble (p = 0.0127). A SHAP analysis of the LightGBM model
+shows that the share of the previous day's price rises sharply under stressed
+conditions, where it becomes the largest contributor.
 \\[.35cm]
-In the out-of-distribution test, every fitted model falls behind a naive weekly
-baseline (rMAE > 1) and the ordering of the models inverts. A feature-support
-diagnostic shows that the dominant measurable component of this degradation is
-a severe covariate shift caused by a definitional mismatch in the serving data
-pipeline: the load series was a control-area forecast in training and a
-national aggregate in service, a factor of 2.553. This failure should therefore
-not be attributed to structural change in the economics of the EPEX market; the
-market's own contribution has not been separately quantified.
-\\[.35cm]
-The overall conclusion is that reliable forecasting is as much a matter of
-monitoring a model's validity -- and knowing when it has ceased to hold -- as
-it is a matter of accuracy.
+In the out-of-distribution (OOD) test on 173 days of live 2026 data, all fitted
+models and both ensembles fall behind a weekly naive forecast (rMAE > 1). The
+dominant cause is a covariate shift from a definitional mismatch in the load input
+between training (control-area load) and serving (national load), a factor of
+2.553, not structural change in the EPEX market.
 }
 %%%%%%%%%%%%%%%%%%%%% کدهای زیر را تغییر ندهید.
 
