@@ -36,9 +36,10 @@ def convert_line(line, counts):
 def main(paths):
     for p in paths:
         raw = open(p, encoding='utf8', newline='').read()
-        nl = '\r\n' if '\r\n' in raw else '\n'
         counts = {}
-        out = nl.join(convert_line(l, counts) for l in raw.split(nl))
+        # Per PHYSICAL line (keepends): some files mix CRLF and LF, and splitting
+        # on one style glued a comment line to the text after it.
+        out = ''.join(convert_line(l, counts) for l in raw.splitlines(keepends=True))
         if out != raw:
             open(p, 'w', encoding='utf8', newline='').write(out)
         print(f'{p}: ' + ', '.join(f'{k}={v}' for k, v in counts.items() if v))
