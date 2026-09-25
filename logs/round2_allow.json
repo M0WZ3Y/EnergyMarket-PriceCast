@@ -1,5 +1,10 @@
 {
+ "_notes": {
+  "taid.tex": "item 3: self-made form table removed (layout lengths + student number; the number stays in the originality declaration)",
+  "4-6/4-7 lag digits": "item 11: digits inside removed raw identifiers price_D-k",
+  "4-6/4-7 31, 2017": "item 16: wrong SHAP window end date (31 Dec 2017) corrected to 'before the first test day' per models/interpretation/metadata.json"
+ },
  "taid.tex": {"numbers": {"removed": ["1.2", "1.3", "1.4", "1.7", "1402123054", "3", "8", "9.5"]}},
- "sections/4-6-shap.tex": {"numbers": {"removed": ["1", "2", "3", "7"]}},
- "sections/4-7-rq-answers.tex": {"numbers": {"removed": ["1", "2"]}}
+ "sections/4-6-shap.tex": {"numbers": {"removed": ["1", "2", "3", "7", "31", "2017"]}},
+ "sections/4-7-rq-answers.tex": {"numbers": {"removed": ["1", "2", "2017"]}}
 }
