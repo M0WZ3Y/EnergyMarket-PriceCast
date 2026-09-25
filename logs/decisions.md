@@ -4379,3 +4379,59 @@ was left untouched.
 Clean rebuild: 136 pages, 0 errors, 0 undefined, overfull 1, missing characters 8.
 Text diff against the previous delivered PDF: only PDF pages 14, 127, 128 and 135
 changed. No prose, number or citation was touched.
+
+## 2026-09-25 — Supervisor revision round 2 (brief items 3, 5, 7, 11, 16)
+
+Branch revision/round2-2026-09 from copyedit/farsi-2026-09, one commit per item,
+never pushed. Every commit was checked by tools/number_guard.py (numbers, cite keys,
+labels and refs per .tex file) against logs/round2_numbers_before.json. Every
+expected difference is listed with its reason in logs/round2_allow.json.
+
+Item 3 (37fda8a). The defense-form page carried the template's guidance text and a
+self-made table. Both removed; the page keeps only «صورت‌جلسه دفاع», for the signed
+form. No scan exists (defense/ holds only .gitkeep), so inserting the signed form
+is left to the author. The \fontsize{12pt} stays: it also sets the originality page.
+
+Item 7 (71f4787). The LEAR scaling in 3-6 is now described as the code does it,
+checked against epftoolbox: InvariantScaler (median / MAD, then arcsinh) on
+240 of 247 input columns and on the target, refit on each 1092-day calibration
+window (no look-ahead). The 7 weekday dummies are not scaled (their MAD is 0).
+Forecasts are inverse-transformed to EUR/MWh. λ is set per hour by LassoLarsIC(AIC).
+The brief's stop condition (scaler differs from expected) was not triggered.
+
+Item 11 (d5d2cb3). SHAP figures 4-1 to 4-6 redrawn with Persian engineering labels
+by scripts/run_shap.py --figures-only, from the cached SHAP values; nothing
+recomputed, and shap_importance.csv/.tex are byte-identical. feature_label_fa()
+raises on an unknown name, so no raw identifier can reach a figure silently.
+arabic_reshaper/python-bidi were NOT used: current matplotlib shapes Persian itself,
+and those two libraries mirrored the text. Font: B Nazanin with Tahoma fallback.
+Raw identifiers (price_D-1 etc.) replaced in 4-6/4-7 with the Table 4-11 wording.
+Also found and fixed: 4-6/4-7 said the SHAP model was trained through 2017-12-31.
+models/interpretation/metadata.json says 2013-01-07..2016-01-03, strictly before
+the test period, which matches 3-5/3-7-2.
+
+Item 16 (9d694fb 2882dce 44e92ae f301a32 8cd6428 ee55340 2d437d7). tools/conventions_fa.py
+applies the brief's decisions: «به‌کار»; «خارج از توزیع» with «(OOD)» at first
+use per chapter; «بونفرونی»; no written ezafe after a silent ه (the word-final
+kasra was removed under the same rule). Formal register rewritten chapter by
+chapter from reviewed replacement lists. Short paragraphs merged only where they
+continue the same idea. The OOD result is framed throughout as a covariate shift
+from the control-area vs national load mismatch in the serving pipeline, with the
+benchmark results unaffected. Fact fix in 5-2: «هر پنج مدل» corrected to «هر چهار
+مدل برازشی» (naive is not fitted). A line-broken \cref in 5-2 let the link colour
+spill into the body text; it is now wrapped in \mbox and the sentence trimmed so
+the page count holds.
+
+Item 5 (d1252f1). Both abstracts rewritten with the same eight facts in the same
+order: Farsi 291 words, English 283, one page each. Every number was copied from
+the frozen tables. Correction to the brief's wording: the previous-day price is the
+largest SHAP contributor only under stress. Overall, the renewable forecast is
+largest (Table 4-11), so the abstracts say exactly that.
+
+Result: 131 pages (front matter 13, body printed 1–103; was 15 and 1–105).
+Two clean builds are text-identical: 0 errors, 0 undefined, 0 reruns, 8 missing
+characters, 1 overfull. Completeness check PASS. Pytest 487 passed, 1 failed (the
+same stale ledger assertion as before). Delivered as
+Thesis_wiring/final/thesis-final-round2.pdf; thesis-final-copyedit.pdf untouched.
+None of the brief's four stop conditions occurred: dataset 52,416 rows; scaler as
+expected; SHAP not recomputed; both abstracts fit on one page.

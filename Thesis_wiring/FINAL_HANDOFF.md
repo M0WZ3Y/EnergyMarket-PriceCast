@@ -1,4 +1,4 @@
-# Final thesis handoff: rendered PDF as of 2026-09-24
+# Final thesis handoff: rendered PDF as of 2026-09-25 (supervisor revision, round 2)
 
 **Document:** «پیش‌بینی قیمت روزانه و ساعتی انرژی الکتریکی در بازار برق با استفاده از رویکردهای یادگیری ماشین»
 MSc, Electrical Engineering (power systems), Amirkabir University of Technology.
@@ -7,9 +7,10 @@ Date on the title page: شهریور ۱۴۰۵.
 
 | | |
 |---|---|
-| Final PDF | `Thesis_wiring/final/thesis-final-copyedit.pdf` (136 PDF pages; body printed 1–105) |
+| Final PDF | `Thesis_wiring/final/thesis-final-round2.pdf` (131 PDF pages; body printed 1–103) |
+| Previous delivery | `Thesis_wiring/final/thesis-final-copyedit.pdf` (136 pages, body 1–105), kept unchanged for comparison |
 | Built from | `thesis/latex/Latex template 2018/AUTthesis.tex`, the only source tree |
-| Git | branch `copyedit/farsi-2026-09` (see `git log` for the head), committed locally, **never pushed** (repo is public) |
+| Git | branch `revision/round2-2026-09` (branched from `copyedit/farsi-2026-09`), committed locally, **never pushed** (repo is public) |
 | Build status | clean rebuild: 0 errors, 0 undefined refs/citations; two clean builds and one incremental build give identical text |
 
 Everything below was read from the final build (`.toc`, `.lof`, `.lot`, `.bbl`, the PDF itself) and from the frozen results tables. Nothing is quoted from memory.
@@ -22,22 +23,24 @@ Everything below was read from the final build (`.toc`, `.lof`, `.lot`, `.bbl`, 
 |---|---|---|
 | 1 | 1 | Farsi cover / title page |
 | 2 | 2 | «بسم‌الله» page |
-| 3–4 | 3–4 | Defense-committee approval form |
-| 5 | 5 | «تعهدنامه اصالت اثر» (originality declaration) |
-| 6 | 6 | «تقدیم» (dedication) |
-| 7 | 7 | «تقدیر و تشکر» (acknowledgements) |
-| 8–9 | 8, a | «چکیده» + «واژه‌های کلیدی» (spills onto a second page, see §8) |
-| 10–11 | b–c | Table of contents |
-| 12 | d | List of figures |
-| 13–14 | e–f | List of tables |
-| 15 | g | List of symbols |
-| 16–120 | 1–105 | **Body, chapters 1–5** |
-| 121–126 | 106–111 | Bibliography (42 references) |
-| 127–129 | 112–114 | Appendix (Optuna hyperparameters, software environment) |
-| 130–131 | 115–116 | Persian→English glossary |
-| 132–133 | 117–118 | English→Persian glossary |
-| 134–135 | 119–120 | English Abstract + Key Words (spills, see §8) |
-| 136 | 121 | English title page |
+| 3 | 3 | «صورت‌جلسه دفاع»: heading only, the page is reserved for the signed form (item 3) |
+| 4 | 4 | «تعهدنامه اصالت اثر» (originality declaration) |
+| 5 | 5 | «تقدیم» (dedication) |
+| 6 | 6 | «تقدیر و تشکر» (acknowledgements) |
+| 7 | a | «چکیده» + «واژه‌های کلیدی», one page |
+| 8–9 | b–c | Table of contents |
+| 10 | d | List of figures |
+| 11–12 | e–f | List of tables |
+| 13 | g | List of symbols |
+| 14–116 | 1–103 | **Body, chapters 1–5** |
+| 117–122 | 104–109 | Bibliography (42 references) |
+| 123–125 | 110–112 | Appendix (Optuna hyperparameters, software environment) |
+| 126–127 | 113–114 | Persian→English glossary |
+| 128–129 | 115–116 | English→Persian glossary |
+| 130 | 117 | English Abstract + Key Words, one page |
+| 131 | 118 | English title page |
+
+Front matter is 13 PDF pages (was 15), and the body is 103 pages (was 105).
 
 ## 2. Body structure (printed page numbers)
 
@@ -60,37 +63,37 @@ Everything below was read from the final build (`.toc`, `.lof`, `.lot`, `.bbl`, 
 | 2-7 | مطالعات کاربردی و بازارهای خاص | 19 | |
 | 2-8 | پیش‌بینی بلندمدت و احتمالاتی | 19 | |
 | 2-9 | شکاف پژوهشی و جایگاه کار حاضر | 20 | |
-| **3** | **روش تحقیق** | 23 | 40 (37) |
+| **3** | **روش تحقیق** | 23 | 39 (37) |
 | 3-1 | مقدمه | 24 | |
-| 3-2 | فرضیات بنیادی پژوهش (the six formal assumptions) | 25 | |
+| 3-2 | فرضیات بنیادی پژوهش (the six formal assumptions) | 24 | |
 | 3-3 | داده‌ها و بازار مورد مطالعه: 3-3-1 EPEX-DE benchmark (28), 3-3-2 Energy-Charts live data (30), 3-3-3 EDA (32) | 28 | |
 | 3-4 | مهندسی ویژگی | 38 | |
 | 3-5 | چارچوب اعتبارسنجی و معیارهای ارزیابی | 42 | |
-| 3-6 | مدل‌های پایه (naive, SARIMAX, LEAR-LASSO) | 48 | |
-| 3-7 | مدل‌های یادگیری ماشین و یادگیری عمیق: 3-7-1 LightGBM (52), 3-7-2 LSTM (55) | 51 | |
-| 3-8 | مدل ترکیبی (static + regime-aware) | 58 | |
-| **4** | **نتایج و تحلیل** | 63 | 29 (29) |
-| 4-1 | مقدمه | 64 | |
-| 4-2 | نتایج پیش‌بینی ساعتی | 65 | |
-| 4-3 | نتایج پیش‌بینی روزانه | 67 | |
-| 4-4 | مقایسه روش مستقیم و تجمیعی | 69 | |
-| 4-5 | آزمون دیبولد-ماریانو: 4-5-1 own models (72), 4-5-2 vs. published results (76) | 71 | |
-| 4-6 | تحلیل تفسیرپذیری SHAP بر مدل درختی LightGBM | 79 | |
-| 4-7 | پاسخ به سؤالات پژوهش | 87 | |
-| **5** | **جمع‌بندی، بحث و پیشنهادها** | 92 | 14 (10) |
-| 5-1 | جمع‌بندی نتایج | 93 | |
-| 5-2 | محدودیت‌ها (incl. the OOD / covariate-shift diagnosis) | 95 | |
-| 5-3 | ابزار EnergyMarket-PriceCast | 99 | |
-| 5-4 | پیشنهادها برای تحقیقات آینده | 101 | |
-| 5-5 | نتیجه‌گیری نهایی | 103 | |
-| | **Body total** | | **105 (100)** |
+| 3-6 | مدل‌های پایه (naive, SARIMAX, LEAR-LASSO incl. the scaling description, item 7) | 47 | |
+| 3-7 | مدل‌های یادگیری ماشین و یادگیری عمیق: 3-7-1 LightGBM (51), 3-7-2 LSTM (54) | 51 | |
+| 3-8 | مدل ترکیبی (static + regime-aware) | 57 | |
+| **4** | **نتایج و تحلیل** | 62 | 29 (29) |
+| 4-1 | مقدمه | 63 | |
+| 4-2 | نتایج پیش‌بینی ساعتی | 64 | |
+| 4-3 | نتایج پیش‌بینی روزانه | 66 | |
+| 4-4 | مقایسه روش مستقیم و تجمیعی | 68 | |
+| 4-5 | آزمون دیبولد-ماریانو: 4-5-1 own models (71), 4-5-2 vs. published results (75) | 70 | |
+| 4-6 | تحلیل تفسیرپذیری SHAP بر مدل درختی LightGBM | 78 | |
+| 4-7 | پاسخ به سؤالات پژوهش | 86 | |
+| **5** | **جمع‌بندی، بحث و پیشنهادها** | 91 | 13 (10) |
+| 5-1 | جمع‌بندی نتایج | 92 | |
+| 5-2 | محدودیت‌ها (incl. the OOD / covariate-shift diagnosis) | 94 | |
+| 5-3 | ابزار EnergyMarket-PriceCast | 97 | |
+| 5-4 | پیشنهادها برای تحقیقات آینده | 100 | |
+| 5-5 | نتیجه‌گیری نهایی | 102 | |
+| | **Body total** | | **103 (100)** |
 
 ## 3. Figures (18) and tables (18)
 
-**Figures.** 2-1 literature map (TikZ, p.21) · 3-1 to 3-10 EDA: distribution, hourly/weekly/annual profiles, volatility clustering, ACF/PACF, exogenous and rolling correlation, structural breaks, daily baseload (pp.33–37) · 4-1 to 4-6 SHAP: global importance, beeswarm, hour profile, calm vs stressed, hourly vs daily, single-day waterfall (pp.82–86) · 5-1 PriceCast screenshot (p.100).
-Image files: `reports/figures/01…16_*.png`, via `\graphicspath`. Figure 2-1 is TikZ in `sections/2-9-gap.tex`.
+**Figures.** 2-1 literature map (TikZ, p.21) · 3-1 to 3-10 EDA: distribution, hourly/weekly/annual profiles, volatility clustering, ACF/PACF, exogenous and rolling correlation, structural breaks, daily baseload (pp.33–37) · 4-1 to 4-6 SHAP: global importance, beeswarm, hour profile, calm vs stressed, hourly vs daily, single-day waterfall (pp.81–85; all six redrawn with Persian labels, item 11) · 5-1 PriceCast screenshot (p.99).
+Image files: `reports/figures/01…16_*.png`, via `\graphicspath`. Figure 2-1 is TikZ in `sections/2-9-gap.tex`. Figures 4-1 to 4-6 are regenerated by `python scripts/run_shap.py --figures-only` from the cached SHAP values; nothing is recomputed.
 
-**Tables.** 2-1 methodological comparison with key studies (p.22) · 3-1 fitted ensemble weights (p.61) · 4-1 hourly accuracy (p.65) · 4-2 daily accuracy (p.68) · 4-3 direct vs aggregated (p.70) · 4-4 DM p-values, HAC (p.73) · 4-5 Holm–Bonferroni (p.73) · 4-6 regime split (p.75) · 4-7 block-bootstrap sensitivity (p.76) · 4-8 vs Lago et al. variants (p.77) · 4-9 DM vs published variants (p.77) · 4-10 LSTM seed averaging, supplementary (p.79) · 4-11 SHAP by feature family (p.81) · 5-1 OOD on 173 live days (p.95) · 5-2 rolling bias correction (p.96) · appendix الف-۱, الف-۲ (LightGBM and LSTM hyperparameters) and ب-۱ (software versions) (pp.112–113).
+**Tables.** 2-1 methodological comparison with key studies (p.22) · 3-1 fitted ensemble weights (p.60) · 4-1 hourly accuracy (p.64) · 4-2 daily accuracy (p.67) · 4-3 direct vs aggregated (p.69) · 4-4 DM p-values, HAC (p.72) · 4-5 Holm–Bonferroni (p.72) · 4-6 regime split (p.74) · 4-7 block-bootstrap sensitivity (p.75) · 4-8 vs Lago et al. variants (p.76) · 4-9 DM vs published variants (p.76) · 4-10 LSTM seed averaging, supplementary (p.77) · 4-11 SHAP by feature family (p.80) · 5-1 OOD on 173 live days (p.94) · 5-2 rolling bias correction (p.95) · appendix الف-۱, الف-۲ (LightGBM and LSTM hyperparameters) and ب-۱ (software versions) (pp.110–111).
 
 ## 4. Headline results as printed
 
@@ -111,7 +114,7 @@ The claims the abstract makes, all present in both abstracts:
 - LEAR-LASSO has the best RMSE of all seven configurations.
 - LSTM and LEAR-LASSO are statistically indistinguishable (p = 0.4036).
 - The thesis ties two of the reference variants and loses to Lago et al.'s DNN ensemble (p = 0.0127).
-- SHAP: the previous day's price dominates, and its share rises under stress.
+- SHAP: the previous day's price share rises sharply under stress and becomes the largest contributor there. Overall, the renewable-generation forecast is the largest (Table 4-11), so the round-2 abstracts no longer say the previous-day price "dominates" without qualification.
 - OOD: every model falls behind a naive weekly baseline (rMAE > 1). The dominant measurable cause is a covariate shift from a load-definition mismatch in the serving data (control-area vs national load, a factor of 2.553), not structural change in EPEX.
 
 Stress threshold: 62.6989 EUR/MWh (μ + 1.5σ, `configs/evaluation.yaml`). The superseded 84.04 does not appear as a switch anywhere.
@@ -135,40 +138,46 @@ All seven conference papers the supervisor named (Eurocon, ICARCV, SMAGRIMET, NA
 | `d4a4031` | Caption citation no longer renumbers the bibliography; full-tree verification |
 | `35f9977` | English-abstract header and appendix table numbering fixed |
 
-The reasoning for each is in `logs/decisions.md` (entries 2026-09-20 to 2026-09-24).
+**Round 2 (branch `revision/round2-2026-09`, brief items 3, 5, 7, 11, 16):**
 
-**Supervisor checklist status.** All items done, with two deliberate deviations:
-- **LASSO scaling** is described as the code actually does it (asinh "Invariant" transform on 240 of 247 columns), not as Z-score on all 247.
-- **The formal-register request** got targeted passes, not a full rewrite.
+| Commit | What |
+|---|---|
+| `37fda8a` | Item 3: template guidance and the self-made form table removed; the page keeps only the «صورت‌جلسه دفاع» heading, for the signed form |
+| `71f4787` | Item 7: LASSO scaling described as implemented (median/MAD then arcsinh on 240 of 247 columns and the target, refit per window, dummies unscaled, AIC per hour) |
+| `d5d2cb3` | Item 11: SHAP figures 4-1 to 4-6 redrawn with Persian engineering labels; raw identifiers removed from 4-6/4-7 and the Table 4-11 caption |
+| `9d694fb` `2882dce` `44e92ae` `f301a32` `8cd6428` | Item 16: conventions (به‌کار, خارج از توزیع (OOD), بونفرونی, no written ezafe after silent ه) and formal register, chapters 1–5 |
+| `ee55340` | Item 16: front matter, glossaries, list of symbols, captions |
+| `d1252f1` | Item 5: both abstracts rewritten with the same eight facts in the same order; one page each |
+| `2d437d7` | Item 16: link colour spilling from a line-broken `\cref` in 5-2 fixed |
 
-## 7. Verification (clean build, 2026-09-24)
+The reasoning for each is in `logs/decisions.md` (entries 2026-09-20 to 2026-09-25).
+Every round-2 commit was checked by `tools/number_guard.py` against `logs/round2_numbers_before.json`. The only differences are the ones listed, with reasons, in `logs/round2_allow.json`: the removed form table, digits inside removed raw identifiers, the corrected SHAP window date, and the abstract numbers.
+
+**Supervisor checklist status.** Everything is done. LASSO scaling is described as the code does it (asinh "Invariant" transform on 240 of 247 columns), not as Z-score on all 247; the round-2 brief confirmed this.
+
+## 7. Verification (two clean builds, 2026-09-25)
 
 - 60 source files resolve; 42/42 section files included; 19/19 images on disk.
-- 42 cited keys, all in `references.bib`, all 42 rendered; 64 labels, none undefined or duplicated.
+- 42 cited keys, all in `references.bib`, all 42 rendered, same order as before; 64 labels, none undefined or duplicated.
 - Log: 0 errors, 0 undefined, 0 rerun requests, 8 missing characters (the documented multicol probe baseline), 1 overfull hbox.
-- Reproducible: two clean builds and one incremental build are text-identical.
-- `pytest`: 487 passed, 1 failed. The failure is `test_the_repo_ledger_is_blocking_today`, a stale historical assertion about the page ledger on 2026-08-27, not a thesis defect.
+- Reproducible: two clean builds from a wiped tree are text-identical, and identical to the delivered PDF.
+- `pytest`: 487 passed, 1 failed. The failure is `test_the_repo_ledger_is_blocking_today`, a stale historical assertion about the page ledger on 2026-08-27, not a thesis defect. It already failed before round 2.
 
 ## 8. Known issues in the rendered PDF (not fixed)
 
-1. **Farsi abstract runs to two pages** (PDF 8–9). The keywords sit on the second page. It is too long for one page since the supervisor-mandated rewrite.
-2. **English abstract runs to two pages** (PDF 134–135). *Fixed 2026-09-24:* the continuation page no longer carries the «نمایه» header and Persian page number; it now uses the empty style, like the abstract's first page.
-3. *Fixed 2026-09-24:* **appendix tables** are now «الف-۱», «الف-۲» and «ب-۱» (they were 3, 4, 5), with the List of Tables number and page-number columns widened for those entries.
-4. **Page budget:** the body is 105 pages against the outline's 100 (chapter 1 +2, chapter 2 −4, chapter 3 +3, chapter 4 ±0, chapter 5 +4).
+1. **Page budget:** the body is 103 pages against the outline's 100 (chapter 1 +2, chapter 2 −4, chapter 3 +2, chapter 4 ±0, chapter 5 +3).
+2. The defense-form page (PDF 3) is a heading only. The signed form must be scanned and inserted there; no scan exists in the repo (`defense/` is empty).
+
+*Closed in round 2:* both abstracts fit on one page (the Farsi and English keywords used to spill onto a second page). Appendix numbering and the English-abstract header were fixed on 2026-09-24.
 
 ## 9. Open decisions for the author
 
-1. Merge about 218 paragraphs that are under the template's 3–4 line minimum, or leave them.
-2. «به کار» vs «به‌کار». The copy-edit uses the spaced form (34 vs 7); the template's own text uses ZWNJ.
-3. Items left open by the copy-edit bundle:
-   - SHAP training-window wording: 3-5/3-7-2 say "strictly before the test period", while 4-6/4-7 say the window ends 2017-12-31.
-   - OOD term: «برون‌توزیعی» (chapters 1–4) vs «خارج از توزیع» (abstract, glossaries, chapter 5).
-   - One ezafe convention for the whole thesis.
-   - Item 4 wording in 1-4.
-   - Spelling «بنفرونی» (abstract, glossary) vs «بونفرونی» (chapters).
-4. Whether to replace the four remaining conference citations ([20], [21], [28], [40]).
-5. Confirm «شهریور ۱۴۰۵» is the date wanted on the title page and forms.
-6. Review the prose added this week: the 11 lead-in paragraphs and the narrowed claims in 2-1, 2-3 and 2-5.
+1. Short paragraphs: the brief's rule (merge only when it continues the same idea) was applied in the register pass. A line-length estimate still counts about 230 paragraphs under 3 lines; the rest were left on purpose.
+2. Whether to replace the four remaining conference citations ([20], [21], [28], [40]).
+3. Confirm «شهریور ۱۴۰۵» is the date wanted on the title page and forms.
+4. Read the round-2 register rewrites, especially the new 5-2/5-5 framing of the OOD result: the covariate shift from the control-area vs national load mismatch in the serving pipeline, with the benchmark results unaffected.
+
+*Decided in round 2 (removed from this list):* «به‌کار»; «خارج از توزیع (OOD)»; «بونفرونی»; no written ezafe after a silent ه; the 1-4 item 4 wording («تغییر توزیع داده»); the SHAP window (4-6/4-7 corrected to "before the first test day", which matches `models/interpretation/metadata.json`).
 
 ## 10. How to rebuild
 
@@ -191,5 +200,5 @@ Rules that must hold on any further edit (see `.claude/skills/thesis-fa-latex`):
 
 ## 11. What is left in `Thesis_wiring/`
 
-`final/thesis-final-copyedit.pdf` (this PDF) · `supervisor revision.docx` · `claude_code_handoff_edit_bundle.zip` (applied) · `CLAUDE_CODE_THESIS_CORRECTIONS.md`, `CLAUDE_CODE_HANDOFF_ch3-5.md`, `FRONT_BACK_MATTER_PROMPT.md` (executed briefs) · `NUMERAL_CONVENTION.txt` (still in force) · this file.
+`final/thesis-final-round2.pdf` (this PDF) · `final/thesis-final-copyedit.pdf` (previous delivery) · `supervisor revision.docx` · `claude_code_handoff_edit_bundle.zip` (applied) · `CLAUDE_CODE_THESIS_CORRECTIONS.md`, `CLAUDE_CODE_HANDOFF_ch3-5.md`, `FRONT_BACK_MATTER_PROMPT.md` (executed briefs) · `NUMERAL_CONVENTION.txt` (still in force) · this file.
 Removed copies are recoverable from git history (`9280abd^`) or the Windows Recycle Bin.
