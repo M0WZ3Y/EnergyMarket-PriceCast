@@ -10,27 +10,27 @@
 \section{سؤالات پژوهش}
 
 مسئله و ابعادی که در بخش پیشین برشمرده شد، این پژوهش را حول چهار پرسش اصلی
-سامان می‌دهد. پرسش‌ها چنان صورت‌بندی شده‌اند که هر یک با شواهد تجربیِ فصل چهارم،
+سامان می‌دهد. پرسش‌ها چنان صورت‌بندی شده‌اند که هر یک با شواهد تجربی فصل چهارم،
 و در همان دامنه‌ای که طرح شده‌اند، پاسخ‌پذیر باشند:
 
 \begin{enumerate}
-\item در پیش‌بینی روز-پیشِ قیمت برق در بازار \lr{EPEX-DE}\footnote{\lr{European Power Exchange, Germany}}، پنج مدل منتخب \lr{—}
+\item در پیش‌بینی روز-پیش قیمت برق در بازار \lr{EPEX-DE}\footnote{\lr{European Power Exchange, Germany}}، پنج مدل منتخب \lr{—}
 ساده، \lr{SARIMAX}\footnote{\lr{Seasonal AutoRegressive Integrated Moving Average with eXogenous inputs}}، \lr{LEAR-LASSO}\footnote{\lr{LASSO-Estimated AutoRegressive}}، \lr{LightGBM}\footnote{\lr{Light Gradient Boosting Machine}} و \lr{LSTM}\footnote{\lr{Long Short-Term Memory}} \lr{—} در قالب
-پروتکل اعتبارسنجی پیش‌رونده‌ی یکسان و بر پایه‌ی معیارهای \lr{MAE}\footnote{\lr{Mean Absolute Error}}، \lr{RMSE}\footnote{\lr{Root Mean Square Error}}،
-\lr{sMAPE}\footnote{\lr{symmetric Mean Absolute Percentage Error}} و \lr{rMAE}\footnote{\lr{relative Mean Absolute Error}}، نسبت به یکدیگر چه عملکردی دارند، و کدام تفاوت‌ها بر پایه‌ی
+پروتکل اعتبارسنجی پیش‌رونده یکسان و بر پایه معیارهای \lr{MAE}\footnote{\lr{Mean Absolute Error}}، \lr{RMSE}\footnote{\lr{Root Mean Square Error}}،
+\lr{sMAPE}\footnote{\lr{symmetric Mean Absolute Percentage Error}} و \lr{rMAE}\footnote{\lr{relative Mean Absolute Error}}، نسبت به یکدیگر چه عملکردی دارند، و کدام تفاوت‌ها بر پایه
 آزمون دیبولد-ماریانو با تصحیح \lr{HAC}\footnote{\lr{Heteroskedasticity- and Autocorrelation-Consistent}} از نظر آماری معنادارند؟
 
 \item آیا ترکیب وزن‌دار مدل‌های پایه دقت را نسبت به بهترین تک‌مدل بهبود می‌دهد، و
-آیا مشروط‌کردن وزن‌ها به رژیم بازار \lr{—} که با آستانه‌ای برآمده صرفاً از داده‌ی
+آیا مشروط‌کردن وزن‌ها به رژیم بازار \lr{—} که با آستانه‌ای برآمده صرفاً از داده
 اعتبارسنجی به دو حالت آرام و پرتنش تفکیک می‌شود \lr{—} نسبت به وزن‌دهی ایستا
 بهبود بیشتری پدید می‌آورد؟ این بهبود، اگر وجود داشته باشد، در کدام شرایط بازار
 پدید می‌آید؟
 
-\item بر پایه‌ی مقادیر \lr{SHAP}\footnote{\lr{SHapley Additive exPlanations}} محاسبه‌شده برای مدل \lr{LightGBM}، کدام
+\item بر پایه مقادیر \lr{SHAP}\footnote{\lr{SHapley Additive exPlanations}} محاسبه‌شده برای مدل \lr{LightGBM}، کدام
 خانواده‌های ویژگی بیشترین سهم را در پیش‌بینی دارند، و آیا این سهم میان روزهای آرام
 و پرتنش، و میان افق ساعتی و روزانه، تغییر می‌کند؟
 
-\item برای پیش‌بینی میانگین بار پایه‌ی روزانه، کدام مسیر دقیق‌تر است: مدل‌سازی
-مستقیمِ هدف روزانه، یا میانگین‌گیری از ۲۴ پیش‌بینی ساعتی؟ و آیا این نتیجه برای
+\item برای پیش‌بینی میانگین بار پایه روزانه، کدام مسیر دقیق‌تر است: مدل‌سازی
+مستقیم هدف روزانه، یا میانگین‌گیری از ۲۴ پیش‌بینی ساعتی؟ و آیا این نتیجه برای
 هر پنج مدل یکسان است؟
 \end{enumerate}
