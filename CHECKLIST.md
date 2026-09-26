@@ -137,7 +137,7 @@ number and figure they need is frozen.
 
 ## P2 — Small and closable. An hour each, at most.
 
-- [x] **Thesis 5-3 screenshot** → `reports/figures/16_pricecast_screenshot.png`.
+- [x] **Thesis 5-3 screenshot** → `reports/figures/16_pricecast_screenshot.pdf` (Persian view, vector; `scripts/capture_pricecast.py`).
       Done 2026-08-05 (commit `12e4075`): captured with both the accuracy
       warning and the forecast-vs-actual chart in frame, plus the sidebar
       showing the cached-demo source and 173 forecastable days.

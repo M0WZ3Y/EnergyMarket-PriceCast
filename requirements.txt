@@ -17,5 +17,6 @@ optuna
 shap
 openpyxl
 streamlit
+playwright  # scripts/capture_pricecast.py only (uses installed Chrome)
 loguru
 git+https://github.com/jeslago/epftoolbox.git

@@ -1,6 +1,7 @@
 """EnergyMarket-PriceCast — Streamlit UI (thesis 5-3).
 
-    streamlit run app/pricecast.py
+    streamlit run app/pricecast.py            # English
+    http://localhost:8501/?lang=fa            # Persian, as captured for thesis Figure 5-1
 
 A deliberately thin shell. Every rule lives in app/forecast_service.py, which
 imports no Streamlit and is unit-tested in tests/test_app.py; this file only
@@ -17,10 +18,18 @@ Two things this UI is obliged to do and does not treat as optional:
    these forecasts without saying so would misrepresent the research this tool
    demonstrates, so the warning is rendered before any chart, with figures read
    from the frozen OOD summary rather than typed in.
+
+Language. Every visible string lives in STRINGS, keyed "en" and "fa"; the URL
+parameter ?lang=fa selects Persian. The Persian view follows the thesis numeral
+convention (Thesis_wiring/NUMERAL_CONVENTION.txt): integers in Persian digits,
+decimals in Latin digits isolated left-to-right. Its font, Vazirmatn (SIL OFL,
+app/assets/fonts), is embedded by the app so a headless browser renders it too.
 """
 
 from __future__ import annotations
 
+import base64
+import math
 import sys
 from pathlib import Path
 
@@ -46,22 +55,221 @@ from app.forecast_service import (
 
 st.set_page_config(page_title="EnergyMarket-PriceCast", page_icon="⚡", layout="wide")
 
-LIVE = "Live Energy-Charts API"
-DEMO = "Cached demo (offline)"
-UPLOAD = "Upload CSV"
+
+FONT_DIR = Path(__file__).resolve().parent / "assets" / "fonts"
+
+STRINGS = {
+    "en": {
+        "subtitle": "Day-ahead hourly electricity price forecasting for the German market "
+        "(DE-LU) — the applied deliverable of the MSc thesis.",
+        "spinner_model": "Loading the frozen model…",
+        "spinner_demo": "Loading the cached demo window…",
+        "spinner_live": "Fetching from Energy-Charts…",
+        "spinner_forecast": "Forecasting…",
+        "source_label": "Data source",
+        "src_demo": "Cached demo (offline)",
+        "src_live": "Live Energy-Charts API",
+        "src_upload": "Upload CSV",
+        "warning": "**These forecasts are not accurate on current prices, and that is "
+        "a finding, not a bug.** The model is frozen on 2017-12-31 market "
+        "conditions. Evaluated on live 2026 data it scores rMAE "
+        "{model_rmae:.2f} — above 1.0, meaning **worse than a naive "
+        "forecast** ({naive_rmae:.2f}). Most of that loss is a covariate shift: "
+        "the load input means control-area load in training and national load "
+        "in serving (thesis section 5-2). The tool exists to demonstrate the "
+        "pipeline, not to trade on it.",
+        "warning_fallback": "The model is frozen on 2017-12-31 market conditions and is known "
+        "to perform worse than a naive forecast on present-day prices.",
+        "chart_title": "Day-ahead hourly prices — {day}",
+        "x_title": "Hour of day",
+        "y_title": "Price (EUR/MWh)",
+        "legend_forecast": "Forecast",
+        "legend_actual": "Actual",
+        "upload_label": "CSV with columns: timestamp, price, exog_1, exog_2",
+        "upload_prompt": "Upload a CSV to continue.",
+        "upload_bad": "That CSV cannot be used: {exc}",
+        "fetch_label": "Fetch a window ending",
+        "fetch_help": "Energy-Charts publishes day-ahead prices around 13:00 CET.",
+        "requesting": "Requesting {start} to {end}",
+        "api_down": "The Energy-Charts API did not answer: {exc}\n\n"
+        "The loader already retries connection errors, so this is the API, "
+        "not your network — it drops TLS intermittently. Switch to "
+        "**{demo}** to carry on with the committed 2026 window.",
+        "no_days": "No day in this data can be forecast. Each target day needs itself "
+        "and the previous 7 days complete — 24 hours each, with day-ahead "
+        "load and renewables present. The data covers {start} to {end}.",
+        "target_day": "Target day",
+        "n_days": "{n} forecastable day(s) available",
+        "m_forecast": "Forecast baseload (EUR/MWh)",
+        "m_forecast_note": "Mean of the 24 forecast hours",
+        "m_actual": "Actual baseload (EUR/MWh)",
+        "m_actual_missing": "Actual",
+        "m_actual_missing_value": "not published",
+        "m_actual_missing_note": "This day's prices are not out yet — a genuine forecast.",
+        "m_mae": "MAE (EUR/MWh)",
+        "m_worst": "Worst hour: h{hour:02d} ({value:.2f})",
+        "table_expander": "The 24 forecast values",
+        "col_forecast": "forecast (EUR/MWh)",
+        "col_actual": "actual (EUR/MWh)",
+        "col_error": "error",
+        "attribution": "{attribution}",
+        "model_note": "Model: LightGBM, 24 independent per-hour regressors on the shared "
+        "leakage-audited feature set, frozen at the end of the benchmark era "
+        "(2017-12-31). Benchmark: Lago et al. (2021) via epftoolbox.",
+    },
+    "fa": {
+        "subtitle": "پیش‌بینی ساعتی قیمت روز-پیش برق در بازار آلمان ({DE-LU})، "
+        "دستاورد کاربردی پایان‌نامه کارشناسی ارشد",
+        "spinner_model": "در حال بارگذاری مدل تثبیت‌شده…",
+        "spinner_demo": "در حال بارگذاری داده نمایشی ذخیره‌شده…",
+        "spinner_live": "در حال دریافت داده از Energy-Charts…",
+        "spinner_forecast": "در حال پیش‌بینی…",
+        "source_label": "منبع داده",
+        "src_demo": "داده نمایشی ذخیره‌شده (برون‌خط)",
+        "src_live": "رابط برنامه‌نویسی زنده Energy-Charts",
+        "src_upload": "بارگذاری فایل CSV",
+        "warning": "این پیش‌بینی‌ها بر قیمت‌های جاری دقیق نیستند. مدل بر شرایط بازار تا "
+        "۳۱ دسامبر ۲۰۱۷ تثبیت شده است و بر داده زنده سال ۲۰۲۶ مقدار {rMAE} آن "
+        "برابر {model_rmae} است، یعنی از پیش‌بینی ساده هفتگی ضعیف‌تر عمل می‌کند. "
+        "بخش غالب این افت ناشی از انتقال هم‌متغیر است که از ناهماهنگی تعریف بار "
+        "میان داده آموزش (بار ناحیه کنترلی) و داده سرویس‌دهی (بار ملی) پدید "
+        "می‌آید؛ شرح آن در بخش ۵-۲ پایان‌نامه آمده است. این ابزار برای نمایش خط "
+        "لوله ساخته شده است، نه برای تصمیم‌گیری در معامله.",
+        "warning_fallback": "مدل بر شرایط بازار تا ۳۱ دسامبر ۲۰۱۷ تثبیت شده است و بر "
+        "قیمت‌های جاری از پیش‌بینی ساده هفتگی ضعیف‌تر عمل می‌کند.",
+        "chart_title": "قیمت‌های ساعتی روز-پیش، {day}",
+        "x_title": "ساعت شبانه‌روز",
+        "y_title": "قیمت (یورو بر مگاوات‌ساعت)",
+        "legend_forecast": "پیش‌بینی",
+        "legend_actual": "قیمت محقق‌شده",
+        "upload_label": "فایل CSV با ستون‌های timestamp، price، exog_1 و exog_2",
+        "upload_prompt": "برای ادامه، یک فایل CSV بارگذاری کنید.",
+        "upload_bad": "این فایل CSV قابل استفاده نیست: {exc}",
+        "fetch_label": "پایان بازه دریافت داده",
+        "fetch_help": "Energy-Charts قیمت‌های روز-پیش را حدود ساعت ۱۳ به وقت اروپای مرکزی منتشر می‌کند.",
+        "requesting": "درخواست داده از {start} تا {end}",
+        "api_down": "رابط برنامه‌نویسی Energy-Charts پاسخ نداد: {exc}\n\n"
+        "بارگذار خطاهای اتصال را خود دوباره تلاش می‌کند، پس مشکل از سوی این رابط "
+        "است و نه شبکه شما. برای ادامه با داده ثبت‌شده سال ۲۰۲۶، گزینه "
+        "**{demo}** را انتخاب کنید.",
+        "no_days": "هیچ روزی از این داده قابل پیش‌بینی نیست. هر روز هدف به داده کامل "
+        "خود و ۷ روز پیش از آن نیاز دارد، هر روز ۲۴ ساعت، همراه با پیش‌بینی "
+        "روز-پیش بار و تولید تجدیدپذیر. بازه داده از {start} تا {end} است.",
+        "target_day": "روز هدف",
+        "n_days": "{n} روز قابل پیش‌بینی در دسترس است",
+        "m_forecast": "بار پایه پیش‌بینی‌شده (یورو بر مگاوات‌ساعت)",
+        "m_forecast_note": "میانگین ۲۴ ساعت پیش‌بینی‌شده",
+        "m_actual": "بار پایه محقق‌شده (یورو بر مگاوات‌ساعت)",
+        "m_actual_missing": "قیمت محقق‌شده",
+        "m_actual_missing_value": "منتشر نشده",
+        "m_actual_missing_note": "قیمت‌های این روز هنوز منتشر نشده است؛ این یک پیش‌بینی واقعی است.",
+        "m_mae": "{MAE} (یورو بر مگاوات‌ساعت)",
+        "m_worst": "بدترین ساعت: ساعت {hour} ({value})",
+        "table_expander": "مقادیر ۲۴ ساعت پیش‌بینی",
+        "col_forecast": "پیش‌بینی (یورو بر مگاوات‌ساعت)",
+        "col_actual": "قیمت محقق‌شده (یورو بر مگاوات‌ساعت)",
+        "col_error": "خطا",
+        "attribution": "منبع داده: {attribution}",
+        "model_note": "مدل: {LightGBM} با ۲۴ رگرسور مستقل، یکی برای هر ساعت، بر مجموعه "
+        "ویژگی مشترکی که از نظر نشت اطلاعات بازبینی شده است؛ تثبیت‌شده در پایان "
+        "دوره بنچمارک (۳۱ دسامبر ۲۰۱۷). بنچمارک: لاگو و همکاران (۲۰۲۱) از طریق "
+        "کتابخانه {epftoolbox}.",
+    },
+}
+
+FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+FA_MONTHS = ("ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن",
+             "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر")
+FA_WEEKDAYS = ("دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه", "یکشنبه")
+
+LANG = "fa" if st.query_params.get("lang", "en") == "fa" else "en"
+FA = LANG == "fa"
+S = STRINGS[LANG]
 
 
-@st.cache_resource(show_spinner="Loading the frozen model…")
+def ltr(text: str) -> str:
+    """Isolate a Latin token or decimal so it cannot reorder a Persian line."""
+    return f"⁦{text}⁩" if FA else text
+
+
+def rtl(text: str) -> str:
+    """Embed a Persian string right-to-left inside the chart's SVG text."""
+    return f"‫{text}‬" if FA else text
+
+
+def num(value: float, decimals: int) -> str:
+    """Decimals stay in Latin digits (isolated LTR in the Persian view)."""
+    return ltr(f"{value:.{decimals}f}")
+
+
+def integer(value: int) -> str:
+    """Integers in Persian digits in the Persian view."""
+    return str(value).translate(FA_DIGITS) if FA else str(value)
+
+
+def day_label(day: pd.Timestamp, weekday: bool = False) -> str:
+    day = pd.Timestamp(day)
+    if not FA:
+        return day.strftime("%Y-%m-%d (%a)" if weekday else "%Y-%m-%d")
+    text = f"{integer(day.day)} {FA_MONTHS[day.month - 1]} {integer(day.year)}"
+    return f"{text} ({FA_WEEKDAYS[day.dayofweek]})" if weekday else text
+
+
+def t(key: str, **fields) -> str:
+    """Look up a string; Latin placeholders like {DE-LU} become isolated tokens."""
+    text = S[key]
+    for token in ("DE-LU", "rMAE", "MAE", "LightGBM", "epftoolbox"):
+        text = text.replace("{" + token + "}", ltr(token))
+    return text.format(**fields) if fields else text
+
+
+def _persian_css() -> None:
+    faces = "".join(
+        f"@font-face{{font-family:'Vazirmatn';font-weight:{weight};"
+        f"src:url(data:font/ttf;base64,"
+        f"{base64.b64encode((FONT_DIR / f'Vazirmatn-{name}.ttf').read_bytes()).decode()})"
+        f" format('truetype');}}"
+        for name, weight in (("Regular", 400), ("Bold", 700))
+    )
+    st.markdown(
+        f"""<style>{faces}
+        .stApp, .stApp h1, .stApp p, .stApp label, .stApp li,
+        [data-testid="stMetricValue"], [data-testid="stMetricLabel"],
+        [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"],
+        [data-testid="stAlertContainer"] {{
+            font-family: 'Vazirmatn', Tahoma, sans-serif !important;
+            letter-spacing: normal !important;
+        }}
+        .block-container {{ direction: rtl; text-align: right; }}
+        .block-container p, [data-testid="stCaptionContainer"] {{ font-size: 18px; line-height: 1.9; }}
+        [data-testid="stAlertContainer"] p {{ font-size: 19px; line-height: 2; text-align: justify; }}
+        [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {{
+            font-size: 16px; white-space: normal !important;
+            overflow: visible !important; text-overflow: clip !important;
+        }}
+        [data-testid="stMetricLabel"] {{ height: 4em !important; align-items: flex-start; }}
+        [data-testid="stMetricLabel"] p {{ line-height: 1.8 !important; margin: 0; }}
+        [data-testid="stMetricValue"], [data-testid="stMetricValue"] * {{
+            font-size: 2.25rem !important; line-height: 1.4 !important;
+        }}
+        [data-testid="stColumn"] [data-testid="stCaptionContainer"] p {{ font-size: 16px; }}
+        [data-testid="stPlotlyChart"] {{ direction: ltr; }}
+        </style>""",
+        unsafe_allow_html=True,
+    )
+
+
+@st.cache_resource(show_spinner=S["spinner_model"])
 def _model():
     return load_model()
 
 
-@st.cache_data(show_spinner="Loading the cached demo window…")
+@st.cache_data(show_spinner=S["spinner_demo"])
 def _demo() -> pd.DataFrame:
     return load_cached_demo()
 
 
-@st.cache_data(ttl=3600, show_spinner="Fetching from Energy-Charts…")
+@st.cache_data(ttl=3600, show_spinner=S["spinner_live"])
 def _live(start: str, end: str) -> pd.DataFrame:
     return fetch_live_window(start, end)
 
@@ -73,24 +281,20 @@ def _ood() -> dict | None:
 
 def _accuracy_warning() -> None:
     ctx = _ood()
-    if ctx:
-        st.warning(
-            f"**These forecasts are not accurate on current prices, and that is "
-            f"a finding, not a bug.** The model is frozen on 2017-12-31 market "
-            f"conditions. Evaluated on live 2026 data it scores rMAE "
-            f"{ctx['model_rmae']:.2f} — above 1.0, meaning **worse than a naive "
-            f"forecast** ({ctx['naive_rmae']:.2f}). German prices are roughly "
-            f"2.8x their training-era level. This regime shift is the subject "
-            f"of the thesis limitations chapter; the tool exists to demonstrate "
-            f"the pipeline, not to trade on it.",
-            icon="⚠️",
-        )
+    if not ctx:
+        st.warning(t("warning_fallback"), icon="⚠️")
+    elif FA:
+        # Four decimals, as in thesis table 5-1; the value is read, never typed.
+        st.warning(t("warning", model_rmae=num(ctx["model_rmae"], 4)), icon="⚠️")
     else:
-        st.warning(
-            "The model is frozen on 2017-12-31 market conditions and is known "
-            "to perform worse than a naive forecast on present-day prices.",
-            icon="⚠️",
-        )
+        st.warning(t("warning", **ctx), icon="⚠️")
+
+
+def _y_ticks(values) -> list[int]:
+    """Integer ticks at a round step, so the Persian view can label them itself."""
+    top = max(values)
+    step = next(s for s in (10, 20, 25, 50, 100, 200, 250, 500) if top / s <= 7)
+    return list(range(0, int(math.ceil(top / step)) * step + 1, step))
 
 
 def _chart(result, target_day: pd.Timestamp) -> go.Figure:
@@ -100,76 +304,89 @@ def _chart(result, target_day: pd.Timestamp) -> go.Figure:
         go.Scatter(
             x=hours,
             y=result.forecast.to_numpy(),
-            name="Forecast",
+            name=rtl(t("legend_forecast")),
             mode="lines+markers",
             line=dict(width=3, color="#2b6cb0"),
         )
     )
+    series = [result.forecast]
     if result.actual is not None:
+        series.append(result.actual)
         fig.add_trace(
             go.Scatter(
                 x=hours,
                 y=result.actual.to_numpy(),
-                name="Actual",
+                name=rtl(t("legend_actual")),
                 mode="lines+markers",
                 line=dict(width=3, color="#c05621", dash="dash"),
             )
         )
     fig.update_layout(
-        title=f"Day-ahead hourly prices — {target_day.date()}",
-        xaxis_title="Hour of day",
-        yaxis_title="Price (EUR/MWh)",
+        title=rtl(t("chart_title", day=day_label(target_day))),
+        xaxis_title=rtl(t("x_title")),
+        yaxis_title=rtl(t("y_title")),
         xaxis=dict(tickmode="linear", dtick=2),
         hovermode="x unified",
         height=460,
         margin=dict(t=60, b=40),
     )
+    if FA:
+        x_ticks = list(range(0, 25, 2))
+        y_ticks = _y_ticks(pd.concat(series).to_numpy())
+        axis_font = dict(family="Vazirmatn", size=16, color="#31333f")
+        title_font = dict(family="Vazirmatn", size=17, color="#31333f")
+        fig.update_layout(
+            font=dict(family="Vazirmatn, Tahoma, sans-serif", size=16),
+            title=dict(x=0.98, xanchor="right",
+                       font=dict(family="Vazirmatn", size=19, weight=700)),
+            xaxis=dict(tickmode="array", tickvals=x_ticks,
+                       ticktext=[integer(h) for h in x_ticks], tickfont=axis_font,
+                       title=dict(font=title_font)),
+            yaxis=dict(tickmode="array", tickvals=y_ticks,
+                       ticktext=[integer(v) for v in y_ticks], tickfont=axis_font,
+                       title=dict(font=title_font)),
+            legend=dict(font=dict(family="Vazirmatn", size=17, color="#31333f")),
+        )
     return fig
 
 
 def _load_data(source: str):
     """Return (frame, error_message). Exactly one is None."""
-    if source == DEMO:
+    if source == "demo":
         return _demo(), None
 
-    if source == UPLOAD:
-        uploaded = st.sidebar.file_uploader(
-            "CSV with columns: timestamp, price, exog_1, exog_2", type="csv"
-        )
+    if source == "upload":
+        uploaded = st.sidebar.file_uploader(t("upload_label"), type="csv")
         if uploaded is None:
-            return None, "Upload a CSV to continue."
+            return None, t("upload_prompt")
         try:
             return validate_uploaded_frame(uploaded), None
         except ValueError as exc:
-            return None, f"That CSV cannot be used: {exc}"
+            return None, t("upload_bad", exc=exc)
 
     # Live
     default_target = pd.Timestamp.now('UTC').normalize().tz_localize(None)
     requested = st.sidebar.date_input(
-        "Fetch a window ending", value=default_target.date(),
-        help="Energy-Charts publishes day-ahead prices around 13:00 CET.",
+        t("fetch_label"), value=default_target.date(), help=t("fetch_help"),
     )
     start, end = history_window(pd.Timestamp(requested))
-    st.sidebar.caption(f"Requesting {start} to {end}")
+    st.sidebar.caption(t("requesting", start=day_label(start), end=day_label(end)))
     try:
         return _live(start, end), None
     except Exception as exc:  # noqa: BLE001 — surfaced verbatim, see below
-        return None, (
-            f"The Energy-Charts API did not answer: {exc}\n\n"
-            "The loader already retries connection errors, so this is the API, "
-            "not your network — it drops TLS intermittently. Switch to "
-            f"**{DEMO}** to carry on with the committed 2026 window."
-        )
+        return None, t("api_down", exc=exc, demo=t("src_demo"))
 
 
 def main() -> None:
+    if FA:
+        _persian_css()
     st.title("⚡ EnergyMarket-PriceCast")
-    st.caption(
-        "Day-ahead hourly electricity price forecasting for the German market "
-        "(DE-LU) — the applied deliverable of the MSc thesis."
-    )
+    st.caption(t("subtitle"))
 
-    source = st.sidebar.radio("Data source", [DEMO, LIVE, UPLOAD], index=0)
+    source = st.sidebar.radio(
+        t("source_label"), ["demo", "live", "upload"], index=0,
+        format_func=lambda key: t(f"src_{key}"),
+    )
     st.sidebar.divider()
 
     _accuracy_warning()
@@ -177,70 +394,65 @@ def main() -> None:
     frame, error = _load_data(source)
     if error:
         st.info(error)
-        st.caption(attribution())
+        st.caption(t("attribution", attribution=ltr(attribution())))
         return
 
     days = forecastable_days(frame)
     if len(days) == 0:
-        st.error(
-            "No day in this data can be forecast. Each target day needs itself "
-            "and the previous 7 days complete — 24 hours each, with day-ahead "
-            "load and renewables present. "
-            f"The data covers {frame.index.min().date()} to "
-            f"{frame.index.max().date()}."
-        )
-        st.caption(attribution())
+        st.error(t("no_days", start=day_label(frame.index.min()),
+                   end=day_label(frame.index.max())))
+        st.caption(t("attribution", attribution=ltr(attribution())))
         return
 
     target = st.sidebar.selectbox(
-        "Target day",
+        t("target_day"),
         options=list(days),
         index=len(days) - 1,
-        format_func=lambda d: pd.Timestamp(d).strftime("%Y-%m-%d (%a)"),
+        format_func=lambda d: day_label(d, weekday=True),
     )
-    st.sidebar.caption(f"{len(days)} forecastable day(s) available")
+    st.sidebar.caption(t("n_days", n=integer(len(days))))
 
     try:
-        with st.spinner("Forecasting…"):
+        with st.spinner(t("spinner_forecast")):
             result = forecast_for_day(frame, target, _model())
     except InsufficientHistory as exc:
         st.error(str(exc))
-        st.caption(attribution())
+        st.caption(t("attribution", attribution=ltr(attribution())))
         return
     except FileNotFoundError as exc:
         st.error(str(exc))
-        st.caption(attribution())
+        st.caption(t("attribution", attribution=ltr(attribution())))
         return
 
     st.plotly_chart(_chart(result, pd.Timestamp(target)), width="stretch")
 
     left, mid, right = st.columns(3)
-    left.metric("Forecast baseload (EUR/MWh)", f"{result.forecast.mean():.2f}")
-    left.caption("Mean of the 24 forecast hours")
+    left.metric(t("m_forecast"), f"{result.forecast.mean():.2f}")
+    left.caption(t("m_forecast_note"))
 
     if result.actual is None:
-        mid.metric("Actual", "not published")
-        mid.caption("This day's prices are not out yet — a genuine forecast.")
+        mid.metric(t("m_actual_missing"), t("m_actual_missing_value"))
+        mid.caption(t("m_actual_missing_note"))
     else:
         errors = (result.forecast - result.actual).abs()
-        mid.metric("Actual baseload (EUR/MWh)", f"{result.actual.mean():.2f}")
-        right.metric("MAE (EUR/MWh)", f"{errors.mean():.2f}")
-        right.caption(f"Worst hour: {errors.idxmax()} ({errors.max():.2f})")
+        worst = int(errors.idxmax().lstrip("h"))
+        mid.metric(t("m_actual"), f"{result.actual.mean():.2f}")
+        right.metric(t("m_mae"), f"{errors.mean():.2f}")
+        right.caption(
+            t("m_worst", hour=integer(worst), value=num(errors.max(), 2)) if FA
+            else t("m_worst", hour=worst, value=errors.max())
+        )
 
-    with st.expander("The 24 forecast values"):
-        table = result.forecast.to_frame("forecast (EUR/MWh)")
+    with st.expander(t("table_expander")):
+        table = result.forecast.to_frame(t("col_forecast"))
         if result.actual is not None:
-            table["actual (EUR/MWh)"] = result.actual
-            table["error"] = result.forecast - result.actual
+            table[t("col_actual")] = result.actual
+            table[t("col_error")] = result.forecast - result.actual
         st.dataframe(table, width="stretch")
 
     st.divider()
-    st.caption(attribution())
-    st.caption(
-        "Model: LightGBM, 24 independent per-hour regressors on the shared "
-        "leakage-audited feature set, frozen at the end of the benchmark era "
-        "(2017-12-31). Benchmark: Lago et al. (2021) via epftoolbox."
-    )
+    st.caption(t("attribution", attribution=ltr(attribution())))
+    st.caption(t("model_note"))
 
 
 if __name__ == "__main__":
