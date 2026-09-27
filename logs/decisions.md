@@ -4435,3 +4435,16 @@ same stale ledger assertion as before). Delivered as
 Thesis_wiring/final/thesis-final-round2.pdf; thesis-final-copyedit.pdf untouched.
 None of the brief's four stop conditions occurred: dataset 52,416 rows; scaler as
 expected; SHAP not recomputed; both abstracts fit on one page.
+
+## 2026-09-26 — Figure 5-1 recaptured (supervisor: vector or 300 DPI, legible Persian)
+
+PriceCast UI strings moved into one STRINGS dictionary (en/fa, ?lang=fa); English
+stays the public default. The Persian view embeds Vazirmatn (SIL OFL), follows
+the numeral convention and isolates Latin tokens. The warning's "2.8x regime
+shift" sentence was removed in both languages: it contradicted 5-2, which
+attributes the loss to the load-definition covariate shift. rMAE is read from
+ood_summary.csv (1.8281, as in Table 5-1). Captured as a vector PDF with
+scripts/capture_pricecast.py; placed [p], width=\textwidth,
+height=0.80\textheight, keepaspectratio. Worst-hour value is the app's 233.37 (the
+brief's 235.37 was a typo). Clean rebuild: 131 pages, only page 99 changed.
+Commit efb1feb.
