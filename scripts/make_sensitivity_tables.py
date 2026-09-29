@@ -91,10 +91,39 @@ def dm_table(df: pd.DataFrame) -> str:
 """
 
 
+def check_text_claims(metrics: pd.DataFrame, dm: pd.DataFrame) -> None:
+    """Every factual clause of the appendix ج / section 3-6 prose, asserted
+    against the CSVs, so the text cannot silently drift from the numbers."""
+    import json
+
+    m = metrics.set_index("metric")
+    d = dm.set_index("period")
+    conv = json.loads((SENS / "final_convergence.json").read_text(encoding="utf8"))
+    claims = {
+        "«هر چهار سنجه»: Z worse on all four metrics": bool((m["diff_z_minus_invariant"] > 0).all()),
+        "«در کل دوره آزمون … معنادار»: overall p < 0.05": d.at["all", "p_invariant_better"] < 0.05,
+        "«به‌ویژه در ۷۷ روز پرتنش»: stressed p < 0.05 and < overall p":
+            d.at["stressed", "p_invariant_better"] < min(0.05, d.at["all", "p_invariant_better"]),
+        "«در ۶۵۱ روز آرام … معنادار نیست»: calm p >= 0.05": d.at["calm", "p_invariant_better"] >= 0.05,
+        "day counts ۷۲۸ / ۷۷ / ۶۵۱": [int(d.at[k, "days"]) for k in ("all", "stressed", "calm")] == [728, 77, 651],
+        "3-6 «به‌طور معنادار کاهش داد»: MAE and RMSE worse, overall p < 0.05":
+            bool(m.at["MAE", "diff_z_minus_invariant"] > 0 and m.at["RMSE", "diff_z_minus_invariant"] > 0
+                 and d.at["all", "p_invariant_better"] < 0.05),
+        "convergence sentence: final run max_iter 50000, tol 1e-3": conv["tag"] == "mi50k_tol1e-3",
+        "convergence sentence: «تنها ۳ برازش از 17,472»": conv["z_lasso_warnings"] == 3
+            and conv["z_origins"] * 24 == 17472,
+    }
+    for claim, ok in claims.items():
+        print(("OK   " if ok else "FAIL ") + claim)
+    if not all(claims.values()):
+        raise SystemExit("a factual clause of the thesis text is false for the final numbers")
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     metrics = pd.read_csv(SENS / "final_metrics.csv")
     dm = pd.read_csv(SENS / "final_dm.csv")
+    check_text_claims(metrics, dm)
     for name, text in (("app_sensitivity_metrics.tex", metrics_table(metrics)),
                        ("app_sensitivity_dm.tex", dm_table(dm))):
         (OUT / name).write_text(text, encoding="utf8", newline="\n")
