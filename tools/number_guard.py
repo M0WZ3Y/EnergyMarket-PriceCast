@@ -36,7 +36,9 @@ def extract(text):
     # numbers: drop macro names/keys first so e.g. \section or tab:4-2 do not count
     s = re.sub(r'\\(?:label|ref|cref|Cref|crefrange|eqref|pageref|cite[a-z]*|input|include|includegraphics(?:\[[^\]]*\])?)\{[^}]*\}(\{[^}]*\})?', ' ', t)
     s = re.sub(r'\\[A-Za-z]+', ' ', s)
-    s = s.translate(FA).replace('{,}', '').replace('٫', '.')
+    s = s.translate(FA).replace('{,}', '').replace('٫', '.').replace('٬', '')
+    # \fnum{52,416} (2026-09-29): a comma between digits followed by exactly three is a thousands separator
+    s = re.sub(r'(?<=\d),(?=\d{3}(?!\d))', '', s)
     nums = Counter(m.rstrip('.') for m in re.findall(r'(?<![A-Za-z_])\d+(?:\.\d+)?(?:e-?\d+)?', s))
     return {'numbers': nums, 'cites': cites, 'labels': labels, 'refs': refs}
 

@@ -47,17 +47,17 @@
 ابرپارامتر & افق ساعتی & افق روزانه \\
 \midrule
 \lr{objective} & \lr{regression\_l1} & \lr{regression\_l1} \\
-\lr{n\_estimators} & \lr{963} & \lr{776} \\
-\lr{learning\_rate} & \lr{0.024499} & \lr{0.010034} \\
-\lr{num\_leaves} & \lr{15} & \lr{167} \\
-\lr{min\_child\_samples} & \lr{11} & \lr{27} \\
-\lr{feature\_fraction} & \lr{0.542000} & \lr{0.774926} \\
-\lr{bagging\_fraction} & \lr{0.513197} & \lr{0.812532} \\
-\lr{bagging\_freq} & \lr{3} & \lr{1} \\
-\lr{lambda\_l1} & \lr{0.316355} & \lr{8.292e-06} \\
-\lr{lambda\_l2} & \lr{7.039e-08} & \lr{3.129e-04} \\
+\lr{n\_estimators} & \fnum{963} & \fnum{776} \\
+\lr{learning\_rate} & \fnum{0.024499} & \fnum{0.010034} \\
+\lr{num\_leaves} & \fnum{15} & \fnum{167} \\
+\lr{min\_child\_samples} & \fnum{11} & \fnum{27} \\
+\lr{feature\_fraction} & \fnum{0.542000} & \fnum{0.774926} \\
+\lr{bagging\_fraction} & \fnum{0.513197} & \fnum{0.812532} \\
+\lr{bagging\_freq} & \fnum{3} & \fnum{1} \\
+\lr{lambda\_l1} & \fnum{0.316355} & $8.292\times10^{-6}$ \\
+\lr{lambda\_l2} & $7.039\times10^{-8}$ & $3.129\times10^{-4}$ \\
 \midrule
-\lr{MAE} اعتبارسنجی & \lr{3.7316} & \lr{2.6103} \\
+\lr{MAE} اعتبارسنجی & \fnum{3.7316} & \fnum{2.6103} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -73,12 +73,12 @@
 \toprule
 ابرپارامتر & افق ساعتی & افق روزانه \\
 \midrule
-\lr{units} & \lr{29} & \lr{61} \\
-\lr{epochs} & \lr{47} & \lr{100} \\
-\lr{batch\_size} & \lr{32} & \lr{64} \\
-\lr{learning\_rate} & \lr{0.000832} & \lr{0.002426} \\
+\lr{units} & \fnum{29} & \fnum{61} \\
+\lr{epochs} & \fnum{47} & \fnum{100} \\
+\lr{batch\_size} & \fnum{32} & \fnum{64} \\
+\lr{learning\_rate} & \fnum{0.000832} & \fnum{0.002426} \\
 \midrule
-\lr{MAE} اعتبارسنجی & \lr{3.6960} & \lr{2.8965} \\
+\lr{MAE} اعتبارسنجی & \fnum{3.6960} & \fnum{2.8965} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -154,8 +154,8 @@
 نیز اجرا شد. سایر اجزای مدل، شامل ۷۲۸ مبدأ پیش‌بینی، پنجره‌های واسنجی ۱۰۹۲ روزه، قاعده
 انتخاب $\lambda$ و بذر تصادفی، بدون تغییر حفظ شد. پارامترهای استانداردسازی نیز در هر
 واسنجی تنها از داده‌های همان پنجره برآورد شد. سقف تکرار الگوریتم از ۲۵۰۰ به ۵۰۰۰۰ و
-تلورانس همگرایی از \lr{1e-4} به \lr{1e-3} افزایش یافت؛ با این تنظیم تنها ۳ برازش از
-\lr{17{,}472} برازش همگرا نشد، و نتیجه مقایسه در همه تنظیم‌های آزموده‌شده یکسان ماند.
+تلورانس همگرایی از $10^{-4}$ به $10^{-3}$ افزایش یافت؛ با این تنظیم تنها ۳ برازش از
+\fnum{17,472} برازش همگرا نشد، و نتیجه مقایسه در همه تنظیم‌های آزموده‌شده یکسان ماند.
 
 نتایج در جدول‌های~\mbox{\ref{tab:app-sens-metrics}} و~\mbox{\ref{tab:app-sens-dm}} آمده
 است. استانداردسازی \lr{Z-score} در هر چهار سنجه دقت کمتری از تبدیل ناوردا دارد. آزمون

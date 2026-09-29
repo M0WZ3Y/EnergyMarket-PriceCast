@@ -100,6 +100,36 @@
 % the MiKTeX package persian-modern (mpm --install=persian-modern) and
 % carries the math glyphs unicode-persianmath requires; B Nazanin does not.
 %%%%%%%%%%%%%%%%%%%%%%%%%%
+% 2026-09-29: \fnum{3.8988} prints a number in Persian digits: ۳٫۸۹۸۸.
+% Replaces the old rule "decimals in \lr{} with Latin digits" (author's request).
+% A bare decimal in RTL text is reordered (3.90 -> 90.3) and B Nazanin has no
+% Persian decimal mark (U+066B), so the number is set left-to-right with \LRE
+% (direction only; \lr would also switch to the Latin font) in Persian Modern,
+% the thesis's digit font, which has ۰-۹, ٫ (decimal) and ٬ (thousands). Input stays Latin, as written
+% in the frozen tables: '.' -> ٫, ',' -> ٬, '-' -> minus sign, 0-9 -> ۰-۹.
+% Scientific notation is written in math instead: $7.04\times10^{-8}$.
+\newfontfamily\fnumfont{Persian Modern}
+\ExplSyntaxOn
+\NewDocumentCommand \fnum { m }
+ {
+  \tl_set:Nn \l_tmpa_tl {#1}
+  \tl_replace_all:Nnn \l_tmpa_tl {.} {٫}
+  \tl_replace_all:Nnn \l_tmpa_tl {,} {٬}
+  \tl_replace_all:Nnn \l_tmpa_tl {-} {−}
+  \tl_replace_all:Nnn \l_tmpa_tl {0} {۰}
+  \tl_replace_all:Nnn \l_tmpa_tl {1} {۱}
+  \tl_replace_all:Nnn \l_tmpa_tl {2} {۲}
+  \tl_replace_all:Nnn \l_tmpa_tl {3} {۳}
+  \tl_replace_all:Nnn \l_tmpa_tl {4} {۴}
+  \tl_replace_all:Nnn \l_tmpa_tl {5} {۵}
+  \tl_replace_all:Nnn \l_tmpa_tl {6} {۶}
+  \tl_replace_all:Nnn \l_tmpa_tl {7} {۷}
+  \tl_replace_all:Nnn \l_tmpa_tl {8} {۸}
+  \tl_replace_all:Nnn \l_tmpa_tl {9} {۹}
+  \LRE{\fnumfont \tl_use:N \l_tmpa_tl}
+ }
+\ExplSyntaxOff
+%%%%%%%%%%%%%%%%%%%%%%%%%%
 % تعریف قلم‌های فارسی اضافی برای استفاده در بعضی از قسمت‌های متن
 \defpersianfont\nastaliq[Scale=2]{IranNastaliq}
 \defpersianfont\chapternumber[Scale=3]{B Nazanin}

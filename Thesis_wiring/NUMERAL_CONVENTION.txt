@@ -1,3 +1,30 @@
+NUMERAL CONVENTION — AMENDED 2026-09-29 (author's decision)
+=============================================================
+Every number in the Persian text is now set in PERSIAN digits, decimals
+included. This supersedes the "decimals -> \lr{} with LATIN digits" rule
+below; everything else below (why bare decimals break, why ٫ is tofu in
+B Nazanin, tables, math mode) still explains the mechanics.
+
+  * Decimals, signed values, thousands  -> \fnum{3.8988}  \fnum{+0.1643}
+                                           \fnum{52,416}   \textbf{\fnum{3.5569}}
+        prints ۳٫۸۹۸۸  +۰٫۱۶۴۳  ۵۲٬۴۱۶. Input stays exactly as in the frozen
+        tables (Latin digits, '.' and ','); \fnum (commands.tex) converts
+        them and sets the number left-to-right in Persian Modern, the
+        thesis's digit font, which HAS ٫ and ٬ (B Nazanin does not).
+  * Scientific notation                  -> math: $7.04\times10^{-8}$
+                                           ($\le 3.4\times10^{-5}$, $10^{-3}$)
+  * Standalone integers                  -> Persian digits, unchanged: ۷۲۸
+  * Stay LATIN inside \lr{} (names and code, not quantities): software
+    versions (3.11.9, and the table ب-۱ column), identifiers such as D-1,
+    exog\_1, L1, CO2, sha256, v1.1-ood, CC BY 4.0, and the published
+    variant names LEAR 1092 and DNN 4.
+  * English files (en-abstract, en_title, references) stay Latin.
+
+The conversion was done by tools/fa_digits.py (idempotent) and checked with
+tools/number_guard.py: no value changed (logs/fadigits_allow.json lists the
+scientific-notation form changes).
+
+-----------------------------------------------------------------------------
 NUMERAL CONVENTION — CORRECTED 2026-09-06
 =========================================
 Supersedes WRITING_HANDOFF.md §1.1 AND the 2026-09-05 revision (§A1 of
