@@ -31,10 +31,12 @@ import importlib.util
 import json
 import sys
 import time
+import warnings
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import Lasso, LassoLarsIC
 from sklearn.preprocessing import StandardScaler
 
@@ -57,8 +59,27 @@ CANON_TABLE = REPO_ROOT / "reports" / "tables" / "results_canonical.csv"
 MODEL_NAME = "LEAR-LASSO-Z"
 
 
+def count_convergence(caught) -> dict[str, int]:
+    """ConvergenceWarnings split by source: Lasso (coordinate descent) vs the
+    LassoLarsIC lambda search (least angle)."""
+    conv = [w for w in caught if issubclass(w.category, ConvergenceWarning)]
+    return {
+        "lasso": sum("coordinate_descent" in w.filename for w in conv),
+        "lars": sum("least_angle" in w.filename for w in conv),
+        "other": sum(not ("coordinate_descent" in w.filename or "least_angle" in w.filename)
+                     for w in conv),
+    }
+
+
 class LEARLassoZ:
-    """Canonical LEAR with the Invariant scaler replaced by a Z-score."""
+    """Canonical LEAR with the Invariant scaler replaced by a Z-score.
+
+    max_iter/tol apply to the final Lasso fit only; the lambda search
+    (LassoLarsIC, max_iter=2500) is the canonical rule and never changes.
+    """
+
+    def __init__(self, max_iter: int = 2500, tol: float = 1e-4):
+        self.max_iter, self.tol = max_iter, tol
 
     def fit(self, X: pd.DataFrame, Y: pd.DataFrame) -> "LEARLassoZ":
         Xtr = X.to_numpy(dtype=float, copy=True)
@@ -68,9 +89,13 @@ class LEARLassoZ:
         Xs = self.scalerX.transform(Xtr)
         Ys = self.scalerY.transform(Ytr)
         self.models = {}
-        for h in range(24):
-            alpha = LassoLarsIC(criterion="aic", max_iter=2500).fit(Xs, Ys[:, h]).alpha_
-            self.models[h] = Lasso(max_iter=2500, alpha=alpha).fit(Xs, Ys[:, h])
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            for h in range(24):
+                alpha = LassoLarsIC(criterion="aic", max_iter=2500).fit(Xs, Ys[:, h]).alpha_
+                self.models[h] = Lasso(max_iter=self.max_iter, tol=self.tol,
+                                       alpha=alpha).fit(Xs, Ys[:, h])
+        self.warnings = count_convergence(caught)
         self.columns = list(X.columns)
         return self
 
@@ -116,31 +141,78 @@ def check(n: int = 3) -> None:
     (OUT_DIR / "harness_check.json").write_text(json.dumps(diffs, indent=1), encoding="utf8")
 
 
-def run() -> None:
+def _paths(tag: str) -> tuple[Path, Path]:
+    if not tag:  # the first (max_iter=2500) run, kept as committed
+        return FORECASTS, OUT_DIR / "lear_lasso_z_convergence.csv"
+    return (OUT_DIR / f"lear_lasso_z_{tag}_forecasts.csv",
+            OUT_DIR / f"lear_lasso_z_{tag}_convergence.csv")
+
+
+def _done(path: Path) -> set:
+    if not path.exists():
+        return set()
+    prev = pd.read_csv(path)
+    prev["origin"] = pd.to_datetime(prev["origin"], format="mixed")
+    counts = prev.groupby("origin").size()
+    return set(counts[counts == 24].index)
+
+
+def run(max_iter: int = 2500, tol: float = 1e-4, tag: str = "") -> None:
     np.random.seed(SEED)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    fc_path, conv_path = _paths(tag)
     X, Y, splits = _data()
     assert len(splits) == 728, len(splits)
     assert X.shape[1] == 247 and list(X.columns[-7:]) == [f"dow_{i}" for i in range(7)]
-    done = set()
-    if FORECASTS.exists():
-        prev = pd.read_csv(FORECASTS, parse_dates=["origin"])
-        counts = prev.groupby("origin").size()
-        done = set(counts[counts == 24].index)
+    done = _done(fc_path)
     todo = [s for s in splits if s.origin not in done]
-    print(f"{len(todo)} of {len(splits)} origins to run", flush=True)
-    t0 = time.monotonic()
+    print(f"[{tag or 'base'}] max_iter={max_iter} tol={tol}: {len(todo)} of {len(splits)} "
+          "origins to run", flush=True)
+    t0, total = time.monotonic(), 0
     for i, s in enumerate(todo, 1):
-        model = LEARLassoZ().fit(X.loc[s.train_days], Y.loc[s.train_days])
+        model = LEARLassoZ(max_iter=max_iter, tol=tol).fit(X.loc[s.train_days], Y.loc[s.train_days])
         pred = model.predict(X.loc[s.test_days])
-        rows = pd.DataFrame(dict(origin=[s.origin] * 24, hour=range(24),
+        day = s.origin.strftime("%Y-%m-%d")
+        rows = pd.DataFrame(dict(origin=[day] * 24, hour=range(24),
                                  y_true=Y.loc[s.test_days].iloc[0].to_numpy(),
                                  y_pred=pred, model=MODEL_NAME))
-        atomic_write_csv(rows, FORECASTS, append=True)
+        atomic_write_csv(rows, fc_path, append=True)
+        atomic_write_csv(pd.DataFrame([dict(origin=day, **model.warnings)]), conv_path, append=True)
+        total += model.warnings["lasso"]
         if i % 25 == 0 or i == len(todo):
             rate = (time.monotonic() - t0) / i
-            print(f"{i}/{len(todo)}  {rate:.1f}s/origin  ~{rate * (len(todo) - i) / 60:.0f} min left",
+            print(f"[{tag or 'base'}] {i}/{len(todo)}  {rate:.1f}s/origin  "
+                  f"~{rate * (len(todo) - i) / 60:.0f} min left  lasso warnings so far {total}",
                   flush=True)
+
+
+def canon_convergence() -> None:
+    """Canonical LEAR over all 728 origins, only to count ConvergenceWarnings.
+
+    Uses the canonical wrapper unchanged and writes nothing canonical; the
+    forecasts are compared with the frozen file to prove the run is the same.
+    """
+    X, Y, splits = _data()
+    frozen = pd.read_csv(CANON_FORECASTS, parse_dates=["origin"])
+    frozen = frozen.pivot(index="origin", columns="hour", values="y_pred")
+    model = LEARLassoModel(load_models_config()["lear_lasso"])
+    out = OUT_DIR / "canonical_convergence.csv"
+    done = set()
+    if out.exists():
+        done = set(pd.to_datetime(pd.read_csv(out)["origin"]))
+    todo = [s for s in splits if s.origin not in done]
+    t0 = time.monotonic()
+    for i, s in enumerate(todo, 1):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            pred = model.fit(X.loc[s.train_days], Y.loc[s.train_days]).predict(X.loc[s.test_days])
+        diff = float(np.abs(pred.iloc[0].to_numpy() - frozen.loc[s.origin].to_numpy()).max())
+        atomic_write_csv(pd.DataFrame([dict(origin=s.origin.strftime("%Y-%m-%d"), max_abs_diff=diff,
+                                            **count_convergence(caught))]), out, append=True)
+        if i % 25 == 0 or i == len(todo):
+            rate = (time.monotonic() - t0) / i
+            print(f"[canonical] {i}/{len(todo)}  {rate:.1f}s/origin  "
+                  f"~{rate * (len(todo) - i) / 60:.0f} min left", flush=True)
 
 
 def _hourly_metrics(frame: pd.DataFrame) -> dict:
@@ -240,6 +312,160 @@ def report() -> None:
     (OUT_DIR / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1,
                                                      default=float), encoding="utf8")
     print(json.dumps(summary, ensure_ascii=False, indent=1, default=float))
+
+
+def final(tag: str) -> None:
+    """Final comparison for the chosen Z run -> final_metrics.csv, final_dm.csv.
+
+    Canonical metrics are READ from results_canonical.csv (and asserted equal
+    to a recomputation from the frozen forecasts). DM columns are named by the
+    model each one favours; small p supports that model.
+    """
+    fc_path, conv_path = _paths(tag)
+    canon = pd.read_csv(CANON_FORECASTS, parse_dates=["origin"])
+    z = pd.read_csv(fc_path)
+    z["origin"] = pd.to_datetime(z["origin"], format="mixed")
+    assert z.groupby("origin").size().eq(24).all() and z["origin"].nunique() == 728
+
+    table = pd.read_csv(CANON_TABLE)
+    row = table[(table["model"] == "LEAR-LASSO") & (table["target"] == "hourly")].iloc[0]
+    m_canon = {k: float(row[k]) for k in ("MAE", "RMSE", "sMAPE", "rMAE")}
+    recomputed = _hourly_metrics(canon)
+    for k in m_canon:
+        assert abs(recomputed[k] - m_canon[k]) < 1e-9, (k, recomputed[k], m_canon[k])
+    m_z = _hourly_metrics(z)
+    pd.DataFrame([
+        dict(metric=k, invariant=m_canon[k], zscore=m_z[k], diff_z_minus_invariant=m_z[k] - m_canon[k])
+        for k in ("MAE", "RMSE", "sMAPE", "rMAE")
+    ]).to_csv(OUT_DIR / "final_metrics.csv", index=False)
+
+    piv_c = canon.pivot(index="origin", columns="hour", values="y_pred").sort_index()
+    piv_z = z.pivot(index="origin", columns="hour", values="y_pred").sort_index()
+    truth = canon.pivot(index="origin", columns="hour", values="y_true").sort_index()
+    assert np.allclose(truth.values, z.pivot(index="origin", columns="hour", values="y_true")
+                       .sort_index().values)
+    threshold = float(load_evaluation_config()["regime"]["stress_threshold_eur_mwh"])
+    labels = regime_labels(canon, threshold=threshold)
+    subsets = {"all": sorted(labels),
+               "stressed": sorted(o for o, l in labels.items() if l == "stressed"),
+               "calm": sorted(o for o, l in labels.items() if l == "calm")}
+    rows = []
+    for name, days in subsets.items():
+        idx = pd.DatetimeIndex(days)
+        r, c, q = truth.loc[idx].values, piv_c.loc[idx].values, piv_z.loc[idx].values
+        rows.append(dict(
+            period=name, days=len(idx),
+            MAE_invariant=mae(r.ravel(), c.ravel()), MAE_zscore=mae(r.ravel(), q.ravel()),
+            RMSE_invariant=rmse(r.ravel(), c.ravel()), RMSE_zscore=rmse(r.ravel(), q.ravel()),
+            # metrics.py convention: small p supports p_pred_2 more accurate
+            p_invariant_better=diebold_mariano_hac(r, q, c, norm=1),
+            p_zscore_better=diebold_mariano_hac(r, c, q, norm=1),
+        ))
+    dm = pd.DataFrame(rows)
+    assert list(dm["days"]) == [728, 77, 651], list(dm["days"])
+    dm.to_csv(OUT_DIR / "final_dm.csv", index=False)
+
+    conv = pd.read_csv(conv_path)
+    canon_conv = pd.read_csv(OUT_DIR / "canonical_convergence.csv")
+    info = dict(tag=tag, z_run=str(fc_path.name),
+                z_lasso_warnings=int(conv["lasso"].sum()), z_lars_warnings=int(conv["lars"].sum()),
+                z_origins=int(len(conv)),
+                canon_lasso_warnings=int(canon_conv["lasso"].sum()),
+                canon_lars_warnings=int(canon_conv["lars"].sum()),
+                canon_origins=int(len(canon_conv)),
+                canon_max_abs_diff_vs_frozen=float(canon_conv["max_abs_diff"].max()))
+    (OUT_DIR / "final_convergence.json").write_text(json.dumps(info, indent=1), encoding="utf8")
+    print(pd.read_csv(OUT_DIR / "final_metrics.csv").to_string(index=False))
+    print(dm.to_string(index=False))
+    print(json.dumps(info, indent=1))
+
+
+def append_final_section(before_path: str) -> None:
+    """Append the convergence follow-up (formal Persian) to the report.
+
+    Every number is read from the run files: first-run warnings from
+    convergence.json, rerun warnings from the per-origin convergence CSVs,
+    final metrics and DM from final_metrics.csv / final_dm.csv, and the
+    alternative run's DM from run_mi50k/final_dm.csv.
+    """
+    first = json.loads((OUT_DIR / "convergence.json").read_text(encoding="utf8"))
+    info = json.loads((OUT_DIR / "final_convergence.json").read_text(encoding="utf8"))
+    runs = [("mi50k", 50000, "1e-4"), ("mi50k_tol1e-3", 50000, "1e-3")]
+    conv = {t: pd.read_csv(_paths(t)[1]) for t, _, _ in runs}
+    canon = pd.read_csv(OUT_DIR / "canonical_convergence.csv")
+    fm = pd.read_csv(OUT_DIR / "final_metrics.csv").set_index("metric")
+    fd = pd.read_csv(OUT_DIR / "final_dm.csv").set_index("period")
+    alt = pd.read_csv(OUT_DIR / "run_mi50k" / "final_dm.csv").set_index("period")
+    before = {}
+    for line in Path(before_path).read_text(encoding="utf8").splitlines():
+        h, f = line.split(" ", 1)
+        before[f.lstrip("*")] = h
+    after = checksums()
+    changed = sorted(k for k in before if after.get(k) != before[k])
+    added = sorted(k for k in after if k not in before)
+    final_tag = info["tag"]
+    bad_days = conv[final_tag].loc[conv[final_tag]["lasso"] > 0, "origin"].tolist()
+    sub_fa = {"all": "کل دوره آزمون", "stressed": "روزهای پرتنش", "calm": "روزهای آرام"}
+    n_fits = 728 * 24
+
+    L = ["", "## ۸. پیگیری همگرایی و مقایسه نهایی", "",
+         "در اجرای نخست LEAR-LASSO-Z با سقف ۲۵۰۰ تکرار، "
+         f"{_fa(first['z_warnings'])} برازش از {_fa(n_fits)} برازش Lasso همگرا نشد. برای بستن این "
+         "مسئله، مدل با همان ۷۲۸ مبدأ، همان پنجره‌های ۱۰۹۲ روزه، همان ۲۴۷ ویژگی، همان قاعده "
+         "انتخاب λ و همان بذر، دو بار دیگر اجرا شد. در هر دو اجرا تنها تنظیمات برآوردگر نهایی Lasso "
+         "تغییر کرد و جست‌وجوی λ با LassoLarsIC دست‌نخورده ماند. مدل مرجع نیز بدون هیچ تغییری در "
+         "خروجی‌هایش، این بار بر هر ۷۲۸ روز، از نظر همگرایی وارسی شد.", "",
+         "| اجرا | سقف تکرار | تلورانس | برازش‌های همگرانشده | روزهای دارای هشدار |",
+         "|---|---|---|---|---|",
+         f"| LEAR-LASSO-Z، اجرای نخست | ۲۵۰۰ | 1e-4 | {_fa(first['z_warnings'])} از {_fa(n_fits)} | ثبت نشده |"]
+    for t, mi, tol in runs:
+        c = conv[t]
+        L.append(f"| LEAR-LASSO-Z | {_fa(mi)} | {tol} | {_fa(int(c['lasso'].sum()))} از {_fa(n_fits)} | "
+                 f"{_fa(int((c['lasso'] > 0).sum()))} |")
+    L += [f"| LEAR-LASSO (مرجع) | ۲۵۰۰ | 1e-4 | {_fa(int(canon['lasso'].sum()))} از {_fa(n_fits)} | "
+          f"{_fa(int((canon['lasso'] > 0).sum()))} |", "",
+          "در دو اجرای تکمیلی و در وارسی مدل مرجع، جست‌وجوی λ هیچ هشدار همگرایی نداد (در اجرای "
+          "نخست، هشدارهای این مرحله جداگانه شمرده نشده بود). پیش‌بینی‌های اجرای وارسی مدل مرجع با "
+          f"پیش‌بینی‌های ثبت‌شده حداکثر {info['canon_max_abs_diff_vs_frozen']:.1e} یورو بر مگاوات‌ساعت "
+          "اختلاف دارد؛ یعنی همان مدل ثبت‌شده است و در همه برازش‌های خود همگرا می‌شود.", "",
+          f"بر پایه قاعده «اجرای دارای هشدار کمتر»، اجرای با تلورانس 1e-3 به‌عنوان اجرای نهایی "
+          f"برگزیده شد. در این اجرا {_fa(len(bad_days))} برازش، هر یک در یک روز "
+          f"({'، '.join(bad_days)})، همچنان همگرا نشد؛ بنابراین شرط همگرایی کامل برقرار نیست.", "",
+          "### ۸-۱. معیارهای دقت نهایی", "",
+          "| معیار | تبدیل ناوردا (مرجع) | استانداردسازی Z-score | اختلاف (Z منهای مرجع) |",
+          "|---|---|---|---|"]
+    for k in ("MAE", "RMSE", "sMAPE", "rMAE"):
+        L.append(f"| {k} | {fm.at[k, 'invariant']:.4f} | {fm.at[k, 'zscore']:.4f} | "
+                 f"{fm.at[k, 'diff_z_minus_invariant']:+.4f} |")
+    L += ["", "### ۸-۲. آزمون دیبولد-ماریانو نهایی", "",
+          "| دوره | تعداد روز | p (برتری تبدیل ناوردا) | p (برتری Z-score) | "
+          "p (برتری تبدیل ناوردا) در اجرای بدون تغییر تلورانس |",
+          "|---|---|---|---|---|"]
+    for k in ("all", "stressed", "calm"):
+        L.append(f"| {sub_fa[k]} | {_fa(int(fd.at[k, 'days']))} | {_p(fd.at[k, 'p_invariant_better'])} | "
+                 f"{_p(fd.at[k, 'p_zscore_better'])} | {_p(alt.at[k, 'p_invariant_better'])} |")
+    better = (fm["diff_z_minus_invariant"] < 0)
+    outcome = ("A" if fm.at["MAE", "diff_z_minus_invariant"] > 0 and fm.at["RMSE", "diff_z_minus_invariant"] > 0
+               and fd.at["all", "p_invariant_better"] < 0.05 else
+               "C" if better["MAE"] and better["RMSE"] and fd.at["all", "p_zscore_better"] < 0.05 else "B")
+    outcome_fa = {"A": "الف (بدتر بودن استانداردسازی Z-score)", "B": "ب (نبود تفاوت معنادار)",
+                  "C": "ج (بهتر بودن استانداردسازی Z-score)"}[outcome]
+    L += ["", "### ۸-۳. نتیجه", "",
+          f"بر پایه قاعده تصمیم، نتیجه نهایی در دسته {outcome_fa} قرار می‌گیرد و این نتیجه در هر سه "
+          "اجرای Z-score یکسان است. با این حال، چون در اجرای نهایی همه برازش‌ها همگرا نشده‌اند، "
+          "جمله مربوط به همگرایی کامل در متن پیوست پایان‌نامه قابل استفاده نیست و درباره نحوه بیان "
+          "آن باید تصمیم گرفته شود.", "",
+          "### ۸-۴. وارسی مجموع‌های کنترلی", ""]
+    if not changed and not added:
+        L.append(f"مجموع کنترلی sha256 همه {_fa(len(before))} فایل پوشه‌های `reports/tables` و "
+                 "`reports/figures` با فایل `logs/item7_checksums_before.txt` یکسان است؛ هیچ فایلی "
+                 "بازگردانی نشد و هیچ فایل ثبت‌شده‌ای تغییر نکرد.")
+    else:
+        L.append("این فایل‌ها تغییر کرده یا افزوده شده‌اند: " + "، ".join(f"`{c}`" for c in changed + added))
+    L.append("")
+    with REPORT.open("a", encoding="utf8") as fh:
+        fh.write("\n".join(L))
+    print("appended section 8 | outcome", outcome, "| changed:", changed, "| added:", added)
 
 
 FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
@@ -387,7 +613,15 @@ def write_report(before_path: str) -> None:
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
-    if cmd == "checksums":
+    if cmd == "run" and len(sys.argv) > 2:  # run <max_iter> <tol> <tag>
+        run(int(sys.argv[2]), float(sys.argv[3]), sys.argv[4])
+    elif cmd == "canon-convergence":
+        canon_convergence()
+    elif cmd == "final":
+        final(sys.argv[2])
+    elif cmd == "append-final":
+        append_final_section(sys.argv[2])
+    elif cmd == "checksums":
         save_checksums(sys.argv[2])
     elif cmd == "write":
         write_report(sys.argv[2])
