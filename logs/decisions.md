@@ -4448,3 +4448,32 @@ scripts/capture_pricecast.py; placed [p], width=\textwidth,
 height=0.80\textheight, keepaspectratio. Worst-hour value is the app's 233.37 (the
 brief's 235.37 was a typo). Clean rebuild: 131 pages, only page 99 changed.
 Commit efb1feb.
+
+## 2026-09-29 — Supervisor item 7: Invariant transform kept, Z-score sensitivity in appendix ج
+
+The supervisor asked for a Z-score on all 247 LASSO columns with coefficients
+returned to physical scale. The Invariant transform (median/MAD, then asinh) is
+kept, because it is the reference LEAR implementation and a Z-score alternative
+was measured to be worse. LEAR-LASSO-Z was run with the same 728 origins,
+1092-day windows, features, λ rule (LassoLarsIC, AIC) and seed.
+
+Convergence handling. The first Z run (`max_iter` 2500) left 4,520 of 17,472
+Lasso fits non-converged. The reruns changed only the final Lasso fit:
+`max_iter` 50000 gave 40; `max_iter` 50000 with `tol` 1e-3 gave 3 (2017-10-14,
+-15, -21). The latter is the final run (fewest warnings). The canonical LEAR,
+checked on all 728 days, had 0 warnings and reproduced the frozen forecasts to
+1.4e-14. Because full convergence was not reached, the brief's
+"all fits converged" sentence was replaced, on the author's approval, with the
+factual one (3 of 17,472, same conclusion in every setting tried).
+
+Final numbers (reports/sensitivity/final_metrics.csv, final_dm.csv): Z-score is
+worse on all four metrics (MAE 4.0631 vs 3.8988, RMSE 6.7266 vs 6.4750). HAC DM
+favouring Invariant: p 0.0276 overall, 0.0025 on the 77 stressed days, 0.1382 on
+the 651 calm days. Outcome A under the brief's rule, identical in all three Z runs.
+
+Thesis changes: appendix ج (three paragraphs, tables ج-۱/ج-۲ generated from the
+CSVs), one paragraph in 3-6, four glossary terms. Not added: the 3-6
+robust-standardisation sentence (already present in substance, lines 116-117 and
+123-125) and any physical-scale coefficient table (its top ten are all weekday
+dummies, a unit artefact). Frozen results untouched (checksums identical).
+Commits e78c465, 5796d99 on revision/item7-sensitivity; analysis 6f1bd5f, f058385.
