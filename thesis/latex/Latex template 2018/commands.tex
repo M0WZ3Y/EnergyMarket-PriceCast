@@ -89,6 +89,10 @@
 % 2026-09-29: the hyphen in section/figure/table/equation numbers is boxed so a
 % number such as ۴-۶ can never split across a line (a bare hyphen allows a break).
 \SepMark{\mbox{-}}
+% 2026-09-29: no line break after an explicit hyphen in running text either, so
+% compounds such as LEAR-LASSO and روز-پیش stay whole (automatic hyphenation of
+% English words is unaffected; it uses \hyphenpenalty).
+\exhyphenpenalty=10000
 %حتماً از تک لایو 2014 استفاده کنید.
 \settextfont[Scale=1.2]{B Nazanin}
 \setlatintextfont{Times New Roman}

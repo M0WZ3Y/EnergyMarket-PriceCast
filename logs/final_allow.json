@@ -2,7 +2,9 @@
  "_notes": {
   "dicfa2en.tex / dicen2fa.tex": "A4: the 3 of \\vspace*{3mm} in the new glossary letter sections (ن, Z). Layout, not a text number.",
   "sections/3-3-2-live-data.tex": "B3: the guard reads the tail of the token sha256 as the number 56; sha256 left the body (it survives only in the 3-3-1 footnote). Not a text number.",
-  "sections/5-1-summary.tex": "B3: same sha256 token artefact (56) as 3-3-2; the fingerprint mention left the body."
+  "sections/5-1-summary.tex": "B3: same sha256 token artefact (56) as 3-3-2; the fingerprint mention left the body.",
+  "commands.tex": "Layout: \\exhyphenpenalty=10000 (no line break after an explicit hyphen, e.g. LEAR-LASSO, روز-پیش). A TeX penalty, not a text number.",
+  "AUTthesis.tex": "Layout: \\exhyphenpenalty=50 restores the default for the two glossaries only. A TeX penalty, not a text number."
  },
  "dicfa2en.tex": {
   "numbers": {
@@ -29,6 +31,20 @@
   "numbers": {
    "removed": [
     "56"
+   ]
+  }
+ },
+ "commands.tex": {
+  "numbers": {
+   "added": [
+    "10000"
+   ]
+  }
+ },
+ "AUTthesis.tex": {
+  "numbers": {
+   "added": [
+    "50"
    ]
   }
  }
