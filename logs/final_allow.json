@@ -1,9 +1,35 @@
 {
  "_notes": {
   "dicfa2en.tex / dicen2fa.tex": "A4: the 3 of \\vspace*{3mm} in the new glossary letter sections (ن, Z). Layout, not a text number.",
-  "sections/3-3-2-live-data.tex": "B3: the guard reads the tail of the token sha256 as the number 56; sha256 left the body (it survives only in the 3-3-1 footnote). Not a text number."
+  "sections/3-3-2-live-data.tex": "B3: the guard reads the tail of the token sha256 as the number 56; sha256 left the body (it survives only in the 3-3-1 footnote). Not a text number.",
+  "sections/5-1-summary.tex": "B3: same sha256 token artefact (56) as 3-3-2; the fingerprint mention left the body."
  },
- "dicfa2en.tex": {"numbers": {"added": ["3"]}},
- "dicen2fa.tex": {"numbers": {"added": ["3"]}},
- "sections/3-3-2-live-data.tex": {"numbers": {"removed": ["56"]}}
+ "dicfa2en.tex": {
+  "numbers": {
+   "added": [
+    "3"
+   ]
+  }
+ },
+ "dicen2fa.tex": {
+  "numbers": {
+   "added": [
+    "3"
+   ]
+  }
+ },
+ "sections/3-3-2-live-data.tex": {
+  "numbers": {
+   "removed": [
+    "56"
+   ]
+  }
+ },
+ "sections/5-1-summary.tex": {
+  "numbers": {
+   "removed": [
+    "56"
+   ]
+  }
+ }
 }
