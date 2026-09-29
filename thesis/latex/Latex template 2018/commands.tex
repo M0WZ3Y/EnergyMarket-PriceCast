@@ -27,7 +27,9 @@
 \usepackage{enumitem}
 %\usepackage{titlesec}
 % بسته‌ و دستوراتی برای ایجاد لینک‌های رنگی با امکان جهش
-\usepackage[pagebackref=false,colorlinks,linkcolor=blue,citecolor=red]{hyperref}
+% 2026-09-29: hidelinks for the print PDF (was colorlinks, linkcolor=blue,
+% citecolor=red). Links stay clickable; no text prints coloured.
+\usepackage[pagebackref=false,hidelinks]{hyperref}
 \usepackage[nameinlink]{cleveref}%capitalize,,noabbrev
  \AtBeginDocument{%
     \crefname{equation}{برابری}{برابری‌های}%
@@ -84,7 +86,9 @@
 \hbadness=2000
 % فراخوانی بسته زی‌پرشین و تعریف قلم فارسی و انگلیسی
 \usepackage{xepersian}%[extrafootnotefeatures]
-\SepMark{-}
+% 2026-09-29: the hyphen in section/figure/table/equation numbers is boxed so a
+% number such as ۴-۶ can never split across a line (a bare hyphen allows a break).
+\SepMark{\mbox{-}}
 %حتماً از تک لایو 2014 استفاده کنید.
 \settextfont[Scale=1.2]{B Nazanin}
 \setlatintextfont{Times New Roman}
