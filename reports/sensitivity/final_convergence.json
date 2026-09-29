@@ -1,0 +1,11 @@
+{
+ "tag": "mi50k_tol1e-3",
+ "z_run": "lear_lasso_z_mi50k_tol1e-3_forecasts.csv",
+ "z_lasso_warnings": 3,
+ "z_lars_warnings": 0,
+ "z_origins": 728,
+ "canon_lasso_warnings": 0,
+ "canon_lars_warnings": 0,
+ "canon_origins": 728,
+ "canon_max_abs_diff_vs_frozen": 1.4210854715202004e-14
+}

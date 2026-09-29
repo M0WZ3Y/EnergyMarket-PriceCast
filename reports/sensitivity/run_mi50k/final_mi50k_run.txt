@@ -1,0 +1,20 @@
+metric  invariant    zscore  diff_z_minus_invariant
+   MAE   3.898805  4.062658                0.163854
+  RMSE   6.474951  6.727632                0.252681
+ sMAPE  16.657203 16.683955                0.026752
+  rMAE   0.427154  0.445106                0.017952
+  period  days  MAE_invariant  MAE_zscore  RMSE_invariant  RMSE_zscore  p_invariant_better  p_zscore_better
+     all   728       3.898805    4.062658        6.474951     6.727632            0.027980         0.972020
+stressed    77       5.207486    6.015205        7.793917     9.025916            0.002515         0.997485
+    calm   651       3.744014    3.831712        6.300710     6.401452            0.139736         0.860264
+{
+ "tag": "mi50k",
+ "z_run": "lear_lasso_z_mi50k_forecasts.csv",
+ "z_lasso_warnings": 40,
+ "z_lars_warnings": 0,
+ "z_origins": 728,
+ "canon_lasso_warnings": 0,
+ "canon_lars_warnings": 0,
+ "canon_origins": 728,
+ "canon_max_abs_diff_vs_frozen": 1.4210854715202004e-14
+}
