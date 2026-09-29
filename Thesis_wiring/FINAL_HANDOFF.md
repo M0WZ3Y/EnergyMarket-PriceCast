@@ -8,7 +8,7 @@ Date on the title page: شهریور ۱۴۰۵.
 | | |
 |---|---|
 | Final PDF | `Thesis_wiring/final/thesis-final-fadigits.pdf` (134 PDF pages; body printed 1–105; every number in Persian digits) |
-| Previous deliveries | `thesis-final-item7.pdf` (133 pages, body 1–104) and `thesis-final-round2.pdf` (131 pages, body 1–103), kept unchanged |
+| Previous deliveries | `thesis-final-item7.pdf` (133 pages, body 1–104) and `thesis-final-round2.pdf` (131 pages, body 1–103), removed 2026-09-29; recover with `git show 6c735c3:Thesis_wiring/final/<name>` |
 | Earlier delivery | `thesis-final-copyedit.pdf` (136 pages, body 1–105), removed 2026-09-27; recover with `git show 1bce69b:Thesis_wiring/final/thesis-final-copyedit.pdf` |
 | Built from | `thesis/latex/Latex template 2018/AUTthesis.tex`, the only source tree |
 | Git | branch `revision/fa-digits` (from `revision/item7-sensitivity` ← `revision/round2-2026-09` ← `copyedit/farsi-2026-09`), committed locally, **never pushed** (repo is public) |
@@ -234,5 +234,5 @@ Rules that must hold on any further edit (see `.claude/skills/thesis-fa-latex`):
 
 ## 11. What is left in `Thesis_wiring/`
 
-`final/thesis-final-item7.pdf` (this PDF) · `final/thesis-final-round2.pdf` (previous delivery) · `supervisor revision.docx` · `claude_code_handoff_edit_bundle.zip` (applied) · `CLAUDE_CODE_THESIS_CORRECTIONS.md`, `CLAUDE_CODE_HANDOFF_ch3-5.md`, `FRONT_BACK_MATTER_PROMPT.md` (executed briefs) · `NUMERAL_CONVENTION.txt` (still in force) · this file.
+`final/thesis-final-fadigits.pdf` (this PDF, the only PDF left) · `supervisor revision.docx` · `claude_code_handoff_edit_bundle.zip` (applied) · `CLAUDE_CODE_THESIS_CORRECTIONS.md`, `CLAUDE_CODE_HANDOFF_ch3-5.md`, `FRONT_BACK_MATTER_PROMPT.md` (executed briefs) · `NUMERAL_CONVENTION.txt` (still in force) · this file.
 Removed copies are recoverable from git history (`9280abd^`) or the Windows Recycle Bin.
