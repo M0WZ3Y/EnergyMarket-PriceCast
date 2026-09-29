@@ -55,13 +55,13 @@ def metrics_table(df: pd.DataFrame) -> str:
     )
     return HEADER.format(src="final_metrics.csv") + rf"""\begin{{table}}[htbp]
 \centering
-\caption{{مقایسه دقت مدل \lr{{LEAR-LASSO}} با تبدیل ناوردا و با استانداردسازی \lr{{Z-score}} در دوره آزمون}}
+\caption{{مقایسه دقت مدل \lr{{LEAR-LASSO}} با تبدیل ناوردا و با استانداردسازی نمره ${{Z}}$ در دوره آزمون}}
 \label{{tab:app-sens-metrics}}
 \small
 \setlength{{\tabcolsep}}{{6pt}}
 \begin{{tabular}}{{lrrr}}
 \toprule
-سنجه & تبدیل ناوردا (مدل اصلی) & استانداردسازی \lr{{Z-score}} & اختلاف \\
+سنجه & تبدیل ناوردا (مدل اصلی) & استانداردسازی نمره ${{Z}}$ & اختلاف \\
 \midrule
 {rows}
 \bottomrule
@@ -86,7 +86,7 @@ def dm_table(df: pd.DataFrame) -> str:
 \setlength{{\tabcolsep}}{{6pt}}
 \begin{{tabular}}{{lrrr}}
 \toprule
-دوره & تعداد روز & مقدار \lr{{p}} (برتری تبدیل ناوردا) & مقدار \lr{{p}} (برتری استانداردسازی \lr{{Z-score}}) \\
+دوره & تعداد روز & مقدار \lr{{p}} (برتری تبدیل ناوردا) & مقدار \lr{{p}} (برتری استانداردسازی نمره ${{Z}}$) \\
 \midrule
 {rows}
 \bottomrule
