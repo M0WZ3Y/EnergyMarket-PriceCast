@@ -4501,3 +4501,43 @@ logs/fadigits_allow.json). Side fix: \enlargethispage{2\baselineskip} removed
 from 5-5; once chapter 5 grew by a line it printed the last line over the page
 number. Result: 134 pages, body 1-105; appendix ج now pp.114-115, tables
 ج-۱/ج-۲ p.114, the 3-6 sensitivity paragraph still p.50. Commit 2a46848.
+
+## 2026-09-29 — Final fixes and register pass before the supervisor response letter
+
+Brief: final fixes A1-A6 and register pass B (branch `revision/final-fixes`).
+Decisions:
+- B7, chapter 4 bold claim sentences: convention (a). No paragraph opens with
+  a bold claim or bold label any more; every one is folded into ordinary prose.
+  Bold survives only for table maxima and the «تکمیلی» tag in the Table 4-10
+  caption, which marks supplementary numbers and is not a claim.
+- A5: the Persian title-page date is «مهر ۱۴۰۵». The English title page still
+  reads "September 2026" and was not changed by the brief; left as an open
+  decision in FINAL_HANDOFF.md.
+- A3: no text change. The appendix ج sentence already says 3 of 17,472 fits did
+  not converge; `scripts/make_sensitivity_tables.py` clause assertions pass.
+- A6 follow-up: `\exhyphenpenalty=10000` (glossaries reset to 50), because
+  LEAR-LASSO and روز-پیش split across lines on pp.6, 8, 80, 96. No page moved.
+Kept on purpose:
+- Dashes in the 1-3 research questions (B8: questions unchanged); DM-matrix
+  diagonal «—» and the Table 4-11 feature labels (they match the SHAP figures);
+  the Latin footnote «Diebold–Mariano».
+- sha256 only in the 3-3-1 footnote; «مخزن» only in appendix ب (the brief's
+  permitted home for software detail).
+- «یعنی» only where it introduces a definition (3 in chapters 3-5, 2 in 1-2);
+  «دقیقاً صفر» in 3-6 (LASSO's exact zeros, a technical fact).
+- Two «، نه» tails carrying the OOD framing (5-2 and 5-5), per supervisor item 4
+  and B9.
+- «می‌باشد» and «ه‌ی» only in pre-existing university front matter (taid.tex,
+  faculty field, acknowledgements); none introduced.
+- Chapters 1-2 keep 4 «، نه», 3 «صرفاً», 2 «گردید»: B2/B5/B6 were scoped to
+  chapters 3-5.
+Found, not fixed (changes a printed number): 5-3 says the tool quotes rMAE
+۱٫۸۳ against a naive ۰٫۸۱, but the recaptured Figure 5-1 shows 1.8281 and no
+naive value. Author's decision.
+Verification: number guard clean against logs/final_numbers_before.json
+(allow-list logs/final_allow.json, non-text tokens only); 42 frozen-result
+checksums identical; two clean builds text-identical, 134 pages, 0 errors,
+0 undefined, 0 reruns, 8 missing characters, 1 overfull. pytest 487 passed,
+1 failed (stale ledger-gate date assertion, unrelated). Final PDF:
+Thesis_wiring/final/thesis-final.pdf. Pages banked: none (revision work on
+existing pages; the ledger is unchanged).
