@@ -4477,3 +4477,27 @@ robust-standardisation sentence (already present in substance, lines 116-117 and
 123-125) and any physical-scale coefficient table (its top ten are all weekday
 dummies, a unit artefact). Frozen results untouched (checksums identical).
 Commits e78c465, 5796d99 on revision/item7-sensitivity; analysis 6f1bd5f, f058385.
+
+## 2026-09-29 — All numbers in the Persian text in Persian digits
+
+Author's decision: every number in the Persian text is set in Persian digits,
+decimals included. This replaces the 2026-09-06 rule (decimals as Latin digits
+inside \lr{}), which existed only because a bare decimal is reordered in RTL
+text and B Nazanin has no Persian decimal mark (٫). The fix keeps Persian
+digits: \fnum{3.8988} (commands.tex) converts the Latin input to ۳٫۸۹۸۸ and
+sets it left-to-right in Persian Modern, the thesis's digit font, which has
+٫ and ٬. Tested on a scratch page against the alternatives: \lr{} (Latin
+digits), bare decimals (reordered), U+066B in B Nazanin (missing glyph),
+\LRE with '.' or '/' (wrong decimal mark). Scientific notation goes to math
+($7.04\times10^{-8}$), whose digits the template already sets in Persian.
+
+tools/fa_digits.py rewrote 632 numbers in 24 files (576 plain, 28 bold, 12
+with thousands, 16 in math); the appendix-ج table generator emits \fnum.
+Kept Latin on purpose, being names or code rather than quantities: software
+versions (table ب-۱), D-1, exog_1, L1, CO2, sha256, v1.1-ood, CC BY 4.0, and
+Lago et al.'s variant names LEAR 1092 and DNN 4. English files untouched.
+Number guard: no value changed (form changes of scientific notation listed in
+logs/fadigits_allow.json). Side fix: \enlargethispage{2\baselineskip} removed
+from 5-5; once chapter 5 grew by a line it printed the last line over the page
+number. Result: 134 pages, body 1-105; appendix ج now pp.114-115, tables
+ج-۱/ج-۲ p.114, the 3-6 sensitivity paragraph still p.50. Commit 2a46848.
