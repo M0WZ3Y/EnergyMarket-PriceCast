@@ -1,0 +1,41 @@
+family,comparison,p_one_sided,p_two_sided,p_holm_one_sided,p_holm_two_sided,verdict_frozen,significant_one_sided,significant_two_sided,conclusion_changes
+confirmatory (regime-aware vs static),all,0.0225722115546707,0.0451444231093414,,,,True,True,False
+confirmatory (regime-aware vs static),stressed,0.0063140404355046,0.0126280808710092,,,,True,True,False
+confirmatory (regime-aware vs static),calm,0.8465088181587486,0.30698236368250287,,,,False,False,False
+exploratory 21 (Table 4-5),SARIMAX vs naive,0.0,0.0,0.0,0.0,,True,True,False
+exploratory 21 (Table 4-5),LEAR-LASSO vs naive,0.0,0.0,0.0,0.0,,True,True,False
+exploratory 21 (Table 4-5),LightGBM vs naive,0.0,0.0,0.0,0.0,,True,True,False
+exploratory 21 (Table 4-5),LSTM vs naive,0.0,0.0,0.0,0.0,,True,True,False
+exploratory 21 (Table 4-5),Ensemble (static) vs naive,0.0,0.0,0.0,0.0,,True,True,False
+exploratory 21 (Table 4-5),Ensemble (regime-aware) vs naive,0.0,0.0,0.0,0.0,,True,True,False
+exploratory 21 (Table 4-5),LEAR-LASSO vs SARIMAX,6.223748581279942e-06,1.2447497162559884e-05,3.734249148767965e-05,7.46849829753593e-05,,True,True,False
+exploratory 21 (Table 4-5),LightGBM vs SARIMAX,0.0001020295504872,0.0002040591009744,0.000510147752436,0.001020295504872,,True,True,False
+exploratory 21 (Table 4-5),LSTM vs SARIMAX,3.858326762529174e-07,7.716653525058348e-07,3.086661410023339e-06,6.173322820046678e-06,,True,True,False
+exploratory 21 (Table 4-5),Ensemble (static) vs SARIMAX,0.0,0.0,0.0,0.0,,True,True,False
+exploratory 21 (Table 4-5),Ensemble (regime-aware) vs SARIMAX,0.0,0.0,0.0,0.0,,True,True,False
+exploratory 21 (Table 4-5),LEAR-LASSO vs LightGBM,0.2664564220336902,0.5329128440673804,0.5329128440673804,1.0,,False,False,False
+exploratory 21 (Table 4-5),LSTM vs LEAR-LASSO,0.4036316475856319,0.8072632951712638,0.5329128440673804,1.0,,False,False,False
+exploratory 21 (Table 4-5),Ensemble (static) vs LEAR-LASSO,4.791070012388765e-06,9.58214002477753e-06,3.3537490086721355e-05,6.707498017344271e-05,,True,True,False
+exploratory 21 (Table 4-5),Ensemble (regime-aware) vs LEAR-LASSO,3.051279415799968e-07,6.102558831599936e-07,2.746151474219971e-06,5.492302948439942e-06,,True,True,False
+exploratory 21 (Table 4-5),LSTM vs LightGBM,0.040485920677056,0.080971841354112,0.12145776203116801,0.24291552406233602,,False,False,False
+exploratory 21 (Table 4-5),Ensemble (static) vs LightGBM,3.1086244689504387e-15,6.2172489379008774e-15,4.0412118096355704e-14,8.082423619271141e-14,,True,True,False
+exploratory 21 (Table 4-5),Ensemble (regime-aware) vs LightGBM,1.8340884366807586e-13,3.668176873361517e-13,2.2009061240169103e-12,4.401812248033821e-12,,True,True,False
+exploratory 21 (Table 4-5),Ensemble (static) vs LSTM,9.877210160880168e-12,1.9754420321760335e-11,1.0864931176968184e-10,2.172986235393637e-10,,True,True,False
+exploratory 21 (Table 4-5),Ensemble (regime-aware) vs LSTM,7.663425449777606e-11,1.532685089955521e-10,7.663425449777606e-10,1.5326850899555211e-09,,True,True,False
+exploratory 21 (Table 4-5),Ensemble (regime-aware) vs Ensemble (static),0.0225722115546707,0.0451444231093414,0.0902888462186828,0.1805776924373656,,False,False,False
+vs Lago et al. (Table 4-9 and text),Ensemble (regime-aware) vs DNN Ensemble,0.0126621261795055,0.025324252359011,,,theirs better (p<0.05),True,True,False
+vs Lago et al. (Table 4-9 and text),Ensemble (regime-aware) vs DNN 4,0.322233592994235,0.64446718598847,,,no significant difference,False,False,False
+vs Lago et al. (Table 4-9 and text),Ensemble (regime-aware) vs LEAR Ensemble,0.1271347278993626,0.2542694557987252,,,no significant difference,False,False,False
+vs Lago et al. (Table 4-9 and text),Ensemble (regime-aware) vs LEAR 1092,1.0137719996805573e-07,2.0275439993611147e-07,,,ours better (p<0.05),True,True,False
+vs Lago et al. (Table 4-9 and text),Ensemble (static) vs DNN Ensemble,0.0082421739732323,0.0164843479464646,,,theirs better (p<0.05),True,True,False
+vs Lago et al. (Table 4-9 and text),Ensemble (static) vs DNN 4,0.4099459363132293,0.8198918726264586,,,no significant difference,False,False,False
+vs Lago et al. (Table 4-9 and text),Ensemble (static) vs LEAR Ensemble,0.2391755677556881,0.4783511355113762,,,no significant difference,False,False,False
+vs Lago et al. (Table 4-9 and text),Ensemble (static) vs LEAR 1092,1.7173937369996397e-06,3.4347874739992794e-06,,,ours better (p<0.05),True,True,False
+vs Lago et al. (Table 4-9 and text),LSTM vs DNN Ensemble,1.4743540388550969e-08,2.9487080777101937e-08,,,theirs better (p<0.05),True,True,False
+vs Lago et al. (Table 4-9 and text),LSTM vs DNN 4,0.001030424647322,0.002060849294644,,,theirs better (p<0.05),True,True,False
+vs Lago et al. (Table 4-9 and text),LSTM vs LEAR Ensemble,0.000320409786086,0.000640819572172,,,theirs better (p<0.05),True,True,False
+vs Lago et al. (Table 4-9 and text),LSTM vs LEAR 1092,0.2986796461756418,0.5973592923512836,,,no significant difference,False,False,False
+vs Lago et al. (Table 4-9 and text),LEAR-LASSO vs DNN Ensemble,6.839895316801403e-11,1.3679790633602806e-10,,,theirs better (p<0.05),True,True,False
+vs Lago et al. (Table 4-9 and text),LEAR-LASSO vs DNN 4,5.893880004237406e-05,0.00011787760008474812,,,theirs better (p<0.05),True,True,False
+vs Lago et al. (Table 4-9 and text),LEAR-LASSO vs LEAR Ensemble,6.387453070910709e-07,1.2774906141821418e-06,,,theirs better (p<0.05),True,True,False
+vs Lago et al. (Table 4-9 and text),LEAR-LASSO vs LEAR 1092,0.0013059950490383,0.0026119900980766,,,ours better (p<0.05),True,True,False
