@@ -10,7 +10,7 @@ Date on the title page: مهر ۱۴۰۵ (English title page: September 2026, see
 | Final PDF | `Thesis_wiring/final/thesis-final.pdf`: 134 PDF pages, body printed 1–105, every number in the Persian text in Persian digits |
 | State | Supervisor revision round 2 (items 3, 5, 7, 11, 16), Figure 5-1 recaptured, item-7 sensitivity analysis (appendix ج), Persian digits, final fixes A1–A6 and register pass B (chapters 1–5, abstracts, back matter) |
 | Built from | `thesis/latex/Latex template 2018/AUTthesis.tex`, the only source tree |
-| Git | branch `revision/final-fixes` (← `revision/fa-digits` ← `revision/item7-sensitivity` ← `revision/round2-2026-09` ← `copyedit/farsi-2026-09`); committed locally, **never pushed** (the repo is public) |
+| Git | branch `revision/polish` (← `revision/final-fixes` ← `revision/fa-digits` ← `revision/item7-sensitivity` ← `revision/round2-2026-09` ← `copyedit/farsi-2026-09`); committed locally, **never pushed** (the repo is public) |
 | Build | two clean builds from a wiped tree, text-identical to each other and to the delivered PDF: 0 errors, 0 undefined references or citations, 0 rerun requests, 8 missing characters (documented baseline), 1 overfull box |
 | Earlier deliveries | `thesis-final-fadigits.pdf` (removed 2026-09-29; `git show 5c23dac:Thesis_wiring/final/thesis-final-fadigits.pdf`), `thesis-final-item7.pdf`, `thesis-final-round2.pdf` (removed 2026-09-29; `git show 6c735c3:Thesis_wiring/final/<name>`) and `thesis-final-copyedit.pdf` (removed 2026-09-27; `git show 1bce69b:Thesis_wiring/final/thesis-final-copyedit.pdf`) |
 
@@ -196,6 +196,7 @@ None of the seven conference papers the supervisor named (Eurocon, ICARCV, SMAGR
 | `1af164b` `24769ce` `2e20461` | Register pass, chapters 3, 4, 5 |
 | `5c23dac` | B1/B4/B8 in chapters 1–2, both abstracts and back matter |
 | `8432db2` | A6 follow-up: no line break after an explicit hyphen (LEAR-LASSO, روز-پیش) |
+| `a95e671` | Polish: seven wording fixes in 3-6, appendix ج, 1-3 and 1-4; no number, page or figure changed (branch `revision/polish`) |
 
 Reasoning for each: `logs/decisions.md`, entries 2026-09-20 to 2026-09-29.
 

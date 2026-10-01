@@ -4541,3 +4541,5 @@ checksums identical; two clean builds text-identical, 134 pages, 0 errors,
 1 failed (stale ledger-gate date assertion, unrelated). Final PDF:
 Thesis_wiring/final/thesis-final.pdf. Pages banked: none (revision work on
 existing pages; the ledger is unchanged).
+
+## 2026-10-01 — Polish: seven wording fixes (3-6, appendix ج, 1-3, 1-4), commit a95e671; numbers, checksums and every section/figure/table page unchanged (logs/polish_pages_before.txt), 134 pages; thesis-final.pdf rebuilt.
