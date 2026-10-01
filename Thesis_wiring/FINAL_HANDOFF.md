@@ -1,4 +1,4 @@
-# Final thesis handoff: rendered PDF as of 2026-09-29
+# Final thesis handoff: rendered PDF as of 2026-10-01
 
 **Document:** «پیش‌بینی قیمت روزانه و ساعتی انرژی الکتریکی در بازار برق با استفاده از رویکردهای یادگیری ماشین»
 MSc, Electrical Engineering (power systems), Amirkabir University of Technology.
@@ -8,13 +8,13 @@ Date on the title page: مهر ۱۴۰۵ (English title page: September 2026, see
 | | |
 |---|---|
 | Final PDF | `Thesis_wiring/final/thesis-final.pdf`: 134 PDF pages, body printed 1–105, every number in the Persian text in Persian digits |
-| State | Supervisor revision round 2 (items 3, 5, 7, 11, 16), Figure 5-1 recaptured, item-7 sensitivity analysis (appendix ج), Persian digits, final fixes A1–A6 and register pass B (chapters 1–5, abstracts, back matter) |
+| State | Supervisor revision round 2 (items 3, 5, 7, 11, 16), Figure 5-1 recaptured, item-7 sensitivity analysis (appendix ج), Persian digits, final fixes A1–A6 and register pass B (chapters 1–5, abstracts, back matter), polish (seven wording fixes, 2026-10-01) |
 | Built from | `thesis/latex/Latex template 2018/AUTthesis.tex`, the only source tree |
 | Git | branch `revision/polish` (← `revision/final-fixes` ← `revision/fa-digits` ← `revision/item7-sensitivity` ← `revision/round2-2026-09` ← `copyedit/farsi-2026-09`); committed locally, **never pushed** (the repo is public) |
 | Build | two clean builds from a wiped tree, text-identical to each other and to the delivered PDF: 0 errors, 0 undefined references or citations, 0 rerun requests, 8 missing characters (documented baseline), 1 overfull box |
-| Earlier deliveries | `thesis-final-fadigits.pdf` (removed 2026-09-29; `git show 5c23dac:Thesis_wiring/final/thesis-final-fadigits.pdf`), `thesis-final-item7.pdf`, `thesis-final-round2.pdf` (removed 2026-09-29; `git show 6c735c3:Thesis_wiring/final/<name>`) and `thesis-final-copyedit.pdf` (removed 2026-09-27; `git show 1bce69b:Thesis_wiring/final/thesis-final-copyedit.pdf`) |
+| Earlier deliveries | `thesis-final.pdf` before the polish (`git show 1ea2146:Thesis_wiring/final/thesis-final.pdf`), `thesis-final-fadigits.pdf` (removed 2026-09-29; `git show 5c23dac:Thesis_wiring/final/thesis-final-fadigits.pdf`), `thesis-final-item7.pdf`, `thesis-final-round2.pdf` (removed 2026-09-29; `git show 6c735c3:Thesis_wiring/final/<name>`) and `thesis-final-copyedit.pdf` (removed 2026-09-27; `git show 1bce69b:Thesis_wiring/final/thesis-final-copyedit.pdf`) |
 
-Everything below was read on 2026-09-29 from the final build (`.toc`, `.lof`, `.lot`, `.bbl`, `.aux`, the PDF itself) and from the frozen results tables. Nothing is quoted from memory.
+Everything below was read on 2026-09-29 from the final build, and re-checked on 2026-10-01 after the polish (every section, figure, table and label page identical; `logs/polish_pages_before.txt`), (`.toc`, `.lof`, `.lot`, `.bbl`, `.aux`, the PDF itself) and from the frozen results tables. Nothing is quoted from memory.
 
 ---
 
@@ -127,7 +127,7 @@ Stress threshold: 62.6989 EUR/MWh (μ + 1.5σ, `configs/evaluation.yaml`). The s
 
 ## 6. Pages for the supervisor response letter
 
-Read on 2026-09-29 from the final `.aux`, `.toc`, `.lof`, `.lot` and the PDF text. Equation tags are read from the PDF (equations carry no labels). Front matter uses the printed letter pages (PDF label a = الف, b = ب, … g = ز). In the supervisor's order:
+Read on 2026-09-29 from the final `.aux` (unchanged by the 2026-10-01 polish), `.toc`, `.lof`, `.lot` and the PDF text. Equation tags are read from the PDF (equations carry no labels). Front matter uses the printed letter pages (PDF label a = الف, b = ب, … g = ز). In the supervisor's order:
 
 **Section 1**
 
@@ -198,11 +198,12 @@ None of the seven conference papers the supervisor named (Eurocon, ICARCV, SMAGR
 | `8432db2` | A6 follow-up: no line break after an explicit hyphen (LEAR-LASSO, روز-پیش) |
 | `a95e671` | Polish: seven wording fixes in 3-6, appendix ج, 1-3 and 1-4; no number, page or figure changed (branch `revision/polish`) |
 
-Reasoning for each: `logs/decisions.md`, entries 2026-09-20 to 2026-09-29.
+Reasoning for each: `logs/decisions.md`, entries 2026-09-20 to 2026-10-01.
 
-## 9. Verification of the final PDF (2026-09-29, final fixes)
+## 9. Verification of the final PDF (2026-09-29 final fixes; re-run 2026-10-01 after the polish)
 
 - **Build log:** two clean builds from a wiped tree, text-identical: 0 errors, 0 undefined references or citations, 0 rerun requests, 8 missing characters (the documented multicol probe), 1 overfull box. 134 pages. The delivered PDF is the second build.
+- **Polish (2026-10-01):** number guard against `logs/polish_numbers_before.json`: no differences; 42 checksums identical (`logs/polish_checksums_before.txt`); two clean builds text-identical with the same log counts; all 160 page entries identical to `logs/polish_pages_before.txt`.
 - **Numbers:** `tools/number_guard.py --compare logs/final_numbers_before.json --allow logs/final_allow.json` reports no unexpected difference. The allow-list holds only non-text tokens: glossary `\vspace*{3mm}`, the «sha256» artefact read as 56, and the two `\exhyphenpenalty` values. No A3 number changed.
 - **Frozen results:** sha256 of all 42 files in `reports/tables` and `reports/figures` unchanged (`logs/final_checksums_before.txt`).
 - **Links:** no coloured text in the PDF; the only colour is inside figures 2-1 (p.21) and 5-1 (p.100).
