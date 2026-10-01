@@ -112,8 +112,14 @@ def main() -> None:
         frames = score_arm(frame, models, weights)
         n_days = frames["naive"]["origin"].nunique()
         for m in ORDER:
+            f = frames[m]
             rows.append({"arm": arm, "model": m, "days": n_days,
-                         "hours": len(frames[m]), **ood._metrics(frames[m])})
+                         "hours": len(f), **ood._metrics(f),
+                         # mean signed forecast bias, prediction minus realized:
+                         # negative = the model under-predicts the price level
+                         "mean_bias": float((f["y_pred"] - f["y_true"]).mean()),
+                         "mean_pred": float(f["y_pred"].mean()),
+                         "mean_true": float(f["y_true"].mean())})
             one = recal.compare_one(frames[m], window=7, cold_start="exclude")
             fixed = one.pop("_frame")
             recal_rows.append({"arm": arm, "model": m, **one,
