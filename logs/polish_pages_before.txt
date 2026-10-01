@@ -1,0 +1,160 @@
+toc	chapter	section*.3	p.د	فهرست تصاویر
+toc	chapter	section*.4	p.ه	فهرست جداول
+toc	chapter	chapter.1	p.1	\numberline {1}مقدمه
+toc	section	section.1.1	p.2	\numberline {1\mbox {-}1}انگیزه و اهمیت موضوع
+toc	section	section.1.2	p.3	\numberline {1\mbox {-}2}بیان مسئله
+toc	section	section.1.3	p.4	\numberline {1\mbox {-}3}سؤالات پژوهش
+toc	section	section.1.4	p.5	\numberline {1\mbox {-}4}نوآوری‌ها و دستاوردهای پژوهش
+toc	section	section.1.5	p.7	\numberline {1\mbox {-}5}ساختار پایان‌نامه
+toc	section	section.1.6	p.8	\numberline {1\mbox {-}6}محدوده و مفروضات کلی پژوهش
+toc	chapter	chapter.2	p.10	\numberline {2}مروری بر پیشینه پژوهش
+toc	section	section.2.1	p.11	\numberline {2\mbox {-}1}مرورهای نظام‌مند و مطالعات کتاب‌سنجی
+toc	section	section.2.2	p.12	\numberline {2\mbox {-}2}روش‌های آماری کلاسیک
+toc	section	section.2.3	p.14	\numberline {2\mbox {-}3}یادگیری ماشین کلاسیک
+toc	section	section.2.4	p.15	\numberline {2\mbox {-}4}یادگیری عمیق
+toc	section	section.2.5	p.17	\numberline {2\mbox {-}5}مدل‌های ترکیبی و مکانیزم توجه
+toc	section	section.2.6	p.18	\numberline {2\mbox {-}6}تفسیرپذیری و هوش مصنوعی توضیح‌پذیر
+toc	section	section.2.7	p.19	\numberline {2\mbox {-}7}مطالعات کاربردی و بازارهای خاص
+toc	section	section.2.8	p.19	\numberline {2\mbox {-}8}پیش‌بینی بلندمدت و احتمالاتی
+toc	section	section.2.9	p.20	\numberline {2\mbox {-}9}شکاف پژوهشی و جایگاه کار حاضر
+toc	chapter	chapter.3	p.23	\numberline {3}روش تحقیق
+toc	section	section.3.1	p.24	\numberline {3\mbox {-}1}مقدمه
+toc	section	section.3.2	p.24	\numberline {3\mbox {-}2}فرضیات بنیادی پژوهش
+toc	section	section.3.3	p.28	\numberline {3\mbox {-}3}داده‌ها و بازار مورد مطالعه
+toc	subsection	subsection.3.3.1	p.28	\numberline {3\mbox {-}3\mbox {-}1}مجموعه‌داده بنچمارک \lr {EPEX-DE}
+toc	subsection	subsection.3.3.2	p.30	\numberline {3\mbox {-}3\mbox {-}2}داده زنده \lr {Energy-Charts}
+toc	subsection	subsection.3.3.3	p.32	\numberline {3\mbox {-}3\mbox {-}3}تحلیل اکتشافی داده
+toc	section	section.3.4	p.38	\numberline {3\mbox {-}4}مهندسی ویژگی
+toc	section	section.3.5	p.42	\numberline {3\mbox {-}5}چارچوب اعتبارسنجی و معیارهای ارزیابی
+toc	section	section.3.6	p.47	\numberline {3\mbox {-}6}مدل‌های پایه
+toc	section	section.3.7	p.51	\numberline {3\mbox {-}7}مدل‌های یادگیری ماشین و یادگیری عمیق
+toc	subsection	subsection.3.7.1	p.52	\numberline {3\mbox {-}7\mbox {-}1}\lr {LightGBM}
+toc	subsection	subsection.3.7.2	p.54	\numberline {3\mbox {-}7\mbox {-}2}\lr {LSTM}
+toc	section	section.3.8	p.57	\numberline {3\mbox {-}8}مدل ترکیبی
+toc	chapter	chapter.4	p.63	\numberline {4}نتایج و تحلیل
+toc	section	section.4.1	p.64	\numberline {4\mbox {-}1}مقدمه
+toc	section	section.4.2	p.65	\numberline {4\mbox {-}2}نتایج پیش‌بینی ساعتی
+toc	section	section.4.3	p.67	\numberline {4\mbox {-}3}نتایج پیش‌بینی روزانه
+toc	section	section.4.4	p.69	\numberline {4\mbox {-}4}مقایسه روش مستقیم و تجمیعی
+toc	section	section.4.5	p.71	\numberline {4\mbox {-}5}آزمون دیبولد-ماریانو
+toc	subsection	subsection.4.5.1	p.72	\numberline {4\mbox {-}5\mbox {-}1}مقایسه مدل‌های این پژوهش
+toc	subsection	subsection.4.5.2	p.76	\numberline {4\mbox {-}5\mbox {-}2}مقایسه با نتایج منتشرشده
+toc	section	section.4.6	p.79	\numberline {4\mbox {-}6}تحلیل تفسیرپذیری \lr {SHAP} بر مدل درختی \lr 
+toc	section	section.4.7	p.87	\numberline {4\mbox {-}7}پاسخ به سؤالات پژوهش
+toc	chapter	chapter.5	p.92	\numberline {5}جمع‌بندی، بحث و پیشنهادها
+toc	section	section.5.1	p.93	\numberline {5\mbox {-}1}جمع‌بندی نتایج
+toc	section	section.5.2	p.95	\numberline {5\mbox {-}2}محدودیت‌ها
+toc	section	section.5.3	p.98	\numberline {5\mbox {-}3}ابزار \lr {EnergyMarket-PriceCast}
+toc	section	section.5.4	p.101	\numberline {5\mbox {-}4}پیشنهادها برای تحقیقات آینده
+toc	section	section.5.5	p.103	\numberline {5\mbox {-}5}نتیجه‌گیری نهایی
+toc	chapter	appendix*.124	p.106	کتاب‌نامه
+toc	chapter	appendix*.125	p.112	پیوست
+toc	chapter	appendix*.130	p.116	واژه‌نامه فارسی به انگلیسی
+toc	chapter	appendix*.131	p.118	واژه‌نامه انگلیسی به فارسی
+lof	figure	figure.2.1	p.21	\numberline {2\mbox {-}1}{\ignorespaces چیدمان مطالعات شاخص بر دو محور
+lof	figure	figure.3.1	p.32	\numberline {3\mbox {-}1}{\ignorespaces توزیع قیمت‌های ساعتی بازار روز
+lof	figure	figure.3.2	p.33	\numberline {3\mbox {-}2}{\ignorespaces نیم‌رخ درون‌روزی قیمت: میانگین
+lof	figure	figure.3.3	p.33	\numberline {3\mbox {-}3}{\ignorespaces نیم‌رخ هفتگی قیمت: میانگین قیم
+lof	figure	figure.3.4	p.34	\numberline {3\mbox {-}4}{\ignorespaces نیم‌رخ سالانه قیمت در سراسر دو
+lof	figure	figure.3.5	p.35	\numberline {3\mbox {-}5}{\ignorespaces خوشه‌بندی نوسان: دوره‌های آرام
+lof	figure	figure.3.6	p.35	\numberline {3\mbox {-}6}{\ignorespaces توابع خودهمبستگی و خودهمبستگی 
+lof	figure	figure.3.7	p.36	\numberline {3\mbox {-}7}{\ignorespaces همبستگی قیمت با دو متغیر برون‌
+lof	figure	figure.3.8	p.36	\numberline {3\mbox {-}8}{\ignorespaces همبستگی غلتان قیمت با متغیرهای
+lof	figure	figure.3.9	p.37	\numberline {3\mbox {-}9}{\ignorespaces کل سری قیمت ساعتی به‌همراه شکس
+lof	figure	figure.3.10	p.37	\numberline {3\mbox {-}10}{\ignorespaces سری بار پایه روزانه: میانگین 
+lof	figure	figure.4.1	p.82	\numberline {4\mbox {-}1}{\ignorespaces اهمیت سراسری ویژگی‌ها بر پایه 
+lof	figure	figure.4.2	p.82	\numberline {4\mbox {-}2}{\ignorespaces نمودار زنبوری (\lr {beeswarm})
+lof	figure	figure.4.3	p.83	\numberline {4\mbox {-}3}{\ignorespaces تفکیک سهم \lr {SHAP} بر حسب سا
+lof	figure	figure.4.4	p.84	\numberline {4\mbox {-}4}{\ignorespaces مقایسه اهمیت ویژگی‌ها میان روز
+lof	figure	figure.4.5	p.85	\numberline {4\mbox {-}5}{\ignorespaces مقایسه اهمیت ویژگی‌ها میان افق
+lof	figure	figure.4.6	p.86	\numberline {4\mbox {-}6}{\ignorespaces نمودار آبشاری برای یک روز منفر
+lof	figure	figure.5.1	p.100	\numberline {5\mbox {-}1}{\ignorespaces ابزار \lr {EnergyMarket-PriceC
+lot	table	table.2.1	p.22	\numberline {2\mbox {-}1}{\ignorespaces مقایسه جنبه‌های روش‌شناختی چند
+lot	table	table.3.1	p.61	\numberline {3\mbox {-}1}{\ignorespaces وزن‌های برازش‌شده مدل ترکیبی ب
+lot	table	table.4.1	p.65	\numberline {4\mbox {-}1}{\ignorespaces دقت پیش‌بینی ساعتی بر دوره آزم
+lot	table	table.4.2	p.68	\numberline {4\mbox {-}2}{\ignorespaces دقت پیش‌بینی بار پایه روزانه ب
+lot	table	table.4.3	p.70	\numberline {4\mbox {-}3}{\ignorespaces مقایسه مستقیم دو مسیر رسیدن به
+lot	table	table.4.4	p.73	\numberline {4\mbox {-}4}{\ignorespaces \lr {p}-مقدارهای خام آزمون دیب
+lot	table	table.4.5	p.73	\numberline {4\mbox {-}5}{\ignorespaces نتیجه تصحیح هولم-بونفرونی بر خ
+lot	table	table.4.6	p.75	\numberline {4\mbox {-}6}{\ignorespaces تفکیک برتری ترکیب رژیم‌محور بر
+lot	table	table.4.7	p.76	\numberline {4\mbox {-}7}{\ignorespaces حساسیت نتیجه «رژیم‌محور در برا
+lot	table	table.4.8	p.77	\numberline {4\mbox {-}8}{\ignorespaces مدل‌های این پژوهش در برابر منت
+lot	table	table.4.9	p.77	\numberline {4\mbox {-}9}{\ignorespaces آزمون دیبولد-ماریانو با تصحیح 
+lot	table	table.4.10	p.78	\numberline {4\mbox {-}10}{\ignorespaces اثر میانگین‌گیری بر چهار بذر 
+lot	table	table.4.11	p.81	\numberline {4\mbox {-}11}{\ignorespaces میانگین قدرمطلق مقادیر \lr {S
+lot	table	table.5.1	p.95	\numberline {5\mbox {-}1}{\ignorespaces مدل‌های تثبیت‌شده بر ۱۷۳ روز د
+lot	table	table.5.2	p.96	\numberline {5\mbox {-}2}{\ignorespaces \lr {rMAE} پیش و پس از تصحیح ا
+lot	table	table.appA.1	p.112	\numberline {الف-1}{\ignorespaces ابرپارامترهای بهینه \lr {LightGBM} ب
+lot	table	table.appA.2	p.113	\numberline {الف-2}{\ignorespaces ابرپارامترهای بهینه \lr {LSTM} برای 
+lot	table	table.appB.1	p.113	\numberline {ب-1}{\ignorespaces بسته‌های نرم‌افزاری محیط اجرا و نسخه‌ه
+lot	table	table.appC.1	p.114	\numberline {ج-1}{\ignorespaces مقایسه دقت مدل \lr {LEAR-LASSO} با تبد
+lot	table	table.appC.2	p.114	\numberline {ج-2}{\ignorespaces آزمون دیبولد-ماریانو میان دو روش مقیاس
+label	app:sensitivity	ج	p.114
+label	fig:acf-pacf	3\mbox  {-}6	p.35
+label	fig:annual-seasonality	3\mbox  {-}4	p.34
+label	fig:daily-baseload	3\mbox  {-}10	p.37
+label	fig:exog-corr	3\mbox  {-}7	p.36
+label	fig:hourly-seasonality	3\mbox  {-}2	p.33
+label	fig:lit-map	2\mbox  {-}1	p.21
+label	fig:price-dist	3\mbox  {-}1	p.32
+label	fig:pricecast	5\mbox  {-}1	p.100
+label	fig:rolling-corr	3\mbox  {-}8	p.36
+label	fig:shap-beeswarm	4\mbox  {-}2	p.82
+label	fig:shap-global	4\mbox  {-}1	p.82
+label	fig:shap-horizon	4\mbox  {-}5	p.85
+label	fig:shap-hour	4\mbox  {-}3	p.83
+label	fig:shap-regime	4\mbox  {-}4	p.84
+label	fig:shap-waterfall	4\mbox  {-}6	p.86
+label	fig:structural-breaks	3\mbox  {-}9	p.37
+label	fig:vol-clustering	3\mbox  {-}5	p.35
+label	fig:weekly-seasonality	3\mbox  {-}3	p.33
+label	sec:2-4	2\mbox  {-}4	p.15
+label	sec:3-1	3\mbox  {-}1	p.24
+label	sec:3-2	3\mbox  {-}2	p.24
+label	sec:3-3	3\mbox  {-}3	p.28
+label	sec:3-3-1	3\mbox  {-}3\mbox  {-}1	p.28
+label	sec:3-3-2	3\mbox  {-}3\mbox  {-}2	p.30
+label	sec:3-3-3	3\mbox  {-}3\mbox  {-}3	p.32
+label	sec:3-4	3\mbox  {-}4	p.38
+label	sec:3-5	3\mbox  {-}5	p.42
+label	sec:3-6	3\mbox  {-}6	p.47
+label	sec:3-7	3\mbox  {-}7	p.51
+label	sec:3-7-1	3\mbox  {-}7\mbox  {-}1	p.52
+label	sec:3-7-2	3\mbox  {-}7\mbox  {-}2	p.54
+label	sec:3-8	3\mbox  {-}8	p.57
+label	sec:4-1	4\mbox  {-}1	p.64
+label	sec:4-2	4\mbox  {-}2	p.65
+label	sec:4-3	4\mbox  {-}3	p.67
+label	sec:4-4	4\mbox  {-}4	p.69
+label	sec:4-5	4\mbox  {-}5	p.71
+label	sec:4-5-1	4\mbox  {-}5\mbox  {-}1	p.72
+label	sec:4-5-2	4\mbox  {-}5\mbox  {-}2	p.76
+label	sec:4-6	4\mbox  {-}6	p.79
+label	sec:4-7	4\mbox  {-}7	p.87
+label	sec:5-1	5\mbox  {-}1	p.93
+label	sec:5-2	5\mbox  {-}2	p.95
+label	sec:5-3	5\mbox  {-}3	p.98
+label	sec:5-4	5\mbox  {-}4	p.101
+label	sec:5-5	5\mbox  {-}5	p.103
+label	tab:app-lgbm-params	الف-1	p.112
+label	tab:app-lstm-params	الف-2	p.113
+label	tab:app-packages	ب-1	p.113
+label	tab:app-sens-dm	ج-2	p.114
+label	tab:app-sens-metrics	ج-1	p.114
+label	tab:daily-results	4\mbox  {-}2	p.68
+label	tab:direct-vs-agg	4\mbox  {-}3	p.70
+label	tab:dm-bootstrap	4\mbox  {-}7	p.76
+label	tab:dm-holm	4\mbox  {-}5	p.73
+label	tab:dm-lago	4\mbox  {-}9	p.77
+label	tab:dm-matrix	4\mbox  {-}4	p.73
+label	tab:dm-regime	4\mbox  {-}6	p.75
+label	tab:ensemble-weights	3\mbox  {-}1	p.61
+label	tab:gap	2\mbox  {-}1	p.22
+label	tab:hourly-results	4\mbox  {-}1	p.65
+label	tab:lago-comparison	4\mbox  {-}8	p.77
+label	tab:ood-recal	5\mbox  {-}2	p.96
+label	tab:ood-stress	5\mbox  {-}1	p.95
+label	tab:seed-ensemble	4\mbox  {-}10	p.78
+label	tab:shap-importance	4\mbox  {-}11	p.81
+pdf_pages	134
+body_last_printed	105
