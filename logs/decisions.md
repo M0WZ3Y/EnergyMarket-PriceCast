@@ -4543,3 +4543,37 @@ Thesis_wiring/final/thesis-final.pdf. Pages banked: none (revision work on
 existing pages; the ledger is unchanged).
 
 ## 2026-10-01 — Polish: seven wording fixes (3-6, appendix ج, 1-3, 1-4), commit a95e671; numbers, checksums and every section/figure/table page unchanged (logs/polish_pages_before.txt), 134 pages; thesis-final.pdf rebuilt.
+
+## 2026-10-01 — Examiner prep: post-hoc diagnostics and claim revisions (Phases A-C)
+
+Brief: examiner-driven revisions (branch `revision/examiner-prep`, post-hoc work
+on `analysis/posthoc-diagnostics`). Survey: logs/examiner_prep_survey.md.
+Post-hoc numbers: reports/posthoc/ (scripts/posthoc/b1..b5), every script
+reproduces the frozen table it builds on first; B4's SHAP recompute matched the
+cache to 4.4e-16. Thesis numbers come only through
+scripts/posthoc/make_posthoc_tex.py, which asserts every clause the prose
+states. 42/42 frozen checksums identical; number guard clean against
+logs/polish_numbers_before.json with logs/examiner_allow.json.
+Author decisions (2026-10-01):
+- OOD: "dominant cause" dropped everywhere. Constant-factor rescaling of the
+  load makes every fitted model worse and pushes the mean bias further
+  negative (the inflated load was offsetting underprediction); the decline is
+  stated as "consistent with" the 2026 price-level shift, citing Table 5-2.
+  Tree-saturation argument removed from 5-2.
+- Confirmatory test: the record supports only "the hypothesis predates the
+  regime-aware ensemble" (2026-07-11 entry is a plan, not a registration; the
+  calm/stressed split first appears 2026-08-04 with the result). Every
+  occurrence now reads «این فرضیه پیش از ساخت مدل ترکیبی رژیم‌محور ثبت شده
+  است»; date and "before any evaluation" removed; "confirmatory" kept with a
+  one-sentence justification in 3-5.
+- exog_2 reported in the post-hoc subsection (one table row, two sentences);
+  the both-inputs arm and the B4 distance arm go to appendix د only.
+Found and corrected during C3: Table 4-11's hourly-stressed bold was on 5.9761
+but the column maximum is the D-1 price (6.1471); 4-7's RQ3 answer said the
+renewable forecast was largest in both regimes. Both corrected (formatting and
+wording; no number changed).
+Pending author decision: the C3 selection-effect wording says «بخش عمده»
+(most), following the distance check (calm days far from the median reach
+5.9641 vs stressed 6.1471); the brief's literal top-decile check shows no rise.
+Pages: body 1-107 (+2, chapter 4); the new Table 4-4 renumbers later chapter-4
+tables by one. Pages banked: none (revision of existing pages).

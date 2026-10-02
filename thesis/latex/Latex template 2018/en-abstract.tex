@@ -1,34 +1,34 @@
 % English abstract -- faithful mirror of the Farsi abstract in fa_title.tex.
 % If a number changes there, change it here in the same pass.
-\latinkeywords{Electricity Price Forecasting; Daily Price; Machine Learning; Deep Learning; Energy Markets; Predictive Modeling; Market Dynamics; Forecast Accuracy.}
+\latinkeywords{Electricity Price Forecasting; EPEX-DE; Machine Learning; Regime-Aware Ensemble; Diebold--Mariano Test; SHAP; Covariate Shift.}
 
 \en-abstract{
 This thesis studies day-ahead electricity price forecasting for the German market
 (EPEX-DE) on two horizons: the 24-value vector of next-day hourly prices and the
-daily baseload average. It uses the public benchmark dataset of Lago et al., with
-52,416 hourly observations from 2012 to 2017; its final two years, 728 daily
-forecast origins in 2016 and 2017, are held out entirely for testing. Five models
+daily baseload average. It uses the public benchmark of Lago et al. (52,416 hourly
+observations, 2012 to 2017), with the final two years (728 daily origins) held out
+for testing. Five models
 -- naive, SARIMAX, LEAR-LASSO, LightGBM and LSTM -- and two weighted ensembles,
 static and regime-aware, are evaluated under walk-forward validation with daily
-recalibration, and differences are tested with HAC-corrected Diebold-Mariano tests
-and Holm-Bonferroni correction.
+recalibration, and compared with HAC-corrected Diebold-Mariano tests and
+Holm-Bonferroni correction.
 \\[.35cm]
 The regime-aware ensemble achieves the best MAE (3.5569 EUR/MWh, against 7.7501
 for the naive model), sMAPE (14.6439) and rMAE (0.3897), but the lowest RMSE of all
-seven configurations, including both ensembles, belongs to the linear LEAR-LASSO
-model (6.4750). LSTM and LEAR-LASSO are statistically indistinguishable
-(p = 0.4036). The regime-aware ensemble improves on the static one only on the
-77 stressed days (p = 0.0063), with no advantage on the 651 calm days
-(p = 0.8465). Against the published results, this work ties two reference variants
+seven configurations belongs to the linear LEAR-LASSO model (6.4750). LSTM and LEAR-LASSO are statistically indistinguishable
+(p = 0.4036). The regime-aware ensemble improves on the static one by a small
+but significant margin (\phEnEffAllPct\% in MAE, p = 0.0226), which arises on the
+77 stressed days (p = 0.0063). Against published results, it ties two reference variants
 and loses to the DNN ensemble (p = 0.0127). A SHAP analysis of the LightGBM model
-shows that the share of the previous day's price rises sharply under stressed
-conditions, where it becomes the largest contributor.
+shows the previous day's price rising from \phEnShareDOneCalm\% to \phEnShareDOneStr\% of
+attributions under stress, mostly a selection effect of how the regime label is built.
 \\[.35cm]
 In the out-of-distribution (OOD) test on 173 days of live 2026 data, all fitted
-models and both ensembles fall behind a weekly naive forecast (rMAE > 1). The
-dominant cause is a covariate shift from a definitional mismatch in the load input
-between training (control-area load) and serving (national load), a factor of
-2.553, not structural change in the EPEX market.
+models and both ensembles fall behind a weekly naive forecast (rMAE > 1).
+The load input differs in definition between training (control-area load) and
+serving (national load) by a factor of 2.553, but post-hoc constant-factor
+rescaling makes every model worse; the degradation is consistent with the 2026
+price-level shift.
 }
 %%%%%%%%%%%%%%%%%%%%% کدهای زیر را تغییر ندهید.
 
