@@ -48,9 +48,9 @@ toc	section	section.5.3	p.101	\numberline {5\mbox {-}3}ابزار \lr {EnergyMar
 toc	section	section.5.4	p.104	\numberline {5\mbox {-}4}پیشنهادها برای تحقیقات آینده
 toc	section	section.5.5	p.106	\numberline {5\mbox {-}5}نتیجه‌گیری نهایی
 toc	chapter	appendix*.125	p.108	کتاب‌نامه
-toc	chapter	appendix*.126	p.114	پیوست
-toc	chapter	appendix*.133	p.119	واژه‌نامه فارسی به انگلیسی
-toc	chapter	appendix*.134	p.121	واژه‌نامه انگلیسی به فارسی
+toc	chapter	appendix*.126	p.113	پیوست
+toc	chapter	appendix*.133	p.118	واژه‌نامه فارسی به انگلیسی
+toc	chapter	appendix*.134	p.120	واژه‌نامه انگلیسی به فارسی
 lof	figure	figure.2.1	p.21	\numberline {2\mbox {-}1}{\ignorespaces چیدمان مطالعات شاخص بر دو محور
 lof	figure	figure.3.1	p.32	\numberline {3\mbox {-}1}{\ignorespaces توزیع قیمت‌های ساعتی بازار روز
 lof	figure	figure.3.2	p.33	\numberline {3\mbox {-}2}{\ignorespaces نیم‌رخ درون‌روزی قیمت: میانگین
@@ -88,15 +88,15 @@ lot	table	table.5.1	p.97	\numberline {5\mbox {-}1}{\ignorespaces مدل‌های
 lot	table	table.5.2	p.98	\numberline {5\mbox {-}2}{\ignorespaces \lr {rMAE} پیش و پس از تصحیح ا
 lot	table	table.5.3	p.99	\numberline {5\mbox {-}3}{\ignorespaces تحلیل تکمیلی پس از تثبیت: مدل‌
 lot	table	table.5.4	p.100	\numberline {5\mbox {-}4}{\ignorespaces پشتیبانی دو متغیر برون‌زا در س
-lot	table	table.appA.1	p.114	\numberline {الف-1}{\ignorespaces ابرپارامترهای بهینه \lr {LightGBM} ب
-lot	table	table.appA.2	p.115	\numberline {الف-2}{\ignorespaces ابرپارامترهای بهینه \lr {LSTM} برای 
-lot	table	table.appB.1	p.115	\numberline {ب-1}{\ignorespaces بسته‌های نرم‌افزاری محیط اجرا و نسخه‌ه
-lot	table	table.appC.1	p.116	\numberline {ج-1}{\ignorespaces مقایسه دقت مدل \lr {LEAR-LASSO} با تبد
-lot	table	table.appC.2	p.116	\numberline {ج-2}{\ignorespaces آزمون دیبولد-ماریانو میان دو روش مقیاس
-lot	table	table.appD.1	p.117	\numberline {د-1}{\ignorespaces همان سنجش \cref {tab:ood-rescore} با ت
-lot	table	table.appD.2	p.118	\numberline {د-2}{\ignorespaces میانگین قدرمطلق \lr {SHAP} خانواده قیم
-label	app:posthoc	د	p.117
-label	app:sensitivity	ج	p.116
+lot	table	table.appA.1	p.113	\numberline {الف-1}{\ignorespaces ابرپارامترهای بهینه \lr {LightGBM} ب
+lot	table	table.appA.2	p.114	\numberline {الف-2}{\ignorespaces ابرپارامترهای بهینه \lr {LSTM} برای 
+lot	table	table.appB.1	p.114	\numberline {ب-1}{\ignorespaces بسته‌های نرم‌افزاری محیط اجرا و نسخه‌ه
+lot	table	table.appC.1	p.115	\numberline {ج-1}{\ignorespaces مقایسه دقت مدل \lr {LEAR-LASSO} با تبد
+lot	table	table.appC.2	p.115	\numberline {ج-2}{\ignorespaces آزمون دیبولد-ماریانو میان دو روش مقیاس
+lot	table	table.appD.1	p.116	\numberline {د-1}{\ignorespaces همان سنجش \cref {tab:ood-rescore} با ت
+lot	table	table.appD.2	p.117	\numberline {د-2}{\ignorespaces میانگین قدرمطلق \lr {SHAP} خانواده قیم
+label	app:posthoc	د	p.116
+label	app:sensitivity	ج	p.115
 label	fig:acf-pacf	3\mbox  {-}6	p.35
 label	fig:annual-seasonality	3\mbox  {-}4	p.34
 label	fig:daily-baseload	3\mbox  {-}10	p.37
@@ -143,13 +143,13 @@ label	sec:5-2	5\mbox  {-}2	p.97
 label	sec:5-3	5\mbox  {-}3	p.101
 label	sec:5-4	5\mbox  {-}4	p.104
 label	sec:5-5	5\mbox  {-}5	p.106
-label	tab:app-lgbm-params	الف-1	p.114
-label	tab:app-lstm-params	الف-2	p.115
-label	tab:app-ood-exog12	د-1	p.117
-label	tab:app-packages	ب-1	p.115
-label	tab:app-sens-dm	ج-2	p.116
-label	tab:app-sens-metrics	ج-1	p.116
-label	tab:app-shap-selection	د-2	p.118
+label	tab:app-lgbm-params	الف-1	p.113
+label	tab:app-lstm-params	الف-2	p.114
+label	tab:app-ood-exog12	د-1	p.116
+label	tab:app-packages	ب-1	p.114
+label	tab:app-sens-dm	ج-2	p.115
+label	tab:app-sens-metrics	ج-1	p.115
+label	tab:app-shap-selection	د-2	p.117
 label	tab:daily-results	4\mbox  {-}2	p.68
 label	tab:direct-vs-agg	4\mbox  {-}3	p.70
 label	tab:dm-bootstrap	4\mbox  {-}8	p.76
@@ -169,5 +169,5 @@ label	tab:rq4-dm	4\mbox  {-}4	p.71
 label	tab:seed-ensemble	4\mbox  {-}11	p.79
 label	tab:shap-importance	4\mbox  {-}12	p.82
 label	tab:shap-shares	4\mbox  {-}13	p.86
-pdf_pages	138
+pdf_pages	137
 body_last_printed	105

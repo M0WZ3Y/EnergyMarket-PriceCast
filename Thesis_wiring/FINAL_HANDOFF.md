@@ -7,7 +7,7 @@ Date on the title page: مهر ۱۴۰۵ (English title page: October 2026).
 
 | | |
 |---|---|
-| Final PDF | `Thesis_wiring/final/thesis-final.pdf`: 138 PDF pages, body printed 1–107, every number in the Persian text in Persian digits |
+| Final PDF | `Thesis_wiring/final/thesis-final.pdf`: 137 PDF pages, body printed 1–107, every number in the Persian text in Persian digits |
 | State | Supervisor revision round 2 (items 3, 5, 7, 11, 16), Figure 5-1 recaptured, item-7 sensitivity analysis (appendix ج), Persian digits, final fixes A1–A6 and register pass B (chapters 1–5, abstracts, back matter), polish (seven wording fixes, 2026-10-01), examiner prep Phases A–C (post-hoc diagnostics `reports/posthoc/`, claims revised to match them, 2026-10-01/02) |
 | Built from | `thesis/latex/Latex template 2018/AUTthesis.tex`, the only source tree |
 | Git | branch `revision/examiner-prep` (← `revision/polish` ← `revision/final-fixes` ← `revision/fa-digits` ← `revision/item7-sensitivity` ← `revision/round2-2026-09` ← `copyedit/farsi-2026-09`); committed locally, **never pushed** (the repo is public) |
@@ -34,12 +34,12 @@ Everything below was read on 2026-10-02 from the final build (`.toc`, `.lof`, `.
 | 11–13 | e–g | List of tables (26 tables) |
 | 14 | h | List of symbols |
 | 15–121 | 1–107 | **Body, chapters 1–5** |
-| 122–127 | 108–113 | Bibliography (42 references) |
-| 128–132 | 114–118 | Appendix: الف Optuna hyperparameters (p.114), ب software environment (p.115), ج LEAR-LASSO scaling sensitivity (p.116), د post-hoc analyses (pp.117–118) |
-| 133–134 | 119–120 | Persian→English glossary |
-| 135–136 | 121–122 | English→Persian glossary |
-| 137 | 123 | English Abstract + Key Words, one page |
-| 138 | 124 | English title page |
+| 122–126 | 108–112 | Bibliography (38 references) |
+| 127–131 | 113–117 | Appendix: الف Optuna hyperparameters (p.113), ب software environment (p.114), ج LEAR-LASSO scaling sensitivity (p.115), د post-hoc analyses (pp.116–117) |
+| 132–133 | 118–119 | Persian→English glossary |
+| 134–135 | 120–121 | English→Persian glossary |
+| 136 | 122 | English Abstract + Key Words, one page |
+| 137 | 123 | English title page |
 
 Front matter: 14 PDF pages (one more than before: the list of tables grew). Body: 107 pages, +2 from the examiner revisions, both in chapter 4. No page is blank.
 
@@ -87,7 +87,7 @@ Front matter: 14 PDF pages (one more than before: the list of tables grew). Body
 
 Image files: `reports/figures/01…15_*.png` and `16_pricecast_screenshot.pdf`, via `\graphicspath`. Figure 2-1 is TikZ in `sections/2-9-gap.tex`. Figures 4-1 to 4-6 are redrawn by `python scripts/run_shap.py --figures-only` from the cached SHAP values. Figure 5-1 is a vector PDF of the app's Persian view, captured by `python scripts/capture_pricecast.py`; its warning quotes rMAE 1.8281 (Table 5-1), which 5-3 now quotes too.
 
-**Tables (26).** 2-1 (p.22) · 3-1 ensemble weights (p.61) · 4-1 hourly accuracy (p.65) · 4-2 daily accuracy (p.68) · 4-3 direct vs aggregated (p.70) · **4-4 RQ4 DM tests, post-hoc (p.71)** · 4-5 DM p-values (p.73) · 4-6 Holm–Bonferroni (p.74) · 4-7 regime split (p.75) · 4-8 block bootstrap (p.76) · 4-9 vs Lago et al. (p.77) · 4-10 DM vs published (p.78) · 4-11 LSTM seed averaging (p.79) · 4-12 SHAP by feature family (p.82) · **4-13 SHAP shares, post-hoc (p.86)** · 5-1 OOD on 173 live days (p.97) · 5-2 rolling bias correction (p.98) · **5-3 OOD re-score with load rescaled, post-hoc (p.99)** · **5-4 feature support exog_1/exog_2 (p.100)** · الف-۱ (p.114), الف-۲ and ب-۱ (p.115) · ج-۱, ج-۲ (p.116) · **د-۱ both inputs rescaled (p.117)**, **د-۲ selection subsets (p.118)**.
+**Tables (26).** 2-1 (p.22) · 3-1 ensemble weights (p.61) · 4-1 hourly accuracy (p.65) · 4-2 daily accuracy (p.68) · 4-3 direct vs aggregated (p.70) · **4-4 RQ4 DM tests, post-hoc (p.71)** · 4-5 DM p-values (p.73) · 4-6 Holm–Bonferroni (p.74) · 4-7 regime split (p.75) · 4-8 block bootstrap (p.76) · 4-9 vs Lago et al. (p.77) · 4-10 DM vs published (p.78) · 4-11 LSTM seed averaging (p.79) · 4-12 SHAP by feature family (p.82) · **4-13 SHAP shares, post-hoc (p.86)** · 5-1 OOD on 173 live days (p.97) · 5-2 rolling bias correction (p.98) · **5-3 OOD re-score with load rescaled, post-hoc (p.99)** · **5-4 feature support exog_1/exog_2 (p.100)** · الف-۱ (p.113), الف-۲ and ب-۱ (p.114) · ج-۱, ج-۲ (p.115) · **د-۱ both inputs rescaled (p.116)**, **د-۲ selection subsets (p.117)**.
 
 Chapter-4 tables after 4-3 are numbered one higher than before (old 4-4…4-11 → 4-5…4-12), because the new RQ4 table sits in 4-4 (kept, author's decision 2026-10-02). Full old → new map: `Thesis_wiring/RESPONSE_LETTER_PAGE_MAP.md`.
 
@@ -129,16 +129,16 @@ Read on 2026-10-02 from the final `.aux`, `.toc`, `.lof`, `.lot` and the PDF tex
 
 | # | Supervisor item | Printed page |
 |---|---|---|
-| 1 | Appendix الف/ب tables | ⚠ الف-۱ p.114; الف-۲ and ب-۱ p.115 |
+| 1 | Appendix الف/ب tables | ⚠ الف-۱ p.113; الف-۲ and ب-۱ p.114 |
 | 2 | LSTM equations (۲-۳)–(۲-۸), paragraph after them; symbol list | equations and paragraph p.15; ⚠ symbol list p.ح |
 | 3 | Defense form | p.3 |
 | 4 | OOD framing | Persian abstract p.الف; ⚠ 5-2 «سازوکار شناسایی‌شده برای افت عملکرد» p.98 and new post-hoc subsection p.99; ⚠ 5-5 opening p.106 («دامنه اعتبار نتایج پژوهش» p.107); ⚠ Figure 5-1 p.103 |
-| 5 | Persian abstract; English Abstract | p.الف; ⚠ p.123 |
+| 5 | Persian abstract; English Abstract | p.الف; ⚠ p.122 |
 | 6 | Equation (۲-۲) with ∇; DM equation (۳-۵); symbol list | p.13; p.46; ⚠ p.ح |
-| 7 | 3-6 scaling paragraph; sensitivity paragraph; appendix ج; tables ج-۱, ج-۲ | pp.49–50; p.50; ⚠ appendix ج p.116; ⚠ both tables p.116 |
+| 7 | 3-6 scaling paragraph; sensitivity paragraph; appendix ج; tables ج-۱, ج-۲ | pp.49–50; p.50; ⚠ appendix ج p.115; ⚠ both tables p.115 |
 | 8 | 4-6 title and scope paragraph | ⚠ section 4-6 p.80; scope subsection «پرسش‌های تحلیل و دامنه اعتبار آن» p.80 |
 | 9 | Transformer paragraph in 2-4 | p.16 |
-| 10 | Bibliography first and last page | ⚠ pp.108 and 113 |
+| 10 | Bibliography first and last page | ⚠ pp.108 and 112; the list now has 38 entries and renumbers (section 7) |
 | 11 | Figures 4-1 to 4-6; Table 4-11 | ⚠ 4-1 and 4-2 p.83, 4-3 p.84, 4-4 p.85, 4-5 p.87, 4-6 p.88; ⚠ the SHAP table is now **Table 4-12**, p.82 |
 | 12 | Figure 5-1 | ⚠ p.103 |
 | 13 | Figure 2-1; Table 2-1 | p.21; p.22 |
@@ -155,11 +155,17 @@ Other table numbers the letter may cite: Holm–Bonferroni is now ⚠ Table 4-6 
 
 Appendix ج in numbers (`reports/sensitivity/final_metrics.csv`, `final_dm.csv`): Z-score is worse on all four metrics (MAE 4.0631 vs 3.8988, RMSE 6.7266 vs 6.4750); HAC DM favouring Invariant p 0.0276 overall, 0.0025 on the 77 stressed days, 0.1382 on the 651 calm days. Full record: `reports/sensitivity/REPORT_lear_zscore.md`.
 
-## 7. Bibliography (42 entries, numbered by first citation in the body text)
+## 7. Bibliography (38 entries, numbered by first citation in the body text)
 
-[1] Weron 2014 IJF · [2] O'Connor 2025 Energies · [3] Chai 2024 RIBF · [4] Jędrzejewski 2022 IEEE PEM · [5] Aggarwal 2009 IJEPES · [6] Lago 2021 Applied Energy · [7] Poggi 2023 AppliedMath · [8] Nowotarski & Weron 2018 RSER · [9] Zema 2022 Energies · [10] Nogales 2002 IEEE TPWRS · [11] Conejo 2005 IEEE TPWRS · [12] Halužan 2020 Applied Energy · [13] Ziel 2016 IEEE TPWRS · [14] Uniejewski 2016 Energies · [15] Castelli 2020 Algorithms · [16] Yousaf 2021 Sustainability · [17] Lago 2018 Applied Energy · [18] Albahli 2020 IEEE Access · [19] Ugurlu 2018 Energies · [20] Zhang 2018 APPEEC *(conf.)* · [21] Miletić 2022 *(conf.)* · [22] Naz 2019 Energies · [23] Heidarpanah 2023 Energy · [24] Yu, Bunn et al. 2026 *(arXiv)* · [25] Llorente & Portela 2024 *(arXiv)* · [26] Alkawaz 2022 IEEE Access · [27] Yang 2022 Energy · [28] Moradzadeh 2025 TPEC *(conf.)* · [29] Zhang 2020 IEEE Access · [30] Ghimire 2024 Applied Energy · [31] Pourdaryaei 2024 ESWA · [32] Mubarak 2024 IJEPES · [33] Kuo 2018 Sustainability · [34] Jiang 2023 Energy Economics · [35] Ghelasi & Ziel 2025 RSER · [36] Trebbien 2023 *(MSc thesis)* · [37] Lucas 2020 Energies · [38] Nitsch 2024 Energy Reports · [39] Ziel & Steinert 2018 RSER · [40] Yousefi 2019 ISGT-Asia *(conf.)* · [41] Ziel & Weron 2018 Energy Economics · [42] Lundberg & Lee 2017 NeurIPS *(canonical SHAP paper)*
+[1] Weron 2014 IJF · [2] O'Connor 2025 Energies · [3] Chai 2024 RIBF · [4] Jędrzejewski 2022 IEEE PEM · [5] Aggarwal 2009 IJEPES · [6] Lago 2021 Applied Energy · [7] Poggi 2023 AppliedMath · [8] Nowotarski & Weron 2018 RSER · [9] Zema 2022 Energies · [10] Nogales 2002 IEEE TPWRS · [11] Conejo 2005 IEEE TPWRS · [12] Halužan 2020 Applied Energy · [13] Ziel 2016 IEEE TPWRS · [14] Uniejewski 2016 Energies · [15] Castelli 2020 Algorithms · [16] Yousaf 2021 Sustainability · [17] Lago 2018 Applied Energy · [18] Albahli 2020 IEEE Access · [19] Ugurlu 2018 Energies · [20] Mubarak 2024 IJEPES · [21] Naz 2019 Energies · [22] Heidarpanah 2023 Energy · [23] Yu, Bunn et al. 2026 *(arXiv)* · [24] Llorente & Portela 2024 *(arXiv)* · [25] Alkawaz 2022 IEEE Access · [26] Yang 2022 Energy · [27] Ghimire 2024 Applied Energy · [28] Zhang 2020 IEEE Access · [29] Pourdaryaei 2024 ESWA · [30] Kuo 2018 Sustainability · [31] Jiang 2023 Energy Economics · [32] Ghelasi & Ziel 2025 RSER · [33] Trebbien 2023 *(MSc thesis)* · [34] Lucas 2020 Energies · [35] Nitsch 2024 Energy Reports · [36] Ziel & Steinert 2018 RSER · [37] Ziel & Weron 2018 Energy Economics · [38] Lundberg & Lee 2017 NeurIPS *(canonical SHAP paper)*
 
-None of the seven conference papers the supervisor named (Eurocon, ICARCV, SMAGRIMET, NAPS, IPRECON, iCORE, AEEES) remains. Still present: four conference papers the supervisor did not list, plus NeurIPS, two arXiv preprints and one MSc thesis (marked above).
+No conference paper the supervisor named remains, and the four the supervisor did not list were replaced on 2026-10-02. Each claim was moved to a journal paper already in the bibliography, after checking that paper's own text:
+- Miletić 2022 → Mubarak 2024 (LSTM for day-ahead prices) and O'Connor 2025. The "deep models are the dominant tool" claim is softened to "ML and DL have gained a prominent place".
+- Moradzadeh 2025 → Ghimire 2024 (decomposition, then recurrent networks).
+- Yousefi 2019 → Nitsch 2024, with the sentence reworded to ML price forecasts in simulated future-market scenarios.
+- Zhang 2018 (a German CNN+RNN model with wind/solar inputs) has no journal equivalent in the library; its clause in 2-4 and its list item in 2-7 were removed.
+
+Remaining non-journal sources: NeurIPS (Lundberg & Lee), two arXiv preprints and one MSc thesis.
 
 ## 8. Commits since the supervisor's revision (oldest first)
 
@@ -201,13 +207,14 @@ None of the seven conference papers the supervisor named (Eurocon, ICARCV, SMAGR
 | `2e99832` | thesis-final.pdf rebuilt; handoff updated |
 | `92b002b` | Selection-effect wording by the author's ratio rule (−0.15 → «بخشی»); tag `v1.2-posthoc` on `3a7d327` |
 | `4684243` | `Thesis_wiring/RESPONSE_LETTER_PAGE_MAP.md` (old → new pages and table numbers) |
-| (this commit) | Phase D: `defense/slide_assets/` (6 figures + zip), `defense/SLIDE_NUMBERS.md`, generators in `scripts/defense/` |
+| `b349ef2`, `f41b3c1` | Phase D: `defense/slide_assets/` (6 figures + zip), `defense/SLIDE_NUMBERS.md`, generators in `scripts/defense/` |
+| (this commit) | The four remaining conference citations replaced by journal papers already in the bibliography (38 references) |
 
 Reasoning for each: `logs/decisions.md`, entries 2026-09-20 to 2026-10-01 (examiner prep: «Examiner prep: post-hoc diagnostics and claim revisions»).
 
 ## 9. Verification of the final PDF (2026-10-02, after examiner prep Phase C)
 
-- **Build log:** two clean builds from a wiped tree, text-identical: 0 errors, 0 undefined references or citations, 0 rerun requests, 8 missing characters, 1 overfull box. 138 pages. The delivered PDF is the second build.
+- **Build log:** two clean builds from a wiped tree, text-identical: 0 errors, 0 undefined references or citations, 0 rerun requests, 8 missing characters, 1 overfull box. 137 pages (after the citation replacement on 2026-10-02). The delivered PDF is the second build.
 - **Numbers:** `tools/number_guard.py --compare logs/polish_numbers_before.json --allow logs/examiner_allow.json` reports no differences. The allow-list lists every number the examiner brief added or removed (generated post-hoc tables and macros, the C7 procedure sentence, deleted sentences) and every new cross-reference.
 - **Post-hoc integrity:** every `scripts/posthoc/` script reproduces the frozen table it builds on before reporting (Table 5-1 exactly, Table 5-2, `feature_support.csv`, canonical daily MAEs, Table 4-6's Holm values); B4's SHAP recompute matches the cache to 4.4e-16. `make_posthoc_tex.py` asserts every clause the prose states.
 - **Frozen results:** sha256 of all 42 files in `reports/tables` and `reports/figures` unchanged (`logs/final_checksums_before.txt`).
@@ -229,8 +236,7 @@ Reasoning for each: `logs/decisions.md`, entries 2026-09-20 to 2026-10-01 (exami
 Settled 2026-10-02: the new Table 4-4 stays in chapter 4; the selection-effect wording follows the ratio rule («بخشی», ratio −0.15); B4 approved and `v1.2-posthoc` tagged; Phase D delivered.
 
 1. Whether to convert the numbers inside the thesis figures to Persian digits.
-2. Whether to replace the four remaining conference citations ([20], [21], [28], [40]).
-3. Update the response letter from `RESPONSE_LETTER_PAGE_MAP.md`.
+2. Update the response letter from `RESPONSE_LETTER_PAGE_MAP.md` (the letter is not in the repo); reference numbers changed too (section 7).
 
 ## 12. How to rebuild
 

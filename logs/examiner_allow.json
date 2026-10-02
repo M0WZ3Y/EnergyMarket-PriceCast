@@ -1,6 +1,7 @@
 {
  "_notes": {
-  "scope": "2026-10-01 examiner prep, Phase C. Every entry is a difference introduced by the examiner brief: generated post-hoc tables and macros (tables/posthoc_*, tables/app_posthoc_*; scripts/posthoc/make_posthoc_tex.py from reports/posthoc/), dates and counts of the C7 recomputation sentence (4-5-2), removed sentences (tree-saturation paragraph, calm-day p in abstract and 5-1, the 11 July date, 5-3 rounded 1.83/0.81), and new cross-references. Baseline: logs/polish_numbers_before.json."
+  "scope": "2026-10-01 examiner prep, Phase C. Every entry is a difference introduced by the examiner brief: generated post-hoc tables and macros (tables/posthoc_*, tables/app_posthoc_*; scripts/posthoc/make_posthoc_tex.py from reports/posthoc/), dates and counts of the C7 recomputation sentence (4-5-2), removed sentences (tree-saturation paragraph, calm-day p in abstract and 5-1, the 11 July date, 5-3 rounded 1.83/0.81), and new cross-references. Baseline: logs/polish_numbers_before.json.",
+  "citations_2026-10-02": "Supervisor item 'replace conference papers': zhang_forecasting_2018 (clause removed, no journal equivalent in the library), miletic_day-ahead_2022 -> mubarak_day-ahead_2024 and oconnor_review_2025, moradzadeh_hybrid_2025 -> ghimire_two-step_2024, yousefi_long-term_2019 -> nitsch_applying_2024. Each replacement checked against the paper's own text."
  },
  "appendix1.tex": {
   "numbers": {
@@ -559,6 +560,47 @@
     "tab:shap-importance"
    ],
    "removed": []
+  }
+ },
+ "sections/2-4-deep.tex": {
+  "cites": {
+   "added": [
+    "mubarak_day-ahead_2024",
+    "oconnor_review_2025"
+   ],
+   "removed": [
+    "miletic_day-ahead_2022",
+    "miletic_day-ahead_2022",
+    "zhang_forecasting_2018"
+   ]
+  }
+ },
+ "sections/2-5-hybrid.tex": {
+  "cites": {
+   "added": [
+    "ghimire_two-step_2024"
+   ],
+   "removed": [
+    "moradzadeh_hybrid_2025"
+   ]
+  }
+ },
+ "sections/2-7-applied.tex": {
+  "cites": {
+   "added": [],
+   "removed": [
+    "zhang_forecasting_2018"
+   ]
+  }
+ },
+ "sections/2-8-longterm.tex": {
+  "cites": {
+   "added": [
+    "nitsch_applying_2024"
+   ],
+   "removed": [
+    "yousefi_long-term_2019"
+   ]
   }
  }
 }
