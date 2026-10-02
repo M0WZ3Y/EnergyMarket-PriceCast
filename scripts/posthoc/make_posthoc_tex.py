@@ -149,6 +149,14 @@ def main() -> None:
     near = b4b.loc["calm, other 90% by distance (beyond brief)", "price_D-1_mean_abs_shap"]
     stressed_d1 = b4b.loc["stressed, all (Table 4-11)", "price_D-1_mean_abs_shap"]
     assert far > 0.9 * stressed_d1 and near < 0.6 * stressed_d1
+    # Author's rule (2026-10-02): ratio = (calm top decile - calm rest) / (stressed - calm);
+    # «بخش عمده» only if >= 0.5, otherwise «بخشی». The prose uses «بخشی» and says the ratio is negative.
+    top = b4b.loc["calm, top decile of D-1 mean price", "price_D-1_mean_abs_shap"]
+    rest = b4b.loc["calm, other 90%", "price_D-1_mean_abs_shap"]
+    calm_d1 = b4b.loc["calm, all (Table 4-11)", "price_D-1_mean_abs_shap"]
+    sel_ratio = (top - rest) / (stressed_d1 - calm_d1)
+    assert sel_ratio < 0.5 and sel_ratio < 0
+    assert (b4a[["hourly_calm", "hourly_stressed", "daily_calm", "daily_stressed"]].sum() - 1).abs().max() < 1e-12
     # B5: no stated conclusion changes
     assert not b5["conclusion_changes"].any()
     conf = b5[b5["family"].str.startswith("confirmatory")].set_index("comparison")
@@ -181,6 +189,7 @@ def main() -> None:
         "phShareDOneStr": f(100 * b4a.loc["price_D-1", "hourly_stressed"], 1),
         "phSelFar": f(far),
         "phSelNear": f(near),
+        "phSelRatio": f(sel_ratio, 2),
         # C4
         "phRqSarimaxP": p_cell(b3.loc["SARIMAX", "p_two_sided"]),
         "phRqSarimaxHolm": p_cell(b3.loc["SARIMAX", "p_holm"]),
