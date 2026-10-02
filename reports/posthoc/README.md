@@ -1,4 +1,4 @@
-# Post-hoc diagnostics (examiner-prep, Phase B) — NOT YET APPROVED
+# Post-hoc diagnostics (examiner-prep, Phase B) — B1-B3, B5 approved; B4 awaiting review
 
 Status 2026-10-01: B1, B2, B3, B5 run and approved by the author (after the
 checks recorded below); B4 run after approval, gate passed, numbers awaiting
