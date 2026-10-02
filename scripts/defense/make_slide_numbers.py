@@ -86,7 +86,6 @@ def main() -> None:
     b5 = pd.read_csv(PH / "b5_two_sided.csv")
     facts = json.loads((REPO_ROOT / "data" / "processed" / "shap" / "facts.json").read_text())
     assets = json.loads((REPO_ROOT / "defense" / "slide_assets" / "facts.json").read_text(encoding="utf-8"))
-    thr = 62.6989
 
     section("Setup")
     add("Hourly observations in the benchmark", integer(52416), 52416, "BenchmarkLoader (configs/data.yaml)")
