@@ -4607,3 +4607,18 @@ one page earlier (137 pp). The .bib keeps the four entries (unused, not printed)
 Author decisions on the open items: Persian digits inside thesis figures — no.
 Response letter: not in the repo; page map ready in
 Thesis_wiring/RESPONSE_LETTER_PAGE_MAP.md.
+
+## 2026-10-02 — Final consistency pass (part 1: OOD wording, app, Figure 5-1)
+
+Remaining "mainly/dominantly due to the load mismatch" claims reworded to the
+Table 5-3 finding in 1-4 (p.6), 3-7-1 (p.54), 3-7-2 (pp.57-58) and 5-5
+(p.107); 5-2 heading «سازوکار شناسایی‌شده برای افت عملکرد» renamed «ناهماهنگی
+تعریف بار در خط لوله سرویس‌دهی» (written without «ٔ», per the thesis
+convention). App warning (fa and en) updated; Figure 5-1 recaptured with
+scripts/capture_pricecast.py at the author's request, so the two Figure 5-1
+files (reports/figures/16_pricecast_screenshot.pdf, _review/16_pricecast_fa.png)
+now differ from logs/final_checksums_before.txt on purpose; the other 40 frozen
+files are identical. 5-3: the "cannot become inconsistent" claim now covers the
+numbers only. Abstracts: «همه مدل‌های برازشی» / "every fitted model". No page moved.
+SHAP: distance-from-median selection ratio = 1.04 (>= 0.8), mean-decile ratio
+-0.15; both added to SLIDE_NUMBERS.md. SHAP text edits held for the author.

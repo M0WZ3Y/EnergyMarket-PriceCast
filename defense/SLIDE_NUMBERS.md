@@ -125,9 +125,10 @@ Rounding:
 | price_D-1 share of hourly |SHAP|, calm / stressed | ۱۸٪ / ۲۷٪ | 0.1789/0.2652 | `reports/posthoc/b4a_shap_shares.csv` |
 | exog_2_D0 share of hourly |SHAP|, calm / stressed | ۳۰٪ / ۲۶٪ | 0.3001/0.2578 | `reports/posthoc/b4a_shap_shares.csv` |
 | exog_1_D0 share of hourly |SHAP|, calm / stressed | ۱۸٪ / ۱۵٪ | 0.1808/0.1453 | `reports/posthoc/b4a_shap_shares.csv` |
-| Selection ratio (calm top decile − rest) / (stressed − calm) | −۰٫۱۵ | -0.15226 | `reports/posthoc/b4b_selection_effect.csv` |
+| Selection ratio, mean-decile split: (calm top decile − rest) / (stressed − calm) | −۰٫۱۵ | -0.15226 | `reports/posthoc/b4b_selection_effect.csv` |
 | D-1 |SHAP| in calm top decile / rest | ۳٫۱۲ / ۳٫۵۲ | 3.1188/3.5244 | `reports/posthoc/b4b_selection_effect.csv` |
-| D-1 |SHAP| in calm days furthest from the median (appendix د) | ۵٫۹۶ | 5.96414 | `reports/posthoc/b4b_selection_effect.csv` |
+| D-1 |SHAP| in calm days furthest from the median / other calm days (Table د-۲) | ۵٫۹۶ / ۳٫۲۰ | 5.9641/3.2034 | `reports/posthoc/b4b_selection_effect.csv` |
+| Selection ratio, distance-from-median split: (far − other) / (stressed − calm) | ۱٫۰۴ | 1.0364 | `reports/posthoc/b4b_selection_effect.csv` |
 
 ## Out-of-distribution test (Tables 5-1 to 5-4)
 

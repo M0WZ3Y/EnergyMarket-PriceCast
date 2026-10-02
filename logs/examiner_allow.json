@@ -1,7 +1,8 @@
 {
  "_notes": {
   "scope": "2026-10-01 examiner prep, Phase C. Every entry is a difference introduced by the examiner brief: generated post-hoc tables and macros (tables/posthoc_*, tables/app_posthoc_*; scripts/posthoc/make_posthoc_tex.py from reports/posthoc/), dates and counts of the C7 recomputation sentence (4-5-2), removed sentences (tree-saturation paragraph, calm-day p in abstract and 5-1, the 11 July date, 5-3 rounded 1.83/0.81), and new cross-references. Baseline: logs/polish_numbers_before.json.",
-  "citations_2026-10-02": "Supervisor item 'replace conference papers': zhang_forecasting_2018 (clause removed, no journal equivalent in the library), miletic_day-ahead_2022 -> mubarak_day-ahead_2024 and oconnor_review_2025, moradzadeh_hybrid_2025 -> ghimire_two-step_2024, yousefi_long-term_2019 -> nitsch_applying_2024. Each replacement checked against the paper's own text."
+  "citations_2026-10-02": "Supervisor item 'replace conference papers': zhang_forecasting_2018 (clause removed, no journal equivalent in the library), miletic_day-ahead_2022 -> mubarak_day-ahead_2024 and oconnor_review_2025, moradzadeh_hybrid_2025 -> ghimire_two-step_2024, yousefi_long-term_2019 -> nitsch_applying_2024. Each replacement checked against the paper's own text.",
+  "final_pass_2026-10-02": "Final consistency pass: OOD claims in 1-4, 3-7-1, 3-7-2, 5-5 reworded to the Table 5-3 finding (adds the year 2026 and a ref to tab:ood-rescore)."
  },
  "appendix1.tex": {
   "numbers": {
@@ -601,6 +602,36 @@
    "removed": [
     "yousefi_long-term_2019"
    ]
+  }
+ },
+ "sections/1-4-contributions.tex": {
+  "numbers": {
+   "added": [
+    "2026"
+   ],
+   "removed": []
+  }
+ },
+ "sections/3-7-1-lightgbm.tex": {
+  "numbers": {
+   "added": [
+    "2026"
+   ],
+   "removed": []
+  },
+  "refs": {
+   "added": [
+    "tab:ood-rescore"
+   ],
+   "removed": []
+  }
+ },
+ "sections/3-7-2-lstm.tex": {
+  "numbers": {
+   "added": [
+    "2026"
+   ],
+   "removed": []
   }
  }
 }

@@ -163,10 +163,15 @@ def main() -> None:
     top = b4b.loc["calm, top decile of D-1 mean price", "price_D-1_mean_abs_shap"]
     rest = b4b.loc["calm, other 90%", "price_D-1_mean_abs_shap"]
     ratio = (top - rest) / (d1s - d1c)
-    add("Selection ratio (calm top decile − rest) / (stressed − calm)", fa(f"{ratio:.2f}"), ratio, "reports/posthoc/b4b_selection_effect.csv")
+    add("Selection ratio, mean-decile split: (calm top decile − rest) / (stressed − calm)", fa(f"{ratio:.2f}"), ratio, "reports/posthoc/b4b_selection_effect.csv")
     add("D-1 |SHAP| in calm top decile / rest", f"{d2(top)} / {d2(rest)}", f"{top:.4f}/{rest:.4f}", "reports/posthoc/b4b_selection_effect.csv")
     far = b4b.loc["calm, top decile of |D-1 mean - calm median| (beyond brief)", "price_D-1_mean_abs_shap"]
-    add("D-1 |SHAP| in calm days furthest from the median (appendix د)", d2(far), far, "reports/posthoc/b4b_selection_effect.csv")
+    near = b4b.loc["calm, other 90% by distance (beyond brief)", "price_D-1_mean_abs_shap"]
+    add("D-1 |SHAP| in calm days furthest from the median / other calm days (Table د-۲)", f"{d2(far)} / {d2(near)}",
+        f"{far:.4f}/{near:.4f}", "reports/posthoc/b4b_selection_effect.csv")
+    dratio = (far - near) / (d1s - d1c)
+    add("Selection ratio, distance-from-median split: (far − other) / (stressed − calm)", fa(f"{dratio:.2f}"), dratio,
+        "reports/posthoc/b4b_selection_effect.csv")
 
     section("Out-of-distribution test (Tables 5-1 to 5-4)")
     raw = b1[b1["arm"] == "raw"].set_index("model")

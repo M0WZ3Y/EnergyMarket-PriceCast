@@ -26,7 +26,7 @@ Why things moved: the new Table 4-4 (RQ4 DM tests, in 4-4) renumbers every later
 | 1.2 | List of symbols | p.ز | p.ح | changed |
 | 1.3 | Defense form | p.3 | p.3 | same |
 | 1.4 | Persian abstract | p.الف | p.الف | same |
-| 1.4 | 5-2 «سازوکار شناسایی‌شده برای افت عملکرد» | p.96 | p.98 | changed |
+| 1.4 | 5-2 «سازوکار شناسایی‌شده برای افت عملکرد», renamed «ناهماهنگی تعریف بار در خط لوله سرویس‌دهی» | p.96 | p.98 (renamed) | changed |
 | 1.4 | 5-2 new «تحلیل تکمیلی پس از تثبیت: مقیاس‌بندی دوباره بار» | — | p.99 | new |
 | 1.4 | Section 5-5 (opening paragraphs) | p.103 | p.106 | changed |
 | 1.4 | 5-5 «دامنه اعتبار نتایج پژوهش» | p.104 | p.107 | changed |
@@ -90,3 +90,5 @@ Why things moved: the new Table 4-4 (RQ4 DM tests, in 4-4) renumbers every later
 | Appendix د: Tables د-۱, د-۲ | pp.116–117 |
 
 Reference numbers changed too: four conference papers were replaced by journal papers already in the bibliography, so the list now has 38 entries (was 42) and renumbers by first citation. See FINAL_HANDOFF.md section 7.
+
+Final consistency pass (2026-10-02): the 5-2 subsection «سازوکار شناسایی‌شده برای افت عملکرد» was renamed «ناهماهنگی تعریف بار در خط لوله سرویس‌دهی» (same page); Figure 5-1 was recaptured with the new warning sentence (same page). No other page moved.

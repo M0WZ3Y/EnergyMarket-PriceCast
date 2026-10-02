@@ -74,9 +74,9 @@ STRINGS = {
         "a finding, not a bug.** The model is frozen on 2017-12-31 market "
         "conditions. Evaluated on live 2026 data it scores rMAE "
         "{model_rmae:.2f} — above 1.0, meaning **worse than a naive "
-        "forecast** ({naive_rmae:.2f}). Most of that loss is a covariate shift: "
-        "the load input means control-area load in training and national load "
-        "in serving (thesis section 5-2). The tool exists to demonstrate the "
+        "forecast** ({naive_rmae:.2f}). The decline is consistent with the 2026 "
+        "price-level shift and is not recovered by correcting the load "
+        "definition alone (thesis section 5-2). The tool exists to demonstrate the "
         "pipeline, not to trade on it.",
         "warning_fallback": "The model is frozen on 2017-12-31 market conditions and is known "
         "to perform worse than a naive forecast on present-day prices.",
@@ -131,9 +131,8 @@ STRINGS = {
         "warning": "این پیش‌بینی‌ها بر قیمت‌های جاری دقیق نیستند. مدل بر شرایط بازار تا "
         "۳۱ دسامبر ۲۰۱۷ تثبیت شده است و بر داده زنده سال ۲۰۲۶ مقدار {rMAE} آن "
         "برابر {model_rmae} است، یعنی از پیش‌بینی ساده هفتگی ضعیف‌تر عمل می‌کند. "
-        "بخش غالب این افت ناشی از انتقال هم‌متغیر است که از ناهماهنگی تعریف بار "
-        "میان داده آموزش (بار ناحیه کنترلی) و داده سرویس‌دهی (بار ملی) پدید "
-        "می‌آید؛ شرح آن در بخش ۵-۲ پایان‌نامه آمده است. این ابزار برای نمایش خط "
+        "این افت با جابه‌جایی سطح قیمت سال ۲۰۲۶ سازگار است و با اصلاح تعریف بار "
+        "به‌تنهایی جبران نمی‌شود؛ شرح آن در بخش ۵-۲ آمده است. این ابزار برای نمایش خط "
         "لوله ساخته شده است، نه برای تصمیم‌گیری در معامله.",
         "warning_fallback": "مدل بر شرایط بازار تا ۳۱ دسامبر ۲۰۱۷ تثبیت شده است و بر "
         "قیمت‌های جاری از پیش‌بینی ساده هفتگی ضعیف‌تر عمل می‌کند.",
