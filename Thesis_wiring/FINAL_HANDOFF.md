@@ -89,7 +89,7 @@ Image files: `reports/figures/01…15_*.png` and `16_pricecast_screenshot.pdf`, 
 
 **Tables (26).** 2-1 (p.22) · 3-1 ensemble weights (p.61) · 4-1 hourly accuracy (p.65) · 4-2 daily accuracy (p.68) · 4-3 direct vs aggregated (p.70) · **4-4 RQ4 DM tests, post-hoc (p.71)** · 4-5 DM p-values (p.73) · 4-6 Holm–Bonferroni (p.74) · 4-7 regime split (p.75) · 4-8 block bootstrap (p.76) · 4-9 vs Lago et al. (p.77) · 4-10 DM vs published (p.78) · 4-11 LSTM seed averaging (p.79) · 4-12 SHAP by feature family (p.82) · **4-13 SHAP shares, post-hoc (p.86)** · 5-1 OOD on 173 live days (p.97) · 5-2 rolling bias correction (p.98) · **5-3 OOD re-score with load rescaled, post-hoc (p.99)** · **5-4 feature support exog_1/exog_2 (p.100)** · الف-۱ (p.114), الف-۲ and ب-۱ (p.115) · ج-۱, ج-۲ (p.116) · **د-۱ both inputs rescaled (p.117)**, **د-۲ selection subsets (p.118)**.
 
-Chapter-4 tables after 4-3 are numbered one higher than before (old 4-4…4-11 → 4-5…4-12), because the new RQ4 table sits in 4-4. Open decision 1.
+Chapter-4 tables after 4-3 are numbered one higher than before (old 4-4…4-11 → 4-5…4-12), because the new RQ4 table sits in 4-4 (kept, author's decision 2026-10-02). Full old → new map: `Thesis_wiring/RESPONSE_LETTER_PAGE_MAP.md`.
 
 ## 4. How numbers are printed
 
@@ -114,10 +114,10 @@ Claims made in both abstracts, each checked against the tables:
 - LEAR-LASSO has the lowest RMSE of all seven configurations.
 - LSTM and LEAR-LASSO are statistically indistinguishable (p = 0.4036).
 - Against Lago et al.: ties two reference variants, beats LEAR 1092, loses to the DNN Ensemble (p = 0.0127).
-- SHAP: the previous-day price's share of attributions rises from 17.9 % to 26.5 % under stress; most of the rise is a selection effect of how the regime label is built (appendix د).
+- SHAP: the previous-day price's share of attributions rises from 17.9 % to 26.5 % under stress; part of the rise may be a selection effect of how the regime label is built. Selection ratio (calm top decile − rest) / (stressed − calm) = −0.15, printed in 4-6 (author's rule: «بخش عمده» only if ≥ 0.5).
 - OOD: every model falls behind a weekly naive forecast. The load input differs in definition between training and serving (factor 2.553), but post-hoc constant-factor rescaling makes every model worse (mean bias of the regime-aware ensemble −25.36 → −43.77 EUR/MWh); the decline is consistent with the 2026 price-level shift (mean realized price 98.66 EUR/MWh). The "dominant cause" claim was dropped.
 
-Post-hoc numbers (`v1.2-posthoc`, tag pending) live in `reports/posthoc/` and reach the thesis only through `scripts/posthoc/make_posthoc_tex.py` (generated `tables/posthoc_*.tex`, `tables/app_posthoc_*.tex`, macros in `tables/posthoc_numbers.tex`).
+Post-hoc numbers (`v1.2-posthoc`, tagged 2026-10-02 on `3a7d327`) live in `reports/posthoc/` and reach the thesis only through `scripts/posthoc/make_posthoc_tex.py` (generated `tables/posthoc_*.tex`, `tables/app_posthoc_*.tex`, macros in `tables/posthoc_numbers.tex`).
 
 Stress threshold: 62.6989 EUR/MWh (μ + 1.5σ, `configs/evaluation.yaml`). The superseded 84.04 appears nowhere as a switch.
 
@@ -198,6 +198,10 @@ None of the seven conference papers the supervisor named (Eurocon, ICARCV, SMAGR
 | `1688cef` | Examiner prep, Phase A: read-only survey of claims and the pre-registration record (`logs/examiner_prep_survey.md`) |
 | `cbe8541`, `3a7d327`, `b67dfbd` | Phase B post-hoc diagnostics B1–B5 (`scripts/posthoc/`, `reports/posthoc/`), merged from `analysis/posthoc-diagnostics` |
 | `3a93acd` | Phase C: claims revised to match the post-hoc evidence (C1–C8), appendix د, generated tables |
+| `2e99832` | thesis-final.pdf rebuilt; handoff updated |
+| `92b002b` | Selection-effect wording by the author's ratio rule (−0.15 → «بخشی»); tag `v1.2-posthoc` on `3a7d327` |
+| `4684243` | `Thesis_wiring/RESPONSE_LETTER_PAGE_MAP.md` (old → new pages and table numbers) |
+| (this commit) | Phase D: `defense/slide_assets/` (6 figures + zip), `defense/SLIDE_NUMBERS.md`, generators in `scripts/defense/` |
 
 Reasoning for each: `logs/decisions.md`, entries 2026-09-20 to 2026-10-01 (examiner prep: «Examiner prep: post-hoc diagnostics and claim revisions»).
 
@@ -218,16 +222,15 @@ Reasoning for each: `logs/decisions.md`, entries 2026-09-20 to 2026-10-01 (exami
 4. **Figure 5-1's smallest text** prints at about 7 pt.
 5. **Response letter:** every page or table number marked ⚠ in section 6 changed and must be updated in the letter.
 6. **To keep both abstracts on one page**, the Persian abstract no longer prints «(rMAE بزرگ‌تر از ۱)» (the sentence still says the models trail the naive forecast), and «یادگیری عمیق» / "Deep Learning" left the keywords (seven each).
-7. **Post-hoc tag:** `v1.2-posthoc` is not applied yet; it waits for approval of the B4 numbers.
+7. **Response letter:** use `Thesis_wiring/RESPONSE_LETTER_PAGE_MAP.md` (40 cited items changed page or number).
 
 ## 11. Open decisions for the author
 
-1. Chapter-4 numbering: keep the new Table 4-4 (and update the letter), or move the RQ4 DM table to appendix د to restore the old chapter-4 table numbers.
-2. Selection-effect wording: «بخش عمده» (most, from the distance check in Table د-۲) or the brief's «بخشی» (part).
-3. Approve the B4 numbers so `v1.2-posthoc` can be tagged.
-4. Phase D (slide assets for the defense deck): go ahead or not.
-5. Whether to convert the numbers inside the figures to Persian digits.
-6. Whether to replace the four remaining conference citations ([20], [21], [28], [40]).
+Settled 2026-10-02: the new Table 4-4 stays in chapter 4; the selection-effect wording follows the ratio rule («بخشی», ratio −0.15); B4 approved and `v1.2-posthoc` tagged; Phase D delivered.
+
+1. Whether to convert the numbers inside the thesis figures to Persian digits.
+2. Whether to replace the four remaining conference citations ([20], [21], [28], [40]).
+3. Update the response letter from `RESPONSE_LETTER_PAGE_MAP.md`.
 
 ## 12. How to rebuild
 
@@ -250,4 +253,4 @@ Rules for any further edit (see `.claude/skills/thesis-fa-latex`):
 
 ## 13. What is in `Thesis_wiring/`
 
-`final/thesis-final.pdf` (the only PDF, 2026-10-02 build) · `supervisor revision.docx` · `claude_code_handoff_edit_bundle.zip` (applied) · `CLAUDE_CODE_THESIS_CORRECTIONS.md`, `CLAUDE_CODE_HANDOFF_ch3-5.md`, `FRONT_BACK_MATTER_PROMPT.md` (executed briefs) · `NUMERAL_CONVENTION.txt` (in force, amended 2026-09-29) · this file.
+`final/thesis-final.pdf` (the only PDF, 2026-10-02 build) · `RESPONSE_LETTER_PAGE_MAP.md` (old → new pages for the letter) · `supervisor revision.docx` · `claude_code_handoff_edit_bundle.zip` (applied) · `CLAUDE_CODE_THESIS_CORRECTIONS.md`, `CLAUDE_CODE_HANDOFF_ch3-5.md`, `FRONT_BACK_MATTER_PROMPT.md` (executed briefs) · `NUMERAL_CONVENTION.txt` (in force, amended 2026-09-29) · this file.
