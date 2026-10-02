@@ -92,3 +92,5 @@ Why things moved: the new Table 4-4 (RQ4 DM tests, in 4-4) renumbers every later
 Reference numbers changed too: four conference papers were replaced by journal papers already in the bibliography, so the list now has 38 entries (was 42) and renumbers by first citation. See FINAL_HANDOFF.md section 7.
 
 Final consistency pass (2026-10-02): the 5-2 subsection «سازوکار شناسایی‌شده برای افت عملکرد» was renamed «ناهماهنگی تعریف بار در خط لوله سرویس‌دهی» (same page); Figure 5-1 was recaptured with the new warning sentence (same page). No other page moved.
+
+Final consistency pass, SHAP (2026-10-03): 4-6, 4-7 (RQ3), 5-1 and both abstracts now say the D-1 SHAP rise reflects the price's distance from typical rather than the regime (selection ratio 1.04 on the distance split). No page moved.

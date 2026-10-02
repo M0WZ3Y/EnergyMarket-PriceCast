@@ -4622,3 +4622,16 @@ files are identical. 5-3: the "cannot become inconsistent" claim now covers the
 numbers only. Abstracts: «همه مدل‌های برازشی» / "every fitted model". No page moved.
 SHAP: distance-from-median selection ratio = 1.04 (>= 0.8), mean-decile ratio
 -0.15; both added to SLIDE_NUMBERS.md. SHAP text edits held for the author.
+
+## 2026-10-03 — Final consistency pass (part 2: SHAP selection effect)
+
+Distance-from-median selection ratio = (5.9641 - 3.2034) / (6.1471 - 3.4833) = 1.04
+>= 0.8 (author's rule), so 4-6, the RQ3 answer in 4-7, 5-1 and both abstracts now
+say calm days with an equally atypical previous-day price show a comparable rise,
+so the increase reflects the price's distance from typical rather than the regime.
+The scarcity paragraph in 4-6 is now an explicit, untested hypothesis. The regime
+label statistic (maximum of the previous day's hourly prices) is stated once in 3-8;
+4-6 refers to 3-8 and notes that its decile splits use the daily mean. Both ratios
+(-0.15 mean decile, 1.04 distance) are in SLIDE_NUMBERS.md; the SHAP slide subtitle
+was updated. Abstract wording tightened to keep both abstracts on one page. No page
+moved; 137 pp.

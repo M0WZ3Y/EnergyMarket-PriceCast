@@ -114,8 +114,8 @@ Claims made in both abstracts, each checked against the tables:
 - LEAR-LASSO has the lowest RMSE of all seven configurations.
 - LSTM and LEAR-LASSO are statistically indistinguishable (p = 0.4036).
 - Against Lago et al.: ties two reference variants, beats LEAR 1092, loses to the DNN Ensemble (p = 0.0127).
-- SHAP: the previous-day price's share of attributions rises from 17.9 % to 26.5 % under stress; part of the rise may be a selection effect of how the regime label is built. Selection ratio (calm top decile − rest) / (stressed − calm) = −0.15, printed in 4-6 (author's rule: «بخش عمده» only if ≥ 0.5).
-- OOD: every model falls behind a weekly naive forecast. The load input differs in definition between training and serving (factor 2.553), but post-hoc constant-factor rescaling makes every model worse (mean bias of the regime-aware ensemble −25.36 → −43.77 EUR/MWh); the decline is consistent with the 2026 price-level shift (mean realized price 98.66 EUR/MWh). The "dominant cause" claim was dropped.
+- SHAP: the previous-day price's share of attributions rises from 17.9 % to 26.5 % under stress, but calm days with an equally atypical previous-day price show the same rise (distance-from-median selection ratio 1.04; the mean-decile ratio is −0.15), so the rise reflects the price's distance from typical, not the regime. The scarcity mechanism in 4-6 is stated as an untested hypothesis; the regime label (maximum of the previous day's hourly prices) is defined once in 3-8.
+- OOD: every fitted model falls behind a weekly naive forecast. The load input differs in definition between training and serving (factor 2.553), but post-hoc constant-factor rescaling makes every model worse (mean bias of the regime-aware ensemble −25.36 → −43.77 EUR/MWh); the decline is consistent with the 2026 price-level shift (mean realized price 98.66 EUR/MWh). The "dominant cause" claim was dropped.
 
 Post-hoc numbers (`v1.2-posthoc`, tagged 2026-10-02 on `3a7d327`) live in `reports/posthoc/` and reach the thesis only through `scripts/posthoc/make_posthoc_tex.py` (generated `tables/posthoc_*.tex`, `tables/app_posthoc_*.tex`, macros in `tables/posthoc_numbers.tex`).
 
@@ -208,7 +208,9 @@ Remaining non-journal sources: NeurIPS (Lundberg & Lee), two arXiv preprints and
 | `92b002b` | Selection-effect wording by the author's ratio rule (−0.15 → «بخشی»); tag `v1.2-posthoc` on `3a7d327` |
 | `4684243` | `Thesis_wiring/RESPONSE_LETTER_PAGE_MAP.md` (old → new pages and table numbers) |
 | `b349ef2`, `f41b3c1` | Phase D: `defense/slide_assets/` (6 figures + zip), `defense/SLIDE_NUMBERS.md`, generators in `scripts/defense/` |
-| (this commit) | The four remaining conference citations replaced by journal papers already in the bibliography (38 references) |
+| `66022b4` | The four remaining conference citations replaced by journal papers already in the bibliography (38 references) |
+| `893736a` | Final consistency pass 1: remaining 'mainly due to load mismatch' claims, 5-2 heading, app warning, Figure 5-1 recaptured |
+| (this commit) | Final consistency pass 2: SHAP rise attributed to distance from typical (ratio 1.04); mechanism as hypothesis; label statistic in 3-8 |
 
 Reasoning for each: `logs/decisions.md`, entries 2026-09-20 to 2026-10-01 (examiner prep: «Examiner prep: post-hoc diagnostics and claim revisions»).
 

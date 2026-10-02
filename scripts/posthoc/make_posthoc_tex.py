@@ -156,6 +156,11 @@ def main() -> None:
     calm_d1 = b4b.loc["calm, all (Table 4-11)", "price_D-1_mean_abs_shap"]
     sel_ratio = (top - rest) / (stressed_d1 - calm_d1)
     assert sel_ratio < 0.5 and sel_ratio < 0
+    # Author's rule (2026-10-02, final pass): the same ratio on the distance-from-median
+    # split (Table د-۲); if >= 0.8 the prose says the rise reflects the price's distance
+    # from typical rather than the regime itself.
+    sel_ratio_dist = (far - near) / (stressed_d1 - calm_d1)
+    assert sel_ratio_dist >= 0.8
     assert (b4a[["hourly_calm", "hourly_stressed", "daily_calm", "daily_stressed"]].sum() - 1).abs().max() < 1e-12
     # B5: no stated conclusion changes
     assert not b5["conclusion_changes"].any()
@@ -190,6 +195,7 @@ def main() -> None:
         "phSelFar": f(far),
         "phSelNear": f(near),
         "phSelRatio": f(sel_ratio, 2),
+        "phSelRatioDist": f(sel_ratio_dist, 2),
         # C4
         "phRqSarimaxP": p_cell(b3.loc["SARIMAX", "p_two_sided"]),
         "phRqSarimaxHolm": p_cell(b3.loc["SARIMAX", "p_holm"]),

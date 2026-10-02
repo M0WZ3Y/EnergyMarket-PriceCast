@@ -273,9 +273,9 @@ def shap_share_by_regime() -> dict:
             f"{fa_num(d1['hourly_stressed'], 1)}٪", va="center", ha="right", fontsize=20)
     ax.text(d1["hourly_calm"] + 0.5, y[list(s.index).index("price_D-1")] + 0.2,
             f"{fa_num(d1['hourly_calm'], 1)}٪", va="center", ha="right", fontsize=20)
-    fig.text(0.5, 0.92, "در روزهای پرتنش سهم قیمت روز قبل بیشتر است",
+    fig.text(0.5, 0.92, "در روزهای پرتنش سهم قیمت روز قبل بیشتر است، اما نه به سبب رژیم",
              ha="center", fontsize=30, weight="bold")
-    fig.text(0.5, 0.875, "بخشی از این افزایش ممکن است اثر گزینش باشد، چون برچسب رژیم از همین قیمت ساخته می‌شود",
+    fig.text(0.5, 0.875, "روزهای آرام با قیمت روز قبل به همان اندازه نامعمول نیز همین افزایش را دارند؛ این افزایش به رژیم وابسته نیست",
              ha="center", fontsize=20, color=MUTED)
     save(fig, "shap_share_by_regime")
     return {"d1_calm": float(d1["hourly_calm"]), "d1_stressed": float(d1["hourly_stressed"])}

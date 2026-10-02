@@ -19,11 +19,11 @@ seven configurations belongs to the linear LEAR-LASSO model (6.4750). LSTM and L
 (p = 0.4036). The regime-aware ensemble improves on the static one by a small
 but significant margin (\phEnEffAllPct\% in MAE, p = 0.0226), which arises on the
 77 stressed days (p = 0.0063). Against published results, it ties two reference variants
-and loses to the DNN ensemble (p = 0.0127). A SHAP analysis of the LightGBM model
-shows the previous day's price rising from \phEnShareDOneCalm\% to \phEnShareDOneStr\% of
-attributions under stress, partly a selection effect of how the regime label is built.
+and loses to the DNN ensemble (p = 0.0127). In LightGBM's SHAP attributions, the
+previous day's price rises from \phEnShareDOneCalm\% to \phEnShareDOneStr\% under stress; calm days with an equally atypical previous-day price show the
+same rise, so it is not a regime effect.
 \\[.35cm]
-In the out-of-distribution (OOD) test on 173 days of live 2026 data, all fitted
+On 173 days of live 2026 data (an out-of-distribution test), all fitted
 models and both ensembles fall behind a weekly naive forecast (rMAE > 1).
 The load input differs in definition between training (control-area load) and
 serving (national load) by a factor of 2.553, but post-hoc constant-factor
