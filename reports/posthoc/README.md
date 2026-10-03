@@ -1,9 +1,9 @@
-# Post-hoc diagnostics (examiner-prep, Phase B) — B1-B3, B5 approved; B4 awaiting review
+# Post-hoc diagnostics (examiner-prep, Phase B) — all approved, tagged `v1.2-posthoc`
 
-Status 2026-10-01: B1, B2, B3, B5 run and approved by the author (after the
-checks recorded below); B4 run after approval, gate passed, numbers awaiting
-review. Untagged; `v1.2-posthoc`
-is applied only after the author approves them. Every number here is
+Status: B1, B2, B3, B5 approved by the author 2026-10-01; B4 approved
+2026-10-02 (gate max |recomputed − cache| = 4.4e-16, every share column sums to
+1, split on the D-1 daily mean within calm days only). Tagged `v1.2-posthoc`
+(local) on 3a7d327. Every number here is
 «تحلیل تکمیلی پس از تثبیت» and never replaces a frozen value.
 
 All scripts are in `scripts/posthoc/`, read frozen inputs only, and write only
@@ -33,3 +33,9 @@ Approval checks (2026-10-01): B1 uses exactly Table 5-1's sample (173 days,
 4,152 scored hours) and rMAE denominator (weekly naive via the same
 `_metrics`; raw arm max |diff| 0); B3 is two-sided with Holm across 4; B5
 changes no stated conclusion at 5 %.
+
+Selection ratios used in the thesis (`b4b_selection_effect.csv`):
+(calm subset − other calm) / (stressed − calm) = −0.15 for the top decile of the
+D-1 daily mean, and 1.04 for the top decile of distance from the calm median.
+The second is ≥ 0.8, so the thesis attributes the D-1 SHAP rise to the price's
+distance from typical rather than to the regime (author's rule, 2026-10-02).
