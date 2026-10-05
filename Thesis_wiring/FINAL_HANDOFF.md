@@ -210,7 +210,10 @@ Remaining non-journal sources: NeurIPS (Lundberg & Lee), two arXiv preprints and
 | `b349ef2`, `f41b3c1` | Phase D: `defense/slide_assets/` (6 figures + zip), `defense/SLIDE_NUMBERS.md`, generators in `scripts/defense/` |
 | `66022b4` | The four remaining conference citations replaced by journal papers already in the bibliography (38 references) |
 | `893736a` | Final consistency pass 1: remaining 'mainly due to load mismatch' claims, 5-2 heading, app warning, Figure 5-1 recaptured |
-| (this commit) | Final consistency pass 2: SHAP rise attributed to distance from typical (ratio 1.04); mechanism as hypothesis; label statistic in 3-8 |
+| `5d4b70f` | Final consistency pass 2: SHAP rise attributed to distance from typical (ratio 1.04); mechanism as hypothesis; label statistic in 3-8 |
+| `cdb0aec` | 2-4 p.16: 'no architecture dominates' now cites the O'Connor 2025 review [2] instead of Ugurlu [19]; numbering unchanged |
+| `3e52b31` | Defense: deck rebuild kit and the presented deck (39 slides) + PDF in `defense/` |
+| (tag `v1.3-defense`) | Final version before the defense session |
 
 Reasoning for each: `logs/decisions.md`, entries 2026-09-20 to 2026-10-01 (examiner prep: «Examiner prep: post-hoc diagnostics and claim revisions»).
 

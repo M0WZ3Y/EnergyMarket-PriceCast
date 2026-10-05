@@ -4635,3 +4635,15 @@ label statistic (maximum of the previous day's hourly prices) is stated once in 
 (-0.15 mean decile, 1.04 distance) are in SLIDE_NUMBERS.md; the SHAP slide subtitle
 was updated. Abstract wording tightened to keep both abstracts on one page. No page
 moved; 137 pp.
+
+## 2026-10-05 — Loose ends before the defense; tag v1.3-defense
+
+- 2-4 (p.16): the "no architecture dominates in all conditions" sentence now cites
+  the O'Connor 2025 review [2]; Ugurlu [19] is an application study and stays cited
+  for its own points. Reference numbering unchanged; no page moved.
+- Deck: kit installed at defense/deck_rebuild_kit/ (slide 24 shows the full Figure
+  5-1 with the corrected banner; slide 5 cites [2]); presented deck and its PDF in
+  defense/. DEFENSE_DECK_HANDOFF.md and the speaker script were not in the repo, so
+  they were not updated.
+- Response letter: not in the repo; not updated (page map ready in
+  Thesis_wiring/RESPONSE_LETTER_PAGE_MAP.md, unchanged by this round).
