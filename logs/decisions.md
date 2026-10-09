@@ -4647,3 +4647,13 @@ moved; 137 pp.
   they were not updated.
 - Response letter: not in the repo; not updated (page map ready in
   Thesis_wiring/RESPONSE_LETTER_PAGE_MAP.md, unchanged by this round).
+
+## 2026-10-09 — Tuning-budget wording corrected (thesis, deck, presenter script)
+
+Only LightGBM and LSTM were tuned with Optuna (50 trials; studies exist only for
+(daily_)lightgbm and (daily_)lstm). LEAR-LASSO selects lambda by AIC at every
+recalibration and SARIMAX keeps the fixed order (1,1,1)(1,0,1,7) on both paths.
+Corrected: thesis 4-4 (p.71) and 4-7 (p.90); deck slide 13 (title, card, notes),
+slide 17 card, slide 22 card (renewable largest on calm days), slide 4 ("with HAC
+correction"), in both defense/deck_rebuild_kit/build.py and the presented .pptx
+(PDF re-exported); presenter script slides 4, 13, 17, 22. No page moved.
