@@ -1,0 +1,33 @@
+% Defense prep pack: typeset from بسته_آمادگی_دفاع.md by md2tex.py.
+% Rebuild:  python md2tex.py بسته_آمادگی_دفاع.md body.tex
+%           xelatex defense_pack && xelatex defense_pack
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,bm,longtable,booktabs,array,enumitem,adjustbox}
+\usepackage{fontspec}
+\usepackage[hidelinks]{hyperref}
+\usepackage[mathdigits=default]{xepersian}% must stay last; equations keep their Latin digits
+\settextfont[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold]{Vazirmatn}
+\setlatintextfont[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold]{Vazirmatn}
+\setdigitfont[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold]{Vazirmatn}
+% glyphs Vazirmatn lacks (Greek, superscripts, arrows, combining marks)
+\newfontfamily\fbfont{Cambria}
+\newfontfamily\symfont{Segoe UI Symbol}
+% U+2192 in right-to-left text, mirrored so it points along the reading order
+\newcommand{\rtlarrow}[1]{\reflectbox{\fbfont #1}}
+\hyphenpenalty=10000 % no hyphens: a split Latin word in RTL text gains a glyph
+\exhyphenpenalty=10000
+\linespread{1.3}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 2pt}
+\setlist{itemsep=2pt}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+\renewcommand{\arraystretch}{1.15}
+\emergencystretch=3em
+\frenchspacing
+\tracinglostchars=2 % log every glyph the current font lacks
+\XeTeXgenerateactualtext=1 % text layer: words keep ZWNJ and logical order
+\begin{document}
+\input{body}
+\end{document}
