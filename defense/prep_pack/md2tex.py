@@ -4,7 +4,9 @@ Typesetting only: every character of the source text reaches the PDF
 unchanged. The single sanctioned content change is the chart placeholder in
 section 1, replaced by a table (see PLACEHOLDER_TABLE). Image lines
 `![](figures/x.png)` (section 13) become inline figures kept on the page of
-the heading above them.
+the heading above them. Mentions of a table, equation or figure link to its
+entry in sections 11-13, and "بخش N همین بسته" links to section N; every
+heading and guide entry gets a PDF bookmark. Links and bookmarks add no text.
 
 Usage: python md2tex.py <input.md> <body.tex> [--headers-once]
 """
@@ -134,10 +136,73 @@ def latin_run(s, i):
     return j
 
 
-def inline_plain(s):
+KIND = {'شکل': 'fig', 'جدول': 'tab', 'معادله': 'eq', 'معادلات': 'eq'}
+APPX = {'الف': 'a', 'ب': 'b', 'ج': 'c', 'د': 'd'}
+KEYWORD = re.compile(r'(شکل‌های|شکل|جدول‌های|جدول|معادلات|معادله) ')
+ITEM = re.compile(r'\(?((?:[۰-۹]+|الف|ب|ج|د)-[۰-۹]+)\)?(?![-۰-۹])')
+SEP = re.compile(r' و | تا |، ')
+SECREF = re.compile(r'بخش ([۰-۹]+)(?= همین بسته)')
+LATIN = str.maketrans(FA_DIGITS, '0123456789')
+TARGETS = set()   # anchors that exist: guide entries and numbered sections
+SELF = set()      # anchors of the heading being typeset, never linked to itself
+
+
+def kind(word):
+    return next(v for k, v in KIND.items() if word.startswith(k))
+
+
+def anchor(kd, num):
+    a, b = num.split('-')
+    return '%s:%s-%s' % (kd, APPX.get(a, a).translate(LATIN), b.translate(LATIN))
+
+
+def refs(s, i):
+    """Cross-reference starting at s[i] -> (LaTeX, end), or None.
+    In "جدول‌های ۴-۲ تا ۴-۴" the keyword stays plain and each number is a link."""
+    if i and '؀' <= s[i - 1] <= 'ۿ':
+        return None  # the keyword must start a word
+    m = SECREF.match(s, i)
+    if m:
+        a = 'sec:' + m.group(1).translate(LATIN)
+        if a in TARGETS and a not in SELF:
+            return r'\hyperlink{%s}{%s}' % (a, inline_plain(m.group(), False)), m.end()
+        return None
+    m = KEYWORD.match(s, i)
+    if not m:
+        return None
+    kd, j, linked = kind(m.group(1)), m.end(), False
+    out = [inline_plain(m.group(), False)]
+    while True:
+        it = ITEM.match(s, j)
+        if not it:
+            break
+        a = anchor(kd, it.group(1))
+        txt = inline_plain(it.group(), False)
+        if a in TARGETS and a not in SELF:
+            out.append(r'\hyperlink{%s}{%s}' % (a, txt))
+            linked = True
+        else:
+            if a not in TARGETS:
+                problems.append('reference without a guide entry: ' + s[i:it.end()])
+            out.append(txt)
+        j = it.end()
+        sp = SEP.match(s, j)
+        if not (sp and ITEM.match(s, sp.end())):
+            break
+        out.append(inline_plain(sp.group(), False))
+        j = sp.end()
+    return (''.join(out), j) if linked else None
+
+
+def inline_plain(s, link=True):
     """Plain (no bold markers) text -> LaTeX with direction handling."""
     out, i = [], 0
     while i < len(s):
+        r = refs(s, i) if link else None
+        if r:
+            out.append(r[0])
+            i = r[1]
+            continue
         m = SCI.match(s, i)
         if m:
             out.append(r'\lr{%s}' % fallback(m.group()))
@@ -235,8 +300,46 @@ def portrait(path):
     return h > w
 
 
+ENTRY = re.compile(r'\*\*(شکل|جدول|معادلات|معادله) ')
+
+
+def entry_anchors(s):
+    """Anchors a guide-entry heading defines; '(۲-۳) تا (۲-۸)' covers the range."""
+    m = ENTRY.match(s)
+    if not m:
+        return []
+    kd, j, nums, rng = kind(m.group(1)), m.end(), [], False
+    while True:
+        it = ITEM.match(s, j)
+        if not it:
+            break
+        n = it.group(1)
+        if rng:
+            a, b = nums[-1].split('-'), n.split('-')
+            nums += ['%s-%s' % (a[0], str(k).translate(str.maketrans('0123456789', FA_DIGITS)))
+                     for k in range(int(a[1].translate(LATIN)) + 1, int(b[1].translate(LATIN)))]
+        nums.append(n)
+        sp = SEP.match(s, it.end())
+        if not (sp and ITEM.match(s, sp.end())):
+            break
+        rng = sp.group() == ' تا '
+        j = sp.end()
+    return [anchor(kd, n) for n in nums]
+
+
+def bookmark(level, text, name):
+    """PDF outline entry: lives in the viewer's sidebar, not in the page text."""
+    return r'\pdfbookmark[%d]{%s}{%s}' % (level, esc(unescape_md(text).replace('**', '').strip()), name)
+
+
 def convert(md):
     lines = md.split('\n')
+    for l in lines:
+        TARGETS.update(entry_anchors(l.strip()))
+        m = re.match(r'## ([۰-۹]+)\. ', l)
+        if m:
+            TARGETS.add('sec:' + m.group(1).translate(LATIN))
+    nsub = 0
     # the single sanctioned content change
     ph = [k for k, l in enumerate(lines) if l.startswith('&#91;embedded content:')]
     assert len(ph) == 1, ph
@@ -268,10 +371,16 @@ def convert(md):
             out.append(r'\begin{center}{\LARGE\bfseries %s\par}\end{center}' % inline(l[2:]))
             i += 1
         elif l.startswith('## '):
-            out.append(r'\section*{%s}' % inline(l[3:]))
+            m = re.match(r'([۰-۹]+)\. ', l[3:])
+            a = 'sec:' + (m.group(1).translate(LATIN) if m else 'x%d' % i)
+            SELF.add(a)
+            # anchors sit inside the title: in vertical mode they would add space
+            out.append(r'\section*{%s\hypertarget{%s}{}%s}' % (bookmark(0, l[3:], a), a, inline(l[3:])))
+            SELF.clear()
             i += 1
         elif l.startswith('### '):
-            out.append(r'\subsection*{%s}' % inline(l[4:]))
+            nsub += 1
+            out.append(r'\subsection*{%s%s}' % (bookmark(1, l[4:], 'sub:%d' % nsub), inline(l[4:])))
             i += 1
         elif s.startswith('|'):
             j = i
@@ -328,7 +437,15 @@ def convert(md):
                         out.insert(k, need)
                     else:
                         out.append(need)
-                out.append(inline(s))
+                anchors = entry_anchors(s)
+                if anchors:
+                    # guide entry in sections 11-13: link target and bookmark
+                    SELF.update(anchors)
+                    out.append(r'\leavevmode' + bookmark(2, s.split('**')[1], anchors[0])
+                               + ''.join(r'\hypertarget{%s}{}' % a for a in anchors) + inline(s))
+                    SELF.clear()
+                else:
+                    out.append(inline(s))
             i += 1
     return '\n'.join(out) + '\n'
 

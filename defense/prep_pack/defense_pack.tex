@@ -5,7 +5,11 @@
 \usepackage[margin=2.2cm]{geometry}
 \usepackage{amsmath,amssymb,bm,longtable,booktabs,array,enumitem,adjustbox,needspace}
 \usepackage{fontspec}
-\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{hyperref}
+% cross-references are blue and clickable; the bookmarks panel opens with the PDF
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,bookmarksopen=true,
+            bookmarksopenlevel=0,pdfpagemode=UseOutlines}
 \usepackage[mathdigits=default]{xepersian}% must stay last; equations keep their Latin digits
 \settextfont[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold]{Vazirmatn}
 \setlatintextfont[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold]{Vazirmatn}
