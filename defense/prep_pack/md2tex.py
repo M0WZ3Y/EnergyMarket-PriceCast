@@ -2,11 +2,15 @@
 
 Typesetting only: every character of the source text reaches the PDF
 unchanged. The single sanctioned content change is the chart placeholder in
-section 1, replaced by a table (see PLACEHOLDER_TABLE).
+section 1, replaced by a table (see PLACEHOLDER_TABLE). Image lines
+`![](figures/x.png)` (section 13) become inline figures kept on the page of
+the heading above them.
 
 Usage: python md2tex.py <input.md> <body.tex> [--headers-once]
 """
+import os
 import re
+import struct
 import sys
 
 sys.stdout.reconfigure(encoding='utf-8')
@@ -221,6 +225,16 @@ def table(lines):
     return '\n'.join(out)
 
 
+IMAGE = re.compile(r'!\[\]\((figures/[^)\s]+\.png)\)$')
+
+
+def portrait(path):
+    """True when a PNG is taller than wide (read from its IHDR header)."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), path), 'rb') as f:
+        w, h = struct.unpack('>II', f.read(24)[16:24])
+    return h > w
+
+
 def convert(md):
     lines = md.split('\n')
     # the single sanctioned content change
@@ -288,6 +302,12 @@ def convert(md):
                 n += 1
                 i += 1
             out.append(r'\end{enumerate}')
+        elif IMAGE.match(s):
+            path = IMAGE.match(s).group(1)
+            h = '0.56' if portrait(path) else '0.40'
+            out.append(r'\nopagebreak\begin{center}\includegraphics[width=0.92\linewidth,'
+                       r'height=%s\textheight,keepaspectratio]{%s}\end{center}' % (h, path))
+            i += 1
         elif l.startswith(('  ', '\t', '>', '* ', '+ ')) or re.match(r'#{4,} ', l):
             problems.append('unhandled block at line %d: %s' % (i + 1, l[:60]))
             out.append(inline(s))
@@ -297,6 +317,17 @@ def convert(md):
             if out and out[-1] == '' and len(out) >= 2 and out[-2].startswith(r'\begin{center}{\LARGE'):
                 out.append(r'\begin{center}{\small %s\par}\end{center}' % inline(s))
             else:
+                # a figure heading stays on the same page as its image
+                nxt = [lines[k].strip() for k in range(i + 1, len(lines)) if lines[k].strip()][:1]
+                if nxt and IMAGE.match(nxt[0]):
+                    big = portrait(IMAGE.match(nxt[0]).group(1))
+                    need = r'\needspace{%s\textheight}' % ('0.66' if big else '0.46')
+                    # a heading directly above moves with the figure, never stranded
+                    k = max(n for n, o in enumerate(out) if o) if any(out) else -1
+                    if k >= 0 and out[k].startswith((r'\section*', r'\subsection*')):
+                        out.insert(k, need)
+                    else:
+                        out.append(need)
                 out.append(inline(s))
             i += 1
     return '\n'.join(out) + '\n'

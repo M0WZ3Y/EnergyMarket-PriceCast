@@ -7,7 +7,7 @@ PY="${PY:-../../.venv/Scripts/python.exe}"
 XELATEX="${XELATEX:-/c/Program Files/MiKTeX/miktex/bin/x64/xelatex.exe}"
 HERE="$(pwd)"
 T="$(mktemp -d)"
-cp -r fonts defense_pack.tex "$T/"
+cp -r fonts figures defense_pack.tex "$T/"
 python -I md2tex.py بسته_آمادگی_دفاع.md "$T/body.tex" --headers-once
 (cd "$T" && "$XELATEX" -interaction=nonstopmode -halt-on-error defense_pack.tex > /dev/null \
          && "$XELATEX" -interaction=nonstopmode -halt-on-error defense_pack.tex > /dev/null)
