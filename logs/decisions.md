@@ -4766,3 +4766,19 @@ the sum of the four TSO control areas.
 R3 NOT started; awaiting the author's decision. Note that R3/R4 train and
 serve on the same ENTSO-E definition, so they are consistent by construction.
 The gate matters most for the frozen rungs R1b/R2.
+
+## 2026-10-15 (d) — Author decision: R3 proceeds on full ENTSO-E wind+solar; gate V1 stays FAILED for exog_2
+
+Follow-up to (c). The sum of the four TSO control areas (50Hertz, Amprion,
+TenneT, TransnetBW) is identical to the national A69 (solar mean 4051 MW
+either way; r 0.9951, ratio 1.0629). No ENTSO-E definition reproduces the
+benchmark's solar, which is about 15% lower AT SOURCE (most likely an
+earlier forecast vintage or another provider). Going under 5% would need
+one of: dropping offshore to pass, a scale factor, or a looser threshold.
+All three were rejected as hiding the gap.
+
+Decision (author, 2026-10-15): run R3 (and later R4) on B16+B18+B19 DE-LU.
+They train and serve on the same ENTSO-E definition, so they are unaffected.
+Rungs R1b/R2 (frozen benchmark models) carry a recorded caveat: their exog_2
+input is about +6% in level relative to its training definition. Gate V1 is
+NOT re-labelled as passed.
