@@ -28,6 +28,17 @@ REGIME_KS = (3.0, 2.5, 2.0, 1.5)
 MIN_DAYS_PER_REGIME = 20
 LEAR_WINDOWS = (364, 728, 1092, 1456)
 
+# Ex-ante information set (decision 2026-10-15 e): D+1 wind+solar is published
+# about six hours after the auction, so the ex-ante variant drops it. Everything
+# else in the feature set is known by 11:00 on D-1.
+EXANTE_DROP_PREFIX = "exog_2_D0_"
+EXANTE_SARIMAX_EXOG = ("exog_1_D0", "exog_2_D-1")
+
+
+def exante(X: pd.DataFrame) -> pd.DataFrame:
+    """Feature matrix restricted to what is known before the D-1 noon auction."""
+    return X.drop(columns=[c for c in X.columns if c.startswith(EXANTE_DROP_PREFIX)])
+
 
 def slug(name: str) -> str:
     """Same file naming as scripts/run_ood_stress.py."""

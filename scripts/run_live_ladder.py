@@ -175,7 +175,7 @@ def reproduction_check() -> None:
 
 
 # -- rolling recalibration -------------------------------------------------------------
-def _recal_model(name: str, rung: str, window: int | None):
+def _recal_model(name: str, rung: str, window: int | None, exante: bool = False):
     from src.models import LEARLassoModel, LightGBMModel, LSTMModel, NaiveModel, SARIMAXModel
 
     cfg = copy.deepcopy(load_models_config()[MODEL_CFG_KEY[name]])
@@ -186,6 +186,8 @@ def _recal_model(name: str, rung: str, window: int | None):
         cfg["tuned_params_file"] = str(tuned)
     if window is not None:
         cfg["calibration_window_days"] = window
+    if exante and name == "SARIMAX":
+        cfg["exog_columns_prefix"] = list(LL.EXANTE_SARIMAX_EXOG)
     cls = {"naive": NaiveModel, "SARIMAX": SARIMAXModel, "LEAR-LASSO": LEARLassoModel,
            "LightGBM": LightGBMModel, "LSTM": LSTMModel}[name]
     return cls(cfg)
@@ -195,16 +197,20 @@ def cmd_recal(args) -> None:
     from scripts.run_full_baselines import run_one
     from src.runtime import keep_awake
 
-    if args.rung == "R4" and args.model not in ("LightGBM", "LSTM"):
+    exante = args.rung.endswith("x")
+    base_rung = args.rung.rstrip("x")
+    if base_rung == "R4" and args.model not in ("LightGBM", "LSTM"):
         raise SystemExit("R4 only reruns the Optuna-tuned models; the others are R3's")
     X, Y = build_features(load_entsoe())
+    if exante:
+        X = LL.exante(X)
     eval_cfg = copy.deepcopy(load_evaluation_config())
     window = args.window
     if args.model == "LEAR-LASSO" and window is None:
         raise SystemExit(f"LEAR-LASSO needs --window, one of {LL.LEAR_WINDOWS}")
     if window is not None:
         eval_cfg["walk_forward"]["calibration_window_days"] = window  # set in BOTH places
-    model = _recal_model(args.model, args.rung, window)
+    model = _recal_model(args.model, base_rung, window, exante=exante)
     label = args.model if window is None else f"{args.model}_w{window}"
     out_dir = OUT / args.rung
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -336,11 +342,11 @@ def main() -> None:
     f = sub.add_parser("frozen")
     f.add_argument("--rungs", nargs="+", default=["R0", "R1a", "R1b"], choices=["R0", "R1a", "R1b"])
     r = sub.add_parser("recal")
-    r.add_argument("--rung", choices=["R3", "R4"], required=True)
+    r.add_argument("--rung", choices=["R3", "R4", "R3x", "R4x"], required=True)
     r.add_argument("--model", choices=list(MODEL_CFG_KEY), required=True)
     r.add_argument("--window", type=int, choices=LL.LEAR_WINDOWS)
     c = sub.add_parser("combine-lear")
-    c.add_argument("--rung", choices=["R3"], default="R3")
+    c.add_argument("--rung", choices=["R3", "R3x"], default="R3")
     sub.add_parser("score")
     args = ap.parse_args()
     {"frozen": cmd_frozen, "recal": cmd_recal, "combine-lear": cmd_combine_lear, "score": cmd_score}[args.cmd](args)

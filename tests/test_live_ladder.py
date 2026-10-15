@@ -61,3 +61,22 @@ def test_long_frame_shape():
     Y = pd.DataFrame(np.arange(72).reshape(3, 24), index=days)
     out = LL.long_frame("x", Y, Y + 1, days)
     assert len(out) == 72 and (out.y_pred - out.y_true == 1).all()
+
+
+def test_exante_features_contain_no_target_day_wind_solar():
+    idx = pd.date_range("2026-01-01", periods=24 * 20, freq="h")
+    rng = np.random.default_rng(0)
+    df = pd.DataFrame({"price": 80 + rng.standard_normal(len(idx)), "exog_1": 2e4 + rng.standard_normal(len(idx)),
+                       "exog_2": 2e4 + rng.standard_normal(len(idx))}, index=idx)
+    from src.features.pipeline import build_features
+
+    X, _ = build_features(df)
+    Xe = LL.exante(X)
+    assert not [c for c in Xe.columns if c.startswith("exog_2_D0_")]
+    assert len(X.columns) - len(Xe.columns) == 24
+    assert [c for c in Xe.columns if c.startswith("exog_2_D-1_")]  # yesterday's renewables stay
+    assert list(Xe.columns[-7:]) == [f"dow_{i}" for i in range(7)]  # LEAR's ordering contract holds
+    # changing tomorrow's renewables must not change any ex-ante feature of tomorrow's row
+    df2 = df.copy(); df2.loc[df.index.normalize() == idx[-1].normalize(), "exog_2"] = -999.0
+    X2, _ = build_features(df2)
+    pd.testing.assert_frame_equal(LL.exante(X2).iloc[[-1]], Xe.iloc[[-1]])

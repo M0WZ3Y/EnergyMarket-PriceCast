@@ -4782,3 +4782,24 @@ They train and serve on the same ENTSO-E definition, so they are unaffected.
 Rungs R1b/R2 (frozen benchmark models) carry a recorded caveat: their exog_2
 input is about +6% in level relative to its training definition. Gate V1 is
 NOT re-labelled as passed.
+
+## 2026-10-15 (e) — Ex-ante variant R3x added (author decision): no D+1 wind/solar input
+
+Measured by the A69 publication poller: ENTSO-E's D+1 wind+solar forecast for
+2026-10-16 first appeared between 18:14 and 18:30 CEST on D-1, about six hours
+AFTER the 12:00 day-ahead auction (and after the regulatory 18:00 deadline).
+The A65 Amprion load forecast for D+1 was already complete at 16:17 CEST on the
+first poll; its pre-noon availability is still to be confirmed by the poller
+for 2026-10-17. Consequence: every forecast from the full feature set is
+SHADOW (made after the auction) and cannot be traded on.
+
+Decision (author): add an ex-ante rung R3x. It uses the same models, protocol
+and windows as R3, with the exog_2_D0 block (24 columns, D+1 wind+solar)
+removed. Every remaining input is known by 11:00 on D-1:
+- prices through D-1, from D-2's auction;
+- exog_1_D0, D+1 Amprion load (A65);
+- exog_2_D-1, D-1 wind+solar, published on D-2's evening.
+SARIMAX's per-hour exogenous inputs become exog_1_D0 + exog_2_D-1. Ex-ante and
+shadow forecasts are selected SEPARATELY, each by validation MAE within its own
+information set; the cost of not knowing D+1 renewables is reported as R3 vs
+R3x on test. No new data source is involved.
