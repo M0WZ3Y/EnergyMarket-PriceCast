@@ -127,3 +127,10 @@ thesis/latex/**/*.pdf
 # blobs in a public repo. Rebuild with the recipe in Thesis_wiring/final/README.txt.
 Thesis_wiring/final/tex/
 Thesis_wiring/thesis-final-delivery.zip
+
+# v2 live snapshot (ENTSO-E + Energy-Charts extension), committed for the
+# same reason as data/raw/physical/: the APIs answer differently tomorrow.
+!data/raw/live_v2/
+!data/processed/live_v2/
+# Live serving cache (re-fetched on every refresh; never feeds a reported number)
+data/live_cache/

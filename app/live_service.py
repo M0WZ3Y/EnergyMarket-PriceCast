@@ -1,0 +1,153 @@
+"""Serving the v2 validation-selected model for tomorrow — app/live_service.py
+
+`ServedModel` exposes the same predict(X) -> DataFrame contract as the model
+wrappers, so app/forecast_service.forecast_for_day drives it unchanged,
+including that function's placeholder-price guard (the target day's own
+price is never read -- tested at -500 and +5000).
+
+What is served is decided by data/processed/live_v2/selection.json (lowest
+VALIDATION MAE over rungs R1b..R4; the test window never chose anything).
+scripts/refresh_live_model.py fits it on the latest window into models/live/
+and writes models/live/served.json; this module only loads and predicts.
+
+History for features comes from the pinned snapshot plus a gitignored live
+cache of recent ENTSO-E days (data/live_cache/). Nothing here feeds a
+reported number.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+LIVE_MODEL_DIR = REPO_ROOT / "models" / "live"
+SERVED_JSON = LIVE_MODEL_DIR / "served.json"
+LIVE_CACHE = REPO_ROOT / "data" / "live_cache" / "entsoe_recent.csv"
+SNAPSHOT = REPO_ROOT / "data" / "raw" / "live_v2" / "entsoe_de_2019_2026.csv"
+STALE_AFTER_DAYS = 7
+Y_COLUMNS = [f"y_h{h:02d}" for h in range(24)]
+PREV_DAY_PRICE = [f"price_D-1_h{h:02d}" for h in range(24)]
+
+
+def member_dir(name: str, window: int | None = None) -> str:
+    base = name.lower().replace("-", "_")
+    return base if window is None else f"{base}_w{window}"
+
+
+@dataclass
+class ServedModel:
+    rung: str
+    model: str
+    members: dict[str, list]  # name -> fitted wrappers (LEAR: one per window)
+    kind: str  # "single" | "static" | "regime"
+    weights: dict = field(default_factory=dict)
+    threshold: float | None = None
+    bias_window: int | None = None
+    fit_end: str = ""
+    fitted_at: str = ""
+
+    def _member_pred(self, name: str, X: pd.DataFrame) -> np.ndarray:
+        preds = [m.predict(X).to_numpy(dtype=float) for m in self.members[name]]
+        return np.mean(preds, axis=0)  # LEAR window arms: arithmetic mean
+
+    def predict(self, X: pd.DataFrame) -> pd.DataFrame:
+        if len(X) != 1:
+            raise ValueError(f"ServedModel.predict expects one target-day row, got {len(X)}")
+        if self.kind == "single":
+            out = self._member_pred(self.model, X)
+        else:
+            w = self.weights
+            if self.kind == "regime":
+                # previous-day information only, as regime_labels() does
+                stressed = float(X[PREV_DAY_PRICE].to_numpy().max()) > float(self.threshold)
+                w = self.weights["stressed" if stressed else "calm"]
+            total = sum(w.values())
+            out = sum((w[m] / total) * self._member_pred(m, X) for m in w)
+        return pd.DataFrame(np.asarray(out).reshape(1, 24), index=X.index, columns=Y_COLUMNS)
+
+
+def load_served(path: Path = LIVE_MODEL_DIR) -> ServedModel:
+    meta_path = Path(path) / "served.json"
+    if not meta_path.exists():
+        raise FileNotFoundError(
+            f"No served model at {meta_path}. Create it with:\n"
+            "    ./.venv/Scripts/python.exe scripts/refresh_live_model.py"
+        )
+    meta = json.loads(meta_path.read_text())
+    from src.models import LEARLassoModel, LightGBMModel, LSTMModel, NaiveModel, SARIMAXModel, load_models_config
+
+    cfgs = load_models_config()
+    classes = {"naive": (NaiveModel, "naive"), "SARIMAX": (SARIMAXModel, "sarimax"),
+               "LEAR-LASSO": (LEARLassoModel, "lear_lasso"), "LightGBM": (LightGBMModel, "lightgbm"),
+               "LSTM": (LSTMModel, "lstm")}
+    members = {}
+    for name, dirs in meta["member_dirs"].items():
+        cls, key = classes[name]
+        members[name] = [cls(cfgs[key]).load(Path(path) / d) for d in dirs]
+    return ServedModel(
+        rung=meta["rung"], model=meta["model"], members=members, kind=meta["kind"],
+        weights=meta.get("weights", {}), threshold=meta.get("threshold"),
+        bias_window=meta.get("bias_window"), fit_end=meta["fit_end"], fitted_at=meta["fitted_at"],
+    )
+
+
+def staleness_days(served: ServedModel, today: pd.Timestamp | None = None) -> int:
+    today = pd.Timestamp.now().normalize() if today is None else pd.Timestamp(today).normalize()
+    return int((today - pd.Timestamp(served.fit_end)).days)
+
+
+def history_frame(recent: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Pinned snapshot + live cache (+ `recent`), later sources win on overlap."""
+    parts = [pd.read_csv(SNAPSHOT, index_col=0, parse_dates=True)]
+    if LIVE_CACHE.exists():
+        parts.append(pd.read_csv(LIVE_CACHE, index_col=0, parse_dates=True))
+    if recent is not None:
+        parts.append(recent)
+    df = pd.concat(parts)
+    df = df[~df.index.duplicated(keep="last")].sort_index()
+    return df[["price", "exog_1", "exog_2"]]
+
+
+def fetch_recent(days_back: int = 14, through: pd.Timestamp | None = None) -> pd.DataFrame:
+    """Live ENTSO-E window ending on `through` (default tomorrow); merged into the cache."""
+    from src.data.entsoe import EntsoeLoader
+
+    through = (pd.Timestamp.now().normalize() + pd.Timedelta(days=1)) if through is None else pd.Timestamp(through)
+    start = through - pd.Timedelta(days=days_back)
+    recent = EntsoeLoader().fetch_exog(start.strftime("%Y-%m-%d"), through.strftime("%Y-%m-%d"))
+    LIVE_CACHE.parent.mkdir(parents=True, exist_ok=True)
+    cached = pd.read_csv(LIVE_CACHE, index_col=0, parse_dates=True) if LIVE_CACHE.exists() else None
+    merged = recent if cached is None else pd.concat([cached, recent])
+    merged = merged[~merged.index.duplicated(keep="last")].sort_index()
+    # a NaN from a not-yet-published series must not overwrite a value cached earlier
+    if cached is not None:
+        merged = merged.combine_first(cached)
+    merged.to_csv(LIVE_CACHE)
+    return recent
+
+
+def forecast_day(df: pd.DataFrame, target_day: pd.Timestamp, served: ServedModel):
+    """forecast_for_day with the served model, plus R2's causal bias correction if served."""
+    from app.forecast_service import ForecastResult, forecast_for_day
+
+    result = forecast_for_day(df, target_day, served)
+    if not served.bias_window:
+        return result
+    # correction = mean signed error over the previous `bias_window` days with
+    # known prices -- strictly before the target day, as recalibrate() does
+    errs = []
+    for k in range(1, served.bias_window + 1):
+        day = pd.Timestamp(target_day) - pd.Timedelta(days=k)
+        try:
+            past = forecast_for_day(df, day, served)
+        except Exception:  # noqa: BLE001 -- a missing past day just shrinks the window
+            continue
+        if past.actual is not None:
+            errs.append(float((past.actual - past.forecast).mean()))
+    corr = float(np.mean(errs)) if errs else 0.0
+    return ForecastResult(target_day=result.target_day, forecast=result.forecast + corr, actual=result.actual)

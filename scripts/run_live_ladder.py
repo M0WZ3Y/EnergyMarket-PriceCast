@@ -1,0 +1,351 @@
+"""v2 live ladder — scripts/run_live_ladder.py
+
+Spec: docs/superpowers/specs/2026-10-15-live-entsoe-recalibration-design.md §6.
+
+    frozen                     R0 (Energy-Charts as served, UTC), R1a (same
+                               data, local time), R1b (ENTSO-E snapshot).
+                               Frozen benchmark-era models, no refit.
+    recal --rung R3|R4 --model NAME [--window W]
+                               rolling recalibration over validation + test
+                               (run_full_baselines.run_one; resumable).
+    combine-lear --rung R3     arithmetic mean of the LEAR window arms.
+    score                      R2, R3/R4 ensembles, served-model selection
+                               (validation only, written FIRST), then the
+                               test-window ladder table and DM tests.
+
+All outputs go under data/processed/live_v2/ and reports/tables/live_ladder*.
+Nothing frozen is written: models/frozen/ only gains files that were missing
+(naive, SARIMAX), fitted exactly as run_ood_stress.fit_frozen fits them.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT))
+
+from src.data.entsoe import utc_hourly_frame_to_local  # noqa: E402
+from src.data.sources.provenance import verify_snapshot  # noqa: E402
+from src.evaluation import live_ladder as LL  # noqa: E402
+from src.evaluation.walk_forward import load_evaluation_config  # noqa: E402
+from src.features.pipeline import build_features  # noqa: E402
+from src.models import load_models_config  # noqa: E402
+
+LIVE_V2_RAW = REPO_ROOT / "data" / "raw" / "live_v2"
+OUT = REPO_ROOT / "data" / "processed" / "live_v2"
+TABLES = REPO_ROOT / "reports" / "tables"
+LIVE_TUNED = REPO_ROOT / "configs" / "tuned" / "live"
+FILL = {"price": "interpolate", "exog_1": "ffill", "exog_2": "interpolate"}
+
+MODEL_CFG_KEY = {"naive": "naive", "SARIMAX": "sarimax", "LEAR-LASSO": "lear_lasso",
+                 "LightGBM": "lightgbm", "LSTM": "lstm"}
+
+
+# -- data ---------------------------------------------------------------------------
+def load_entsoe() -> pd.DataFrame:
+    rec = verify_snapshot("entsoe_de_2019_2026", snapshot_dir=LIVE_V2_RAW)
+    return pd.read_csv(LIVE_V2_RAW / rec.filename, index_col=0, parse_dates=True)
+
+
+def load_ec_as_served() -> pd.DataFrame:
+    """v1.1-ood cache + the pinned extension, UTC, original rows win on overlap."""
+    orig = pd.read_csv(REPO_ROOT / "data" / "raw" / "live_ood_de.csv", index_col=0, parse_dates=True)
+    rec = verify_snapshot("ec_as_served_ext", snapshot_dir=LIVE_V2_RAW)
+    ext = pd.read_csv(LIVE_V2_RAW / rec.filename, index_col=0, parse_dates=True)
+    df = pd.concat([orig, ext])
+    return df[~df.index.duplicated(keep="first")].sort_index()[["price", "exog_1", "exog_2"]]
+
+
+def _write(rung: str, frames: dict[str, pd.DataFrame]) -> None:
+    d = OUT / rung
+    d.mkdir(parents=True, exist_ok=True)
+    for name, f in frames.items():
+        f.to_csv(d / f"{LL.slug(name)}.csv", index=False)
+
+
+def _read(rung: str, name: str) -> pd.DataFrame | None:
+    p = OUT / rung / f"{LL.slug(name)}.csv"
+    if not p.exists():
+        return None
+    f = pd.read_csv(p, parse_dates=["origin"])
+    f["model"] = name
+    return f
+
+
+# -- frozen rungs ------------------------------------------------------------------------
+def _ensure_frozen() -> dict:
+    """Load frozen models; fit ONLY missing ones, exactly as fit_frozen does."""
+    from scripts.run_ood_stress import FROZEN_DIR, _build_models
+    from src.data.loader import BenchmarkLoader, load_config
+
+    models = _build_models(load_models_config())
+    missing = [n for n in models if not (FROZEN_DIR / n.lower().replace("-", "_")).exists()]
+    if missing:
+        print(f"fitting missing frozen models {missing} on the fit_frozen window")
+        df_train, df_test = BenchmarkLoader(load_config()).load()
+        X, Y = build_features(pd.concat([df_train, df_test]))
+        calib = int(load_evaluation_config()["walk_forward"]["calibration_window_days"])
+        train_days = Y.index[-calib:]
+        meta = json.loads((FROZEN_DIR / "metadata.json").read_text())
+        assert str(train_days.max().date()) == meta["frozen_on"], "frozen window drifted"
+        for n in missing:
+            models[n].fit(X.loc[train_days], Y.loc[train_days])
+            models[n].save(FROZEN_DIR / n.lower().replace("-", "_"))
+            print(f"  froze {n}")
+    return {n: m.load(FROZEN_DIR / n.lower().replace("-", "_")) for n, m in models.items()}
+
+
+def _frozen_predict(models: dict, df: pd.DataFrame, days_from, days_to) -> dict[str, pd.DataFrame]:
+    X, Y = build_features(df)
+    days = [d for d in Y.index if days_from <= d <= days_to]
+    out = {}
+    for name, model in models.items():
+        preds = pd.concat([model.predict(X.loc[[d]]) for d in days])
+        out[name] = LL.long_frame(name, Y, preds, days)
+        print(f"    {name}: {len(days)} days", flush=True)
+    return out
+
+
+def _frozen_ensembles(members: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+    """v1 weights and v1 threshold, exactly as run_ood_stress.replay builds them."""
+    from scripts.run_ood_stress import VAL_DIR, VAL_FILES
+    from src.evaluation.ensemble import fit_weights, regime_labels
+    from src.evaluation.results import load_long_frame
+
+    val = {m: load_long_frame(VAL_DIR / f) for m, f in VAL_FILES.items()}
+    threshold = float(load_evaluation_config()["regime"]["stress_threshold_eur_mwh"])
+    labels = regime_labels(val["LightGBM"], threshold=threshold)
+    spec = {
+        "static": fit_weights(val),
+        "regime": {reg: fit_weights({m: f[f["origin"].isin([o for o, lab in labels.items() if lab == reg])]
+                                     for m, f in val.items()}) for reg in ("calm", "stressed")},
+        "threshold": threshold,
+    }
+    return LL.apply_ensembles({m: members[m] for m in LL.MEMBERS}, spec)
+
+
+def cmd_frozen(args) -> None:
+    models = _ensure_frozen()
+    ec = load_ec_as_served()
+    arms = {
+        "R0": (ec, LL.TEST_START, LL.TEST_END),
+        "R1a": (utc_hourly_frame_to_local(ec, FILL), LL.TEST_START, LL.TEST_END),
+        "R1b": (load_entsoe(), LL.VAL_START, LL.TEST_END),
+    }
+    for rung in args.rungs:
+        df, lo, hi = arms[rung]
+        if rung == "R0":
+            # v1 built days from the UTC index; match it exactly (tz-aware day stamps)
+            lo, hi = lo.tz_localize("UTC"), (hi + pd.Timedelta(hours=23)).tz_localize("UTC")
+        print(f"[{rung}] {len(df)} rows", flush=True)
+        frames = _frozen_predict(models, df, lo, hi)
+        if rung == "R0":
+            for f in frames.values():
+                f["origin"] = pd.to_datetime(f["origin"]).dt.tz_localize(None)
+        frames.update(_frozen_ensembles(frames))
+        _write(rung, frames)
+    if "R0" in args.rungs:
+        reproduction_check()
+
+
+def reproduction_check() -> None:
+    """R0 on the original window must equal the frozen v1.1-ood forecasts."""
+    ok = True
+    for name in ["naive", "LEAR-LASSO", "LightGBM", "SARIMAX", "LSTM"]:
+        new = _read("R0", name)
+        old_p = REPO_ROOT / "data" / "processed" / "ood" / f"{LL.slug(name)}.csv"
+        old = pd.read_csv(old_p, parse_dates=["origin"])
+        old["origin"] = pd.to_datetime(old["origin"], utc=True).dt.tz_localize(None)
+        m = old.merge(new, on=["origin", "hour"], suffixes=("_old", "_new"))
+        diff = float((m.y_pred_old - m.y_pred_new).abs().max())
+        same_truth = float((m.y_true_old - m.y_true_new).abs().max())
+        status = "OK" if diff < 1e-6 and same_truth < 1e-9 else "DIFFERS"
+        if status != "OK" and name not in ("LSTM", "SARIMAX"):
+            ok = False
+        print(f"  reproduction {name}: {m.origin.nunique()} common days, max |dpred|={diff:.2e} {status}")
+    if not ok:
+        raise SystemExit("R0 does not reproduce v1.1-ood for a deterministic model -- stop.")
+
+
+# -- rolling recalibration -------------------------------------------------------------
+def _recal_model(name: str, rung: str, window: int | None):
+    from src.models import LEARLassoModel, LightGBMModel, LSTMModel, NaiveModel, SARIMAXModel
+
+    cfg = copy.deepcopy(load_models_config()[MODEL_CFG_KEY[name]])
+    if rung == "R4" and name in ("LightGBM", "LSTM"):
+        tuned = LIVE_TUNED / f"{MODEL_CFG_KEY[name]}_params.yaml"
+        if not tuned.exists():
+            raise SystemExit(f"{tuned} missing -- run scripts/tune_live.py --model {MODEL_CFG_KEY[name]} first")
+        cfg["tuned_params_file"] = str(tuned)
+    if window is not None:
+        cfg["calibration_window_days"] = window
+    cls = {"naive": NaiveModel, "SARIMAX": SARIMAXModel, "LEAR-LASSO": LEARLassoModel,
+           "LightGBM": LightGBMModel, "LSTM": LSTMModel}[name]
+    return cls(cfg)
+
+
+def cmd_recal(args) -> None:
+    from scripts.run_full_baselines import run_one
+    from src.runtime import keep_awake
+
+    if args.rung == "R4" and args.model not in ("LightGBM", "LSTM"):
+        raise SystemExit("R4 only reruns the Optuna-tuned models; the others are R3's")
+    X, Y = build_features(load_entsoe())
+    eval_cfg = copy.deepcopy(load_evaluation_config())
+    window = args.window
+    if args.model == "LEAR-LASSO" and window is None:
+        raise SystemExit(f"LEAR-LASSO needs --window, one of {LL.LEAR_WINDOWS}")
+    if window is not None:
+        eval_cfg["walk_forward"]["calibration_window_days"] = window  # set in BOTH places
+    model = _recal_model(args.model, args.rung, window)
+    label = args.model if window is None else f"{args.model}_w{window}"
+    out_dir = OUT / args.rung
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with keep_awake():
+        run_one(label, model, X, Y, eval_cfg, LL.VAL_START, LL.TEST_END, out_dir)
+
+
+def cmd_combine_lear(args) -> None:
+    arms = []
+    for w in LL.LEAR_WINDOWS:
+        p = OUT / args.rung / f"lear_lasso_w{w}.csv"
+        if not p.exists():
+            raise SystemExit(f"missing LEAR arm {p}")
+        arms.append(pd.read_csv(p, parse_dates=["origin"]))
+    days = LL.common_days(arms)
+    arms = [LL.restrict(a, days) for a in arms]
+    out = arms[0][["origin", "hour", "y_true"]].copy()
+    out["y_pred"] = np.mean([a["y_pred"].to_numpy() for a in arms], axis=0)
+    out["model"] = "LEAR-LASSO"
+    out.to_csv(OUT / args.rung / "lear_lasso.csv", index=False)
+    print(f"LEAR-LASSO {args.rung}: mean of windows {LL.LEAR_WINDOWS} over {len(days)} days")
+
+
+# -- scoring --------------------------------------------------------------------------
+def _rung_frames(rung: str) -> dict[str, pd.DataFrame]:
+    src = {"R4": {"LightGBM": "R4", "LSTM": "R4"}}.get(rung, {})
+    frames = {}
+    for name in LL.ALL_MODELS:
+        f = _read(src.get(name, rung), name)
+        if f is not None:
+            frames[name] = f
+    return frames
+
+
+def cmd_score(args) -> None:
+    from scripts.run_ood_stress import _metrics
+    from src.evaluation.metrics import diebold_mariano_hac
+
+    ladder: dict[str, dict[str, pd.DataFrame]] = {}
+    for rung in ("R0", "R1a", "R1b"):
+        ladder[rung] = {n: f for n in LL.ALL_MODELS + LL.ENSEMBLES if (f := _read(rung, n)) is not None}
+
+    # R2: bias window per model chosen on validation, applied causally over val+test
+    r2, r2_windows = {}, {}
+    for name, f in ladder["R1b"].items():
+        w, _ = LL.select_bias_window(LL.validation(f))
+        r2_windows[name] = w
+        r2[name] = LL.apply_bias_correction(f, w)
+    ladder["R2"] = r2
+    _write("R2", r2)
+
+    # R3/R4: ensembles fitted on validation, threshold from the v2 history
+    hist = load_entsoe()["price"]
+    hist = hist[hist.index <= LL.HISTORY_END].dropna()
+    ens_specs = {}
+    for rung in ("R3", "R4"):
+        frames = _rung_frames(rung)
+        if not all(m in frames for m in LL.MEMBERS):
+            print(f"[{rung}] incomplete ({sorted(frames)}), skipped")
+            continue
+        days = LL.common_days([frames[m] for m in LL.MEMBERS])
+        members = {m: LL.restrict(frames[m], days) for m in LL.MEMBERS}
+        val_members = {m: LL.validation(f) for m, f in members.items()}
+        k, thr = LL.regime_threshold(hist, val_members["LightGBM"])
+        spec = LL.fit_ensembles(val_members, threshold=thr)
+        spec["k"] = k
+        ens_specs[rung] = spec
+        frames.update(LL.apply_ensembles(members, spec))
+        ladder[rung] = frames
+        _write(rung, {n: frames[n] for n in LL.ENSEMBLES})
+
+    # ---- SELECTION: validation only, written before any test metric exists
+    rows = []
+    for rung in ("R1b", "R2", "R3", "R4"):
+        for name, f in ladder.get(rung, {}).items():
+            v = LL.validation(f)
+            rows.append({"rung": rung, "model": name, "val_mae": LL.mae_of(v), "n_days": v["origin"].nunique()})
+    val_scores = pd.DataFrame(rows)
+    served = LL.select_served(val_scores)
+    selection = {
+        "served": served,
+        "bias_windows_R2": r2_windows,
+        "ensembles": {r: {"k": s["k"], "threshold": s["threshold"], "static": s["static"], "regime": s["regime"]}
+                      for r, s in ens_specs.items()},
+        "validation_scores": val_scores.to_dict(orient="records"),
+        "windows": {"validation": [str(LL.VAL_START.date()), str(LL.VAL_END.date())],
+                    "test": [str(LL.TEST_START.date()), str(LL.TEST_END.date())]},
+    }
+    (OUT / "selection.json").write_text(json.dumps(selection, indent=2, default=float))
+    print(f"SELECTED (validation MAE {served['val_mae']:.3f}): {served['rung']} / {served['model']}")
+
+    # ---- TEST: scored once, on days every rung covers
+    test_frames = {(r, n): LL.test_window(f) for r, fr in ladder.items() for n, f in fr.items()}
+    days = LL.common_days(list(test_frames.values()))
+    table = []
+    for (rung, name), f in test_frames.items():
+        table.append({"rung": rung, "model": name, "n_days": len(days), **_metrics(LL.restrict(f, days))})
+    table = pd.DataFrame(table)
+    order = {r: i for i, r in enumerate(["R0", "R1a", "R1b", "R2", "R3", "R4"])}
+    table = table.sort_values(["model", "rung"], key=lambda s: s.map(order) if s.name == "rung" else s)
+    TABLES.mkdir(parents=True, exist_ok=True)
+    table.to_csv(TABLES / "live_ladder.csv", index=False)
+    pivot = table.pivot(index="model", columns="rung", values="rMAE")[[r for r in order if r in set(table.rung)]]
+    pivot.to_latex(TABLES / "live_ladder.tex", float_format="%.3f",
+                   caption=f"v2 live ladder, rMAE on {len(days)} test days "
+                           f"({days.min().date()} to {days.max().date()}). Lower is better; < 1 beats weekly naive.",
+                   label="tab:live_ladder")
+    with pd.option_context("display.width", 200):
+        print(pivot.round(3).to_string())
+
+    # DM-HAC between adjacent rungs (small p: the later rung is more accurate)
+    dm_rows = []
+    rungs = [r for r in order if r in ladder]
+    for name in LL.ALL_MODELS + LL.ENSEMBLES:
+        for a, b in zip(rungs[:-1], rungs[1:]):
+            if (a, name) in test_frames and (b, name) in test_frames:
+                fa, fb = LL.restrict(test_frames[(a, name)], days), LL.restrict(test_frames[(b, name)], days)
+                real = fa["y_true"].to_numpy().reshape(-1, 24)
+                p = diebold_mariano_hac(real, fa["y_pred"].to_numpy().reshape(-1, 24),
+                                        fb["y_pred"].to_numpy().reshape(-1, 24))
+                dm_rows.append({"model": name, "from": a, "to": b, "p_value": p})
+    pd.DataFrame(dm_rows).to_csv(TABLES / "live_ladder_dm.csv", index=False)
+    print(f"wrote {TABLES / 'live_ladder.csv'}, live_ladder.tex, live_ladder_dm.csv")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    f = sub.add_parser("frozen")
+    f.add_argument("--rungs", nargs="+", default=["R0", "R1a", "R1b"], choices=["R0", "R1a", "R1b"])
+    r = sub.add_parser("recal")
+    r.add_argument("--rung", choices=["R3", "R4"], required=True)
+    r.add_argument("--model", choices=list(MODEL_CFG_KEY), required=True)
+    r.add_argument("--window", type=int, choices=LL.LEAR_WINDOWS)
+    c = sub.add_parser("combine-lear")
+    c.add_argument("--rung", choices=["R3"], default="R3")
+    sub.add_parser("score")
+    args = ap.parse_args()
+    {"frozen": cmd_frozen, "recal": cmd_recal, "combine-lear": cmd_combine_lear, "score": cmd_score}[args.cmd](args)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,155 @@
+"""v2 live ladder helpers — src/evaluation/live_ladder.py
+
+Rungs (spec §6): R0 as served, R1a timezone fixed, R1b ENTSO-E definitions,
+R2 + causal bias correction, R3 rolling recalibration, R4 re-tuned.
+
+THE SELECTION CONTRACT. Every choice made here -- bias window, ensemble
+weights, regime threshold, served model -- receives validation-window frames
+only, and the functions that make those choices assert it against
+TEST_START. Test frames are scored afterwards and never feed a choice.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+VAL_START = pd.Timestamp("2025-07-01")
+VAL_END = pd.Timestamp("2025-12-31")
+TEST_START = pd.Timestamp("2026-01-01")
+TEST_END = pd.Timestamp("2026-09-30")
+HISTORY_END = pd.Timestamp("2025-06-30")
+
+MEMBERS = ["SARIMAX", "LEAR-LASSO", "LightGBM", "LSTM"]
+ALL_MODELS = ["naive", *MEMBERS]
+ENSEMBLES = ["Ensemble (static)", "Ensemble (regime-aware)"]
+BIAS_WINDOWS = (3, 7, 14, 30, 60)
+REGIME_KS = (3.0, 2.5, 2.0, 1.5)
+MIN_DAYS_PER_REGIME = 20
+LEAR_WINDOWS = (364, 728, 1092, 1456)
+
+
+def slug(name: str) -> str:
+    """Same file naming as scripts/run_ood_stress.py."""
+    return name.lower().replace(" ", "_").replace("(", "").replace(")", "").replace("-", "_")
+
+
+def long_frame(name: str, Y: pd.DataFrame, preds: pd.DataFrame, days) -> pd.DataFrame:
+    days = list(days)
+    return pd.DataFrame(
+        {
+            "origin": np.repeat(pd.DatetimeIndex(days), 24),
+            "hour": np.tile(np.arange(24), len(days)),
+            "y_true": Y.loc[days].to_numpy().ravel(),
+            "y_pred": preds.loc[days].to_numpy().ravel(),
+            "model": name,
+        }
+    )
+
+
+def window_slice(frame: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
+    o = pd.to_datetime(frame["origin"])
+    return frame[(o >= start) & (o <= end)].reset_index(drop=True)
+
+
+def validation(frame: pd.DataFrame) -> pd.DataFrame:
+    return window_slice(frame, VAL_START, VAL_END)
+
+
+def test_window(frame: pd.DataFrame) -> pd.DataFrame:
+    return window_slice(frame, TEST_START, TEST_END)
+
+
+def _assert_validation_only(frame: pd.DataFrame, what: str) -> None:
+    if len(frame) and pd.to_datetime(frame["origin"]).max() >= TEST_START:
+        raise AssertionError(f"{what}: received origins on/after {TEST_START.date()} -- selection must use validation only")
+
+
+def mae_of(frame: pd.DataFrame) -> float:
+    return float((frame["y_true"] - frame["y_pred"]).abs().mean())
+
+
+# -- R2 ---------------------------------------------------------------------------
+def select_bias_window(val_frame: pd.DataFrame, windows=BIAS_WINDOWS) -> tuple[int, dict[int, float]]:
+    """Window minimising validation MAE of the causal correction (cold start 'expanding')."""
+    from scripts.run_ood_recalibration import recalibrate
+
+    _assert_validation_only(val_frame, "select_bias_window")
+    scores = {w: mae_of(recalibrate(val_frame, w, cold_start="expanding")) for w in windows}
+    return min(scores, key=scores.get), scores
+
+
+def apply_bias_correction(frame: pd.DataFrame, window: int) -> pd.DataFrame:
+    """Causal correction over a continuous val+test frame (history flows into test)."""
+    from scripts.run_ood_recalibration import recalibrate
+
+    out = recalibrate(frame, window, cold_start="expanding")
+    return out.drop(columns=["correction"])
+
+
+# -- regime threshold (R3/R4) ----------------------------------------------------
+def regime_threshold(history_prices: pd.Series, val_frame: pd.DataFrame,
+                     ks=REGIME_KS, min_days: int = MIN_DAYS_PER_REGIME) -> tuple[float, float]:
+    """v1's validation-only k-rule on the v2 history: largest k with >= min_days per regime.
+
+    history_prices must end strictly before the validation window (it is the
+    'train mean + k*std' statistic).
+    """
+    from src.evaluation.ensemble import regime_labels
+
+    _assert_validation_only(val_frame, "regime_threshold")
+    if history_prices.index.max() >= VAL_START:
+        raise AssertionError("regime_threshold: history must end before the validation window")
+    mu, sd = float(history_prices.mean()), float(history_prices.std())
+    for k in sorted(ks, reverse=True):
+        thr = mu + k * sd
+        labels = regime_labels(val_frame, threshold=thr)
+        n_st = sum(v == "stressed" for v in labels.values())
+        if n_st >= min_days and len(labels) - n_st >= min_days:
+            return k, thr
+    raise ValueError(f"no k in {ks} gives >= {min_days} days per regime on validation")
+
+
+def fit_ensembles(val_members: dict[str, pd.DataFrame], threshold: float) -> dict:
+    """Static and regime-aware weights from validation frames only."""
+    from src.evaluation.ensemble import fit_weights, regime_labels
+
+    for m, f in val_members.items():
+        _assert_validation_only(f, f"fit_ensembles[{m}]")
+    static = fit_weights(val_members, test_days=pd.DatetimeIndex([TEST_START]))
+    labels = regime_labels(next(iter(val_members.values())), threshold=threshold)
+    regime = {}
+    for reg in ("calm", "stressed"):
+        days = [o for o, lab in labels.items() if lab == reg]
+        regime[reg] = fit_weights({m: f[f["origin"].isin(days)] for m, f in val_members.items()},
+                                  test_days=pd.DatetimeIndex([TEST_START]))
+    return {"static": static, "regime": regime, "threshold": threshold}
+
+
+def apply_ensembles(members: dict[str, pd.DataFrame], spec: dict) -> dict[str, pd.DataFrame]:
+    from src.evaluation.ensemble import combine_forecasts, combine_regime_aware
+
+    return {
+        "Ensemble (static)": combine_forecasts(members, spec["static"], name="Ensemble (static)"),
+        "Ensemble (regime-aware)": combine_regime_aware(
+            members, spec["regime"], threshold=spec["threshold"], name="Ensemble (regime-aware)"
+        ),
+    }
+
+
+# -- selection -----------------------------------------------------------------------
+def select_served(val_scores: pd.DataFrame) -> dict:
+    """Lowest validation MAE over (rung, model). val_scores: columns rung, model, val_mae, n_days."""
+    full = val_scores[val_scores["n_days"] == val_scores["n_days"].max()]
+    best = full.sort_values(["val_mae", "rung", "model"]).iloc[0]
+    return {"rung": str(best["rung"]), "model": str(best["model"]), "val_mae": float(best["val_mae"]),
+            "n_val_days": int(best["n_days"])}
+
+
+def common_days(frames: list[pd.DataFrame]) -> pd.DatetimeIndex:
+    sets = [set(pd.to_datetime(f["origin"])) for f in frames]
+    return pd.DatetimeIndex(sorted(set.intersection(*sets)))
+
+
+def restrict(frame: pd.DataFrame, days: pd.DatetimeIndex) -> pd.DataFrame:
+    return frame[pd.to_datetime(frame["origin"]).isin(days)].sort_values(["origin", "hour"]).reset_index(drop=True)

@@ -1,0 +1,152 @@
+"""Pin the v2 live-forecasting inputs ONCE — scripts/fetch_entsoe_snapshot.py
+
+Writes into data/raw/live_v2/ (committed), with a sha256 provenance record per
+file in data/raw/live_v2/provenance.json:
+
+  entsoe_de_2019_2026      price / exog_1 (Amprion A65) / exog_2 (DE-LU A69),
+                           local dates 2019-01-01 .. 2026-09-30. Training
+                           history, validation and test for every v2 rung.
+  entsoe_check_2015_2017   the same series over the benchmark era, with exog_2
+                           fetched for three candidate domains, for gate V1
+                           (scripts/check_entsoe_definitions.py).
+  ec_as_served_ext         Energy-Charts exactly as the v1.1-ood path serves
+                           it (UTC, national), 2026-06-20 .. 2026-10-01, so
+                           rungs R0/R1a cover the whole v2 test window. The
+                           committed data/raw/live_ood_de.csv is NOT touched.
+
+Why a snapshot and not a live call: the Transparency Platform revises and
+backfills, so the same query answers differently next month. Every v2 number
+is computed from these bytes, and a hash mismatch fails loudly.
+
+Token: read from ENTSOE_API_TOKEN by EntsoeClient. Never pass it as an
+argument (the approval cache records command lines).
+
+    ./.venv/Scripts/python.exe scripts/fetch_entsoe_snapshot.py [--only KEY] [--force]
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT))
+
+from src.data.entsoe import AMPRION, DE, DE_AT_LU, DE_LU, EntsoeLoader  # noqa: E402
+from src.data.sources.provenance import (  # noqa: E402
+    ProvenanceRecord,
+    load_manifest,
+    sha256_file,
+    utc_now,
+    write_manifest,
+)
+
+LIVE_V2_DIR = REPO_ROOT / "data" / "raw" / "live_v2"
+MANIFEST = LIVE_V2_DIR / "provenance.json"
+
+MAIN = ("entsoe_de_2019_2026", "2019-01-01", "2026-09-30")
+CHECK = ("entsoe_check_2015_2017", "2015-01-01", "2017-12-31")
+EC_EXT = ("ec_as_served_ext", "2026-06-20", "2026-10-01")
+
+ENTSOE_URL = "https://web-api.tp.entsoe.eu/api"
+ENTSOE_LICENCE = "ENTSO-E Transparency Platform terms of use (attribution required)"
+
+
+def _report(df: pd.DataFrame) -> None:
+    days = df.groupby(df.index.normalize()).size()
+    print(f"    {len(df)} rows, {df.index.min()} .. {df.index.max()}, "
+          f"hours/day {days.value_counts().to_dict()}")
+    print(f"    NaN per column: {df.isna().sum().to_dict()}")
+
+
+def _pin(key: str, df: pd.DataFrame, source: str, url: str, licence: str, notes: str, force: bool) -> None:
+    path = LIVE_V2_DIR / f"{key}.csv"
+    if path.exists() and not force:
+        raise SystemExit(f"{path} is already pinned; refusing to overwrite without --force")
+    LIVE_V2_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    df.to_csv(tmp)
+    tmp.replace(path)
+    rec = ProvenanceRecord(
+        key=key, source=source, url=url, licence=licence, fetched_at_utc=utc_now(),
+        date_start=str(df.index.min()), date_end=str(df.index.max()),
+        n_rows=len(df), n_cols=df.shape[1], sha256=sha256_file(path),
+        filename=path.name, notes=notes,
+    )
+    write_manifest({key: rec}, path=MANIFEST)
+    print(f"  pinned {key} -> {path.relative_to(REPO_ROOT)} sha256={rec.sha256[:12]}")
+
+
+def fetch_main(force: bool) -> None:
+    key, start, end = MAIN
+    print(f"[{key}] {start} .. {end}")
+    df = EntsoeLoader().fetch_exog(start, end)
+    _report(df)
+    _pin(key, df, "ENTSO-E Transparency Platform", ENTSOE_URL, ENTSOE_LICENCE,
+         f"A44 price {DE_LU}; A65 processType A01 outBiddingZone {AMPRION} (exog_1); "
+         f"A69 processType A01 in_Domain {DE_LU}, B16+B18+B19 (exog_2). "
+         "Local Europe/Berlin naive, benchmark DST rule (src/data/entsoe.py).", force)
+
+
+def fetch_check(force: bool) -> None:
+    key, start, end = CHECK
+    print(f"[{key}] {start} .. {end}")
+    loader = EntsoeLoader()
+    cols = {
+        "price": loader.fetch_prices(start, end),
+        "exog_1": loader.fetch_load_forecast(start, end),
+    }
+    for name, dom in [("DE_AT_LU", DE_AT_LU), ("DE_LU", DE_LU), ("DE", DE)]:
+        try:
+            cols[f"exog_2_{name}"] = loader.fetch_wind_solar_forecast(start, end, domain=dom)
+        except Exception as exc:  # noqa: BLE001 -- a domain with no data is a result
+            print(f"    exog_2 domain {name}: {exc}")
+    df = pd.DataFrame(cols)
+    df.index.name = "timestamp"
+    _report(df)
+    _pin(key, df, "ENTSO-E Transparency Platform", ENTSOE_URL, ENTSOE_LICENCE,
+         f"Gate V1 input. price A44 {DE_AT_LU}; exog_1 A65 {AMPRION}; exog_2 A69 for "
+         "candidate domains DE-AT-LU / DE-LU / DE.", force)
+
+
+def fetch_ec_ext(force: bool) -> None:
+    key, start, end = EC_EXT
+    print(f"[{key}] {start} .. {end}")
+    from scripts.run_ood_stress import fetch_live
+
+    path = LIVE_V2_DIR / f"{key}.csv"
+    if path.exists() and not force:
+        raise SystemExit(f"{path} is already pinned; refusing to overwrite without --force")
+    tmp = LIVE_V2_DIR / f"{key}.fetching.csv"
+    LIVE_V2_DIR.mkdir(parents=True, exist_ok=True)
+    fetch_live(start, end, cache=tmp)
+    df = pd.read_csv(tmp, index_col=0, parse_dates=True)
+    tmp.unlink()
+    _report(df)
+    from src.data.loader import load_config
+
+    _pin(key, df, "Energy-Charts (Fraunhofer ISE)", load_config()["live"]["base_url"],
+         "CC BY 4.0", "Exactly as served to the v1.1-ood path: UTC index, national load. "
+         "Extends data/raw/live_ood_de.csv (untouched) for rungs R0/R1a.", force)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", choices=[MAIN[0], CHECK[0], EC_EXT[0]])
+    ap.add_argument("--force", action="store_true")
+    args = ap.parse_args()
+    jobs = {MAIN[0]: fetch_main, CHECK[0]: fetch_check, EC_EXT[0]: fetch_ec_ext}
+    for key, job in jobs.items():
+        if args.only and key != args.only:
+            continue
+        if key in load_manifest(MANIFEST) and not args.force:
+            print(f"[{key}] already pinned, skipping")
+            continue
+        job(args.force)
+
+
+if __name__ == "__main__":
+    main()

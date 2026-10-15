@@ -51,7 +51,7 @@ AMPRION = "10YDE-RWENET---I"
 
 BZN_SPLIT = date(2018, 10, 1)
 WIND_SOLAR_PSR = ("B16", "B18", "B19")
-MAX_CHUNK_DAYS = 90
+MAX_CHUNK_DAYS = 365  # API maximum is one year; each request costs ~36 s of latency regardless of size
 
 LONG_COLUMNS = ["psr", "res_minutes", "timestamp", "value"]
 

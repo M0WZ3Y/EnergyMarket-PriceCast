@@ -1,0 +1,63 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+from src.evaluation import live_ladder as LL
+
+
+def _frame(start, n_days, bias=0.0, noise=1.0, seed=0, name="m"):
+    rng = np.random.default_rng(seed)
+    days = pd.date_range(start, periods=n_days, freq="D")
+    y = 50 + 10 * rng.standard_normal((n_days, 24))
+    pred = y - bias + noise * rng.standard_normal((n_days, 24))
+    return pd.DataFrame({
+        "origin": np.repeat(days, 24), "hour": np.tile(np.arange(24), n_days),
+        "y_true": y.ravel(), "y_pred": pred.ravel(), "model": name,
+    })
+
+
+def test_selection_functions_refuse_test_window_frames():
+    leaky = _frame("2025-12-01", 60)  # crosses 2026-01-01
+    with pytest.raises(AssertionError):
+        LL.select_bias_window(leaky)
+    with pytest.raises(AssertionError):
+        LL.fit_ensembles({"a": leaky, "b": leaky}, threshold=60.0)
+
+
+def test_bias_window_recovers_constant_offset():
+    val = _frame("2025-07-01", 120, bias=20.0)
+    w, scores = LL.select_bias_window(val)
+    assert scores[w] < LL.mae_of(val) / 3
+
+
+def test_regime_threshold_history_must_precede_validation():
+    val = _frame("2025-07-01", 120)
+    bad_hist = pd.Series(np.ones(100), index=pd.date_range("2025-06-01", periods=100, freq="h"))
+    bad_hist.index = pd.date_range("2025-06-28", periods=100, freq="h")
+    with pytest.raises(AssertionError):
+        LL.regime_threshold(bad_hist, val)
+
+
+def test_regime_threshold_picks_largest_feasible_k():
+    val = _frame("2025-07-01", 180)
+    hist = pd.Series(50 + 10 * np.random.default_rng(1).standard_normal(5000),
+                     index=pd.date_range("2024-01-01", periods=5000, freq="h"))
+    k, thr = LL.regime_threshold(hist, val)
+    assert k in LL.REGIME_KS
+    assert thr == pytest.approx(hist.mean() + k * hist.std())
+
+
+def test_select_served_uses_full_coverage_and_lowest_mae():
+    scores = pd.DataFrame([
+        {"rung": "R3", "model": "LightGBM", "val_mae": 10.0, "n_days": 184},
+        {"rung": "R4", "model": "LightGBM", "val_mae": 9.0, "n_days": 184},
+        {"rung": "R2", "model": "LSTM", "val_mae": 5.0, "n_days": 120},  # partial coverage
+    ])
+    assert LL.select_served(scores) == {"rung": "R4", "model": "LightGBM", "val_mae": 9.0, "n_val_days": 184}
+
+
+def test_long_frame_shape():
+    days = pd.date_range("2026-01-01", periods=3, freq="D")
+    Y = pd.DataFrame(np.arange(72).reshape(3, 24), index=days)
+    out = LL.long_frame("x", Y, Y + 1, days)
+    assert len(out) == 72 and (out.y_pred - out.y_true == 1).all()

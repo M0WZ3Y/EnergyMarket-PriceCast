@@ -104,7 +104,9 @@ def write_manifest(
 
 
 def verify_snapshot(
-    key: str, manifest: dict[str, ProvenanceRecord] | None = None
+    key: str,
+    manifest: dict[str, ProvenanceRecord] | None = None,
+    snapshot_dir: str | Path | None = None,
 ) -> ProvenanceRecord:
     """Confirm a pinned series is present and byte-identical to its record.
 
@@ -112,7 +114,9 @@ def verify_snapshot(
     check a boolean will eventually forget, and the consequence here is
     training on data that is not the data the results were produced from.
     """
-    manifest = load_manifest() if manifest is None else manifest
+    snapshot_dir = SNAPSHOT_DIR if snapshot_dir is None else Path(snapshot_dir)
+    if manifest is None:
+        manifest = load_manifest(snapshot_dir / MANIFEST_PATH.name)
     if key not in manifest:
         raise FileNotFoundError(
             f"no pinned snapshot for '{key}'. Run "
@@ -120,11 +124,11 @@ def verify_snapshot(
             f"must never fetch this series live."
         )
     rec = manifest[key]
-    path = SNAPSHOT_DIR / rec.filename
+    path = snapshot_dir / rec.filename
     if not path.exists():
         raise FileNotFoundError(
             f"manifest records '{key}' as {rec.filename}, but that file is "
-            f"missing from {SNAPSHOT_DIR}"
+            f"missing from {snapshot_dir}"
         )
     actual = sha256_file(path)
     if actual != rec.sha256:
