@@ -4657,3 +4657,50 @@ Corrected: thesis 4-4 (p.71) and 4-7 (p.90); deck slide 13 (title, card, notes),
 slide 17 card, slide 22 card (renewable largest on calm days), slide 4 ("with HAC
 correction"), in both defense/deck_rebuild_kit/build.py and the presented .pptx
 (PDF re-exported); presenter script slides 4, 13, 17, 22. No page moved.
+
+## 2026-10-15 — v2 live forecasting opened: ENTSO-E serving path + rolling recalibration (author decision)
+
+**Author decision, recorded before any code.** The thesis report is finished,
+and the author has authorised modifying and improving it. Approach A of the
+design is chosen, with the instruction to pick the option with the best
+accuracy. Spec: `docs/superpowers/specs/2026-10-15-live-entsoe-recalibration-design.md`.
+Branch `live/entsoe-v2`, target tag `v2.0-live`.
+
+**What is reopened, and what is not.** Model results are reopened as a new
+v2 result set. The frozen tags `v1.0-results`, `v1.1-ood`, `v1.2-*` and
+`v1.3-defense`, and every artifact they cover, remain byte-identical. v2 adds
+a ladder that is measured against v1.1-ood, and it does not overwrite it.
+
+**ENTSO-E token verified working (2026-10-15).** `scripts/check_entsoe.py`:
+the A44 canary returns 200 with data, and the known-bad token gets a 401, so
+the discriminator is meaningful. A80 returns 400 on a 1-day window (over the
+200-instance cap) and needs paging. A61 and A72 return acknowledgements with
+no TimeSeries for the probed domains. These three are not used here.
+**Incident:** an unredacted `SSLError` from a scratch probe printed the
+request URL, token included, into the session transcript. It is not in the
+repo (verified by search) and not on any command line. Recommend rotating the
+token. The v2 loader must redact exception text, and a test enforces that.
+
+**New finding, D1: the OOD serving path fed UTC hours to local-time models.**
+`data/raw/live_ood_de.csv` is UTC-indexed (it starts `2025-12-31 23:00+00:00`)
+and the OOD path never converts it. The benchmark is tz-naive Europe/Berlin.
+Normalised load shape: the served morning ramp crosses 1.00× mean at h05,
+against h07 in training. Every hour-of-day feature and every day boundary was
+shifted by 1–2 h. This is a third train/serve skew alongside D2 (Amprion vs
+national load, 2026-09-02) and D3 (drift, 2026-08-07). The v2 ladder isolates
+all three. This entry claims only the misalignment itself; its share of the
+error is what rung R1a will measure, and it is not asserted here.
+
+**ENTSO-E publishes the trained definition.** A65 day-ahead load forecast for
+the Amprion control area (`10YDE-RWENET---I`) is live: October 2026 mean
+19.4 GW, against a training mean of 21.5 GW. That resolves the 2026-09-02
+"open decision" with the real series instead of a scalar rescale. Gate V1
+(2015–17 comparison with DE.csv) must pass before anything is trained on it.
+
+**Windows fixed now:** history 2019-01-01..2025-06-30, validation
+2025-07-01..2025-12-31 (every selection), test 2026-01-01..2026-09-30
+(scored once per rung).
+
+**Reconciliation (per NEXT_SESSION.md):** no pages banked. This is technical
+work; the prose updates to 4-7, 5-2 and 5-4 are deferred until the v2
+numbers exist.
