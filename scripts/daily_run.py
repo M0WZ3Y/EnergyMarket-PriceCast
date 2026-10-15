@@ -70,7 +70,7 @@ def band_quantiles(rung: str, model: str) -> tuple[list[float], list[float]] | N
     p = REPO_ROOT / "data" / "processed" / "live_v2" / rung / f"{LL.slug(model)}.csv"
     if not p.exists():
         return None
-    f = LL.validation(pd.read_csv(p, parse_dates=["origin"]))
+    f = LL.validation(LL.read_frame(p))
     if f.empty:
         return None
     err = (f["y_true"] - f["y_pred"]).groupby(f["hour"])
@@ -202,7 +202,7 @@ def backfill(served, df: pd.DataFrame, rows: dict) -> int:
     p = REPO_ROOT / "data" / "processed" / "live_v2" / served.rung / f"{LL.slug(served.model)}.csv"
     if not p.exists():
         return 0
-    f = LL.test_window(pd.read_csv(p, parse_dates=["origin"]))
+    f = LL.test_window(LL.read_frame(p))
     n = 0
     for day, g in f.groupby("origin"):
         key = str(pd.Timestamp(day).date())

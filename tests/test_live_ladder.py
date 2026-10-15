@@ -80,3 +80,10 @@ def test_exante_features_contain_no_target_day_wind_solar():
     df2 = df.copy(); df2.loc[df.index.normalize() == idx[-1].normalize(), "exog_2"] = -999.0
     X2, _ = build_features(df2)
     pd.testing.assert_frame_equal(LL.exante(X2).iloc[[-1]], Xe.iloc[[-1]])
+
+
+def test_mixed_origin_formats_parse_to_the_same_midnight(tmp_path):
+    p = tmp_path / "f.csv"
+    p.write_text("origin,hour,y_true,y_pred,model\n2025-07-01,0,1,1,m\n2025-07-02 00:00:00,0,1,1,m\n")
+    f = LL.read_frame(p)
+    assert list(f["origin"]) == [pd.Timestamp("2025-07-01"), pd.Timestamp("2025-07-02")]

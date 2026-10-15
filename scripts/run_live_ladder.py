@@ -75,7 +75,7 @@ def _read(rung: str, name: str) -> pd.DataFrame | None:
     p = OUT / rung / f"{LL.slug(name)}.csv"
     if not p.exists():
         return None
-    f = pd.read_csv(p, parse_dates=["origin"])
+    f = LL.read_frame(p)
     f["model"] = name
     return f
 
@@ -224,7 +224,7 @@ def cmd_combine_lear(args) -> None:
         p = OUT / args.rung / f"lear_lasso_w{w}.csv"
         if not p.exists():
             raise SystemExit(f"missing LEAR arm {p}")
-        arms.append(pd.read_csv(p, parse_dates=["origin"]))
+        arms.append(LL.read_frame(p))
     days = LL.common_days(arms)
     arms = [LL.restrict(a, days) for a in arms]
     out = arms[0][["origin", "hour", "y_true"]].copy()

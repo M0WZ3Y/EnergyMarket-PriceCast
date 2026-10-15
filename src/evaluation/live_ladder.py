@@ -40,6 +40,20 @@ def exante(X: pd.DataFrame) -> pd.DataFrame:
     return X.drop(columns=[c for c in X.columns if c.startswith(EXANTE_DROP_PREFIX)])
 
 
+def origins(frame: pd.DataFrame) -> pd.Series:
+    """Parse the origin column. Resumed walk-forward files mix "YYYY-MM-DD" and
+    "YYYY-MM-DD 00:00:00" (pandas formats each appended chunk independently),
+    which a single-format parse rejects; both mean the same midnight."""
+    return pd.to_datetime(frame["origin"], format="mixed")
+
+
+def read_frame(path) -> pd.DataFrame:
+    """Read a long forecast frame with a normalised datetime origin."""
+    f = pd.read_csv(path)
+    f["origin"] = origins(f)
+    return f
+
+
 def slug(name: str) -> str:
     """Same file naming as scripts/run_ood_stress.py."""
     return name.lower().replace(" ", "_").replace("(", "").replace(")", "").replace("-", "_")
@@ -59,7 +73,7 @@ def long_frame(name: str, Y: pd.DataFrame, preds: pd.DataFrame, days) -> pd.Data
 
 
 def window_slice(frame: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
-    o = pd.to_datetime(frame["origin"])
+    o = origins(frame)
     return frame[(o >= start) & (o <= end)].reset_index(drop=True)
 
 
@@ -72,7 +86,7 @@ def test_window(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def _assert_validation_only(frame: pd.DataFrame, what: str) -> None:
-    if len(frame) and pd.to_datetime(frame["origin"]).max() >= TEST_START:
+    if len(frame) and origins(frame).max() >= TEST_START:
         raise AssertionError(f"{what}: received origins on/after {TEST_START.date()} -- selection must use validation only")
 
 
@@ -158,9 +172,9 @@ def select_served(val_scores: pd.DataFrame) -> dict:
 
 
 def common_days(frames: list[pd.DataFrame]) -> pd.DatetimeIndex:
-    sets = [set(pd.to_datetime(f["origin"])) for f in frames]
+    sets = [set(origins(f)) for f in frames]
     return pd.DatetimeIndex(sorted(set.intersection(*sets)))
 
 
 def restrict(frame: pd.DataFrame, days: pd.DatetimeIndex) -> pd.DataFrame:
-    return frame[pd.to_datetime(frame["origin"]).isin(days)].sort_values(["origin", "hour"]).reset_index(drop=True)
+    return frame[origins(frame).isin(days)].sort_values(["origin", "hour"]).reset_index(drop=True)
