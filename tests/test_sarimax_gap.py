@@ -36,3 +36,16 @@ def test_contiguous_append_path_unchanged():
     first_refit = m._last_refit_end
     m.fit(X.iloc[1:41], Y.iloc[1:41])                            # contiguous: append, no refit
     assert m._last_refit_end == first_refit
+
+
+def test_sliding_window_that_contains_a_gap_appends_positionally():
+    # the real R3 failure: the gap sits INSIDE every window, not at its edge
+    days = pd.date_range("2026-01-01", periods=60, freq="D").delete(10)
+    X, Y = _frame(days)
+    m = SARIMAXModel({"order": (1, 0, 0), "seasonal_order": (0, 0, 0, 0), "refit_every_n_days": 30})
+    m.fit(X.iloc[0:40], Y.iloc[0:40])
+    refit_at = m._last_refit_end
+    m.fit(X.iloc[1:41], Y.iloc[1:41])  # slides one day, gap still inside -> append, must not raise
+    assert m._last_refit_end == refit_at  # appended, not refitted
+    pred = m.predict(X.iloc[[41]])
+    assert pred.shape == (1, 24) and np.isfinite(pred.to_numpy()).all()

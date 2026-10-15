@@ -67,23 +67,25 @@ class SARIMAXModel(BaseModel):
             or self._last_refit_end is None
             or (train_end - self._last_refit_end).days >= self.refit_every_n_days
         )
-        if not needs_full_refit:
-            # statsmodels' append() requires the new days to continue the
-            # fitted index without a hole. A calendar gap (a day dropped by
-            # build_features for a missing input hour) cannot be appended, so
-            # refit instead. Never triggered on gap-free data, so the frozen
-            # v1 results (no gaps in the benchmark) take the same path as before.
-            prev_end = self._results[0].model.data.row_labels.max()
-            new_days = train_days[train_days > prev_end]
-            expected = pd.date_range(prev_end + pd.Timedelta(days=1), periods=len(new_days), freq="D")
-            if len(new_days) and not new_days.equals(expected):
-                needs_full_refit = True
+        # CALENDAR GAPS. A window with a missing day (build_features drops a day
+        # whose inputs have a NaN hour -- v2 ENTSO-E data has three, one per
+        # autumn DST change 2023-25) leaves the date index without a frequency,
+        # and statsmodels' append() can then never extend it. Such a window is
+        # fitted on a POSITIONAL index instead: the remaining days are treated
+        # as consecutive observations. A gap-free window -- every v1 benchmark
+        # window -- takes exactly the original date-indexed path below.
+        contiguous = train_days.equals(pd.date_range(train_days[0], periods=len(train_days), freq="D"))
+        positional = not contiguous
+        if self._results and getattr(self, "_positional", False) != positional:
+            needs_full_refit = True
 
         for h_idx, hour in enumerate(HOURS):
             endog = Y.loc[train_days, f"y_{hour}"]
             exog = X.loc[train_days, self._exog_columns(hour)]
 
             if needs_full_refit or h_idx not in self._results:
+                if positional:
+                    endog, exog = endog.reset_index(drop=True), exog.reset_index(drop=True)
                 model = SARIMAX(
                     endog,
                     exog=exog,
@@ -94,13 +96,18 @@ class SARIMAXModel(BaseModel):
                 )
                 self._results[h_idx] = model.fit(disp=False)
             else:
-                prev_end = self._results[h_idx].model.data.row_labels.max()
+                prev_end = self._fitted_last_day if positional else self._results[h_idx].model.data.row_labels.max()
                 new_days = train_days[train_days > prev_end]
                 if len(new_days) > 0:
-                    self._results[h_idx] = self._results[h_idx].append(
-                        endog.loc[new_days], exog=exog.loc[new_days], refit=False
-                    )
+                    new_endog, new_exog = endog.loc[new_days], exog.loc[new_days]
+                    if positional:
+                        n0 = int(self._results[h_idx].nobs)
+                        pos = pd.RangeIndex(n0, n0 + len(new_days))
+                        new_endog, new_exog = new_endog.set_axis(pos), new_exog.set_axis(pos)
+                    self._results[h_idx] = self._results[h_idx].append(new_endog, exog=new_exog, refit=False)
 
+        self._positional = positional
+        self._fitted_last_day = train_end
         if needs_full_refit:
             # Only stamp _last_refit_end when a full refit actually happened
             # -- walk_forward_splits advances train_end by step_days (1) on
@@ -121,6 +128,8 @@ class SARIMAXModel(BaseModel):
         preds = {}
         for h_idx, hour in enumerate(HOURS):
             exog_row = X[self._exog_columns(hour)]
+            if getattr(self, "_positional", False):
+                exog_row = exog_row.to_numpy()  # positional model: no date index to match
             forecast = self._results[h_idx].forecast(steps=1, exog=exog_row)
             preds[f"y_{hour}"] = forecast.iloc[0]
 
