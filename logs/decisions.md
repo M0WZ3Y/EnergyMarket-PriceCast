@@ -4737,3 +4737,32 @@ therefore the fix itself, and not an optional refinement.
 SUPPORTED: the bias numbers above, measured. NOT YET SUPPORTED: that R3
 recovers accuracy, since R3 is still running. For the thesis, this
 sharpens 5-2: D2 + D3 jointly, not D2 alone, explain the OOD result.
+
+## 2026-10-15 (c) — Gate V1: price and load PASS, wind+solar FAILS on level (+6.3%); R3 held
+
+`scripts/check_entsoe_definitions.py` compares ENTSO-E with DE.csv over
+2015-2017 (thresholds fixed beforehand and not changed):
+
+    price   A44 DE-AT-LU     r 1.0000  ratio 1.0000  lag 0  100% within 0.01  PASS
+    exog_1  A65 Amprion CA   r 0.9984  ratio 0.9994  lag 0                    PASS
+    exog_2  A69 DE           r 0.9951  ratio 1.0629  lag 0                    FAIL
+    exog_2  A69 DE-AT-LU     r 0.9935  ratio 1.1204  lag 0                    FAIL
+
+The exact price match also confirms the local-time/DST convention. The
+Amprion load result confirms that the 2026-09-02 diagnosis was right: it was
+the trained definition, and it is available live.
+
+Diagnosis of the exog_2 gap (a scratch diagnostic; nothing pinned):
+- the per-year ratio is stable (0.938 / 0.938 / 0.945);
+- regressing bench ~ solar + offshore + onshore gives weights 0.854 / 0.995 /
+  0.974;
+- the residual correlates -0.83 with solar and about 0 with wind.
+
+The gap is SOLAR (the benchmark's is about 15% lower), not offshore.
+Dropping offshore "passes" (r 0.982, ratio 0.959), but it matches the shape
+worse and was REJECTED as choosing a definition to pass the test. Next: test
+the sum of the four TSO control areas.
+
+R3 NOT started; awaiting the author's decision. Note that R3/R4 train and
+serve on the same ENTSO-E definition, so they are consistent by construction.
+The gate matters most for the frozen rungs R1b/R2.

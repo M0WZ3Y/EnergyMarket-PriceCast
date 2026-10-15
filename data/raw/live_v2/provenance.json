@@ -12,5 +12,33 @@
     "sha256": "31854c45c7fdedd85201241e04a4bbc6e477ff4806bfe62e9154ba02f49dd176",
     "source": "Energy-Charts (Fraunhofer ISE)",
     "url": "https://api.energy-charts.info"
+  },
+  "entsoe_check_2015_2017": {
+    "date_end": "2017-12-31 23:00:00",
+    "date_start": "2015-01-01 00:00:00",
+    "fetched_at_utc": "2026-10-15T14:52:55Z",
+    "filename": "entsoe_check_2015_2017.csv",
+    "key": "entsoe_check_2015_2017",
+    "licence": "ENTSO-E Transparency Platform terms of use (attribution required)",
+    "n_cols": 5,
+    "n_rows": 26304,
+    "notes": "Gate V1 input. price A44 10Y1001A1001A63L; exog_1 A65 10YDE-RWENET---I; exog_2 A69 for candidate domains DE-AT-LU / DE-LU / DE.",
+    "sha256": "f8c1098abbb599a6534c0f9daf600d29990c51adc4ab9dab57c1ac0ab2d22fb4",
+    "source": "ENTSO-E Transparency Platform",
+    "url": "https://web-api.tp.entsoe.eu/api"
+  },
+  "entsoe_de_2019_2026": {
+    "date_end": "2026-09-30 23:00:00",
+    "date_start": "2019-01-01 00:00:00",
+    "fetched_at_utc": "2026-10-15T14:47:47Z",
+    "filename": "entsoe_de_2019_2026.csv",
+    "key": "entsoe_de_2019_2026",
+    "licence": "ENTSO-E Transparency Platform terms of use (attribution required)",
+    "n_cols": 3,
+    "n_rows": 67920,
+    "notes": "A44 price 10Y1001A1001A82H; A65 processType A01 outBiddingZone 10YDE-RWENET---I (exog_1); A69 processType A01 in_Domain 10Y1001A1001A82H, B16+B18+B19 (exog_2). Local Europe/Berlin naive, benchmark DST rule (src/data/entsoe.py).",
+    "sha256": "06aff1a2a083fc90e79a37eeff2c708670f9e8697242c12dc41ddcad84818155",
+    "source": "ENTSO-E Transparency Platform",
+    "url": "https://web-api.tp.entsoe.eu/api"
   }
 }
