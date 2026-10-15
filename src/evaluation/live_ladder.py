@@ -26,6 +26,7 @@ ENSEMBLES = ["Ensemble (mean)", "Ensemble (static)", "Ensemble (regime-aware)"]
 BIAS_WINDOWS = (3, 7, 14, 30, 60)
 REGIME_KS = (3.0, 2.5, 2.0, 1.5)
 MIN_DAYS_PER_REGIME = 20
+REGIME_REFERENCE_DAYS = 364  # mean/std reference for the stress threshold (decision 2026-10-16 a)
 LEAR_WINDOWS = (364, 728, 1092, 1456)
 
 # Ex-ante information set (decision 2026-10-15 e): D+1 wind+solar is published

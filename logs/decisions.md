@@ -4841,3 +4841,61 @@ docs/superpowers/plans/2026-10-15-headroom-levers.md (author approved
    which contains D+1 renewables.
 5. Earlier renewables (measure the publication time first).
 6. Outages and lagged neighbour prices, gated by D.
+
+## 2026-10-16 (a) — Regime threshold reference for v2 = the 364 days before validation
+
+`score` failed at R3: no k in {3, 2.5, 2, 1.5} gives at least 20 days per
+regime on validation when mean + k*std is computed over the whole 2019-25
+history (std 96.0, inflated by the 2022 gas crisis; at k=1.5 the threshold is
+240 EUR/MWh and 22 days are stressed, but k=1.5 under the 1092-day reference
+gives 15). The v1 intent is "stressed relative to the market the models are
+trained on". In a drifting market that is the recent past, so the reference
+is now the 364 days before the validation window, matching the shortest LEAR
+calibration window: mean 89.6, std 55.3, so k=2.5, threshold 228, 24
+stressed validation days.
+
+The k grid, the 20-day rule and the previous-day labelling are unchanged.
+This is validation-only and was decided before any v2 test score. As a safety
+net, a rung with no feasible split now skips the regime-aware ensemble
+(logged) instead of aborting the whole score.
+
+Also: chain_eval.sh piped score through grep, which masked its non-zero exit,
+so evaluate ran without selection.json. The re-run is done step by step.
+
+## 2026-10-16 (b) — v2 scored, selection written, evaluation report; test D withheld (bad A75 data)
+
+**Score fixes.** (1) A partial walk-forward file (R3x LightGBM, still running)
+entered the common-day intersections; files covering less than 95% of the
+days are now excluded with a note. (2) A rung with missing ensemble members
+used to be dropped entirely; its complete single models are now kept and only
+its ensembles are skipped.
+
+**Selection (validation MAE, written before any test metric).**
+Shadow: R3 / Ensemble (regime-aware), val 9.749. Ex-ante: R3x / LEAR-LASSO,
+val 14.633. R3x LightGBM is pending, so ex-ante will be re-scored when it
+lands.
+
+**Test window** (266 days common to all rows, 2026-01-08..09-30;
+reports/live_eval.md):
+
+    row               MAE    RMSE  rMAE   bias  calm/stressed  band cov (nom 80%)  2h cheap-hit  2h value capture
+    served shadow   13.62  24.23  0.368  -3.89   12.66/17.80   64.9%               91.4%         98.3%
+    served ex-ante  20.10  31.75  0.542  -0.85   19.22/23.93   64.8%               86.5%         95.1%
+    naive           29.11  44.07  0.785  -0.44                                     83.1%         91.0%
+    v1 as served    75.61  89.07  1.961 -63.00                                     10.2%         31.3%
+    R3 mean ens.    13.22  23.64  0.357  -3.69                                     91.0%         98.2%
+
+The worst hour is 20:00 for every v2 model. The 80% band UNDER-covers (65%):
+2026 errors are larger than the 2025-H2 validation errors it was fitted on,
+so the band is overconfident and must be widened or recalibrated. The mean
+ensemble beats the selected regime-aware one on test (13.22 vs 13.62). It is
+not re-selected, because selection is validation-only.
+
+**Test D withheld.** Its LEAR rMAE (0.422) came out WORSE than R3 with
+ordinary forecasts (0.379), which is impossible for genuine perfect inputs.
+Cause: the realized wind/solar download (A75 B16+B18+B19 DE-LU) averages
+2.8–15.6 GW in 2021–2025, against about 20 GW (r with the forecast
+0.29–0.59). 2019, 2020 and 2026 are fine. The FORECAST series used by every
+R3/R3x model is correct (165→233 TWh/yr, 2023 = 198 TWh). Suspected cause:
+the "finest resolution wins" dedupe keeps a partial 15-min sub-series. D will
+be re-fetched after the A75 parse is fixed and verified.

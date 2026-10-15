@@ -280,9 +280,25 @@ def _rung_frames(rung: str) -> dict[str, pd.DataFrame]:
     frames = {}
     for name in LL.ALL_MODELS:
         f = _read(src[name], name)
-        if f is not None:
+        if f is not None and _complete(f, f"{rung}/{name}"):
             frames[name] = f
     return frames
+
+
+# A walk-forward still running leaves a partial CSV; scoring it would shrink
+# every common-day intersection (and the test table) to its few days.
+FULL_ORIGINS = None
+
+
+def _complete(frame: pd.DataFrame, label: str, share: float = 0.95) -> bool:
+    global FULL_ORIGINS
+    if FULL_ORIGINS is None:
+        FULL_ORIGINS = len(LL.common_days([_read("R3", "naive")])) if _read("R3", "naive") is not None else 0
+    n = frame["origin"].nunique()
+    if FULL_ORIGINS and n < share * FULL_ORIGINS:
+        print(f"  [{label}] partial ({n}/{FULL_ORIGINS} days), excluded from scoring")
+        return False
+    return True
 
 
 def cmd_score(args) -> None:
@@ -303,24 +319,46 @@ def cmd_score(args) -> None:
     _write("R2", r2)
 
     # R3/R4: ensembles fitted on validation, threshold from the v2 history
+    # Regime reference = the 364 days before validation (decision 2026-10-16 a): the
+    # full 2019-25 history's std is inflated by the 2022 crisis and leaves no
+    # feasible k. Same k grid and 20-day rule as v1; validation-only.
     hist = load_entsoe()["price"]
-    hist = hist[hist.index <= LL.HISTORY_END].dropna()
+    hist = hist[(hist.index >= LL.VAL_START - pd.Timedelta(days=LL.REGIME_REFERENCE_DAYS)) & (hist.index <= LL.HISTORY_END)].dropna()
     ens_specs = {}
     for rung in ("R3", "R4", "R3x", "R4x", "R5", "R5x", "D"):
         frames = _rung_frames(rung)
         if not all(m in frames for m in LL.MEMBERS):
-            print(f"[{rung}] incomplete ({sorted(frames)}), skipped")
+            # single models still count; only the ensembles need every member
+            print(f"[{rung}] members {sorted(frames)}: ensembles skipped, single models kept")
+            if frames:
+                ladder[rung] = frames
             continue
         days = LL.common_days([frames[m] for m in LL.MEMBERS])
         members = {m: LL.restrict(frames[m], days) for m in LL.MEMBERS}
         val_members = {m: LL.validation(f) for m, f in members.items()}
-        k, thr = LL.regime_threshold(hist, val_members["LightGBM"])
-        spec = LL.fit_ensembles(val_members, threshold=thr)
+        try:
+            k, thr = LL.regime_threshold(hist, val_members["LightGBM"])
+        except ValueError as exc:
+            # no feasible regime split: the regime-aware ensemble is skipped for
+            # this rung (mean and static still run), never silently degenerated
+            print(f"[{rung}] regime-aware ensemble skipped: {exc}")
+            k, thr = None, float("inf")
+        if k is not None:
+            spec = LL.fit_ensembles(val_members, threshold=thr)
+        else:
+            from src.evaluation.ensemble import fit_weights
+
+            static = fit_weights(val_members, test_days=pd.DatetimeIndex([LL.TEST_START]))
+            spec = {"static": static, "regime": {"calm": static, "stressed": static},
+                    "threshold": thr, "skip_regime": True}
         spec["k"] = k
         ens_specs[rung] = spec
-        frames.update(LL.apply_ensembles(members, spec))
+        ens = LL.apply_ensembles(members, spec)
+        if spec.get("skip_regime"):
+            ens.pop("Ensemble (regime-aware)")
+        frames.update(ens)
         ladder[rung] = frames
-        _write(rung, {n: frames[n] for n in LL.ENSEMBLES})
+        _write(rung, {n: frames[n] for n in LL.ENSEMBLES if n in frames})
 
     # ---- SELECTION: validation only, written before any test metric exists
     rows = []
