@@ -1,0 +1,56 @@
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from scripts import daily_run as DR
+
+
+def test_status_ex_ante_before_noon_berlin_on_previous_day():
+    target = pd.Timestamp("2026-10-16")
+    assert DR.forecast_status(pd.Timestamp("2026-10-15 11:59", tz="Europe/Berlin"), target) == "ex-ante"
+    assert DR.forecast_status(pd.Timestamp("2026-10-15 12:00", tz="Europe/Berlin"), target) == "shadow"
+    assert DR.forecast_status(pd.Timestamp("2026-10-15 09:59", tz="UTC"), target) == "ex-ante"  # 11:59 CEST
+    assert DR.forecast_status(pd.Timestamp("2026-10-15 10:30", tz="UTC"), target) == "shadow"
+
+
+def test_write_once_never_overwrites(tmp_path):
+    p = tmp_path / "f.json"
+    assert DR.write_once(p, {"a": 1})
+    assert not DR.write_once(p, {"a": 2})
+    assert json.loads(p.read_text()) == {"a": 1}
+
+
+def test_summary_peak_offpeak_and_negative_hours():
+    v = np.arange(24, dtype=float) - 2  # hours 0,1 negative
+    s = DR.summarise(v)
+    assert s["peak"] == pytest.approx(np.mean(v[8:20]))
+    assert s["offpeak"] == pytest.approx(np.mean(np.r_[v[:8], v[20:]]))
+    assert s["negative_hours"] == [0, 1]
+    assert s["min_hour"] == 0 and s["max_hour"] == 23
+
+
+def test_band_uses_validation_window_only(tmp_path, monkeypatch):
+    days = pd.date_range("2025-12-20", "2026-01-10", freq="D")
+    rows = []
+    for d in days:
+        err = 1.0 if d < pd.Timestamp("2026-01-01") else 1000.0  # test-window errors are huge
+        for h in range(24):
+            rows.append({"origin": d, "hour": h, "y_true": 50 + err, "y_pred": 50.0, "model": "LightGBM"})
+    d = tmp_path / "data" / "processed" / "live_v2" / "R3"
+    d.mkdir(parents=True)
+    pd.DataFrame(rows).to_csv(d / "lightgbm.csv", index=False)
+    monkeypatch.setattr(DR, "REPO_ROOT", tmp_path)
+    lo, hi = DR.band_quantiles("R3", "LightGBM")
+    assert max(hi) == pytest.approx(1.0)  # the 2026 errors never entered
+
+
+def test_score_row_requires_complete_published_day():
+    idx = pd.date_range("2026-10-08", "2026-10-15 23:00", freq="h")
+    df = pd.DataFrame({"price": 100.0, "exog_1": 1.0, "exog_2": 1.0}, index=idx)
+    fc = {"target_day": "2026-10-15", "status": "shadow", "hourly": [{"forecast": 90.0}] * 24}
+    r = DR.score_row(fc, df, "live")
+    assert r["mae"] == pytest.approx(10.0) and r["naive_mae"] == pytest.approx(0.0)
+    df.loc["2026-10-15 05:00", "price"] = np.nan
+    assert DR.score_row(fc, df, "live") is None

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PriceCast Daily</title>
+<style>
+@font-face { font-family: "Vazirmatn"; src: url("../assets/fonts/Vazirmatn-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Vazirmatn"; src: url("../assets/fonts/Vazirmatn-Bold.ttf"); font-weight: 700; }
+:root {
+  color-scheme: light;
+  --page: #f4f3ef; --surface-1: #fcfcfb; --surface-2: #efeee9; --border: #dcdad3;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #77756f;
+  --series-1: #2a78d6; --series-1-band: rgba(42,120,214,.16); --series-2: #eb6834;
+  --grid: #e6e4de; --axis: #b9b7b0; --ghost: #a8a6a0;
+  --good: #1f7a3a; --good-bg: #e3f2e7; --warn: #8a5a00; --warn-bg: #fbefd2;
+  --crit: #b3261e; --crit-bg: #fbe3e1; --info: #1c5cab; --info-bg: #e2edfb;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #121211; --surface-1: #1a1a19; --surface-2: #232321; --border: #34332f;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #94938a;
+    --series-1: #3987e5; --series-1-band: rgba(57,135,229,.22); --series-2: #d95926;
+    --grid: #2a2a27; --axis: #4a4944; --ghost: #6b6a63;
+    --good: #7fd19a; --good-bg: #1d3325; --warn: #f0c46b; --warn-bg: #3a2f14;
+    --crit: #f0918b; --crit-bg: #3d1d1b; --info: #9ec5f4; --info-bg: #1b2a40;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #121211; --surface-1: #1a1a19; --surface-2: #232321; --border: #34332f;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #94938a;
+  --series-1: #3987e5; --series-1-band: rgba(57,135,229,.22); --series-2: #d95926;
+  --grid: #2a2a27; --axis: #4a4944; --ghost: #6b6a63;
+  --good: #7fd19a; --good-bg: #1d3325; --warn: #f0c46b; --warn-bg: #3a2f14;
+  --crit: #f0918b; --crit-bg: #3d1d1b; --info: #9ec5f4; --info-bg: #1b2a40;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text-primary);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+html[lang="fa"] body { font-family: "Vazirmatn", system-ui, sans-serif; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; margin-bottom: 18px; }
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand h1 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
+.brand span { color: var(--text-muted); font-size: 13px; }
+.controls { display: flex; gap: 8px; }
+.controls button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface-1); color: var(--text-primary); cursor: pointer; }
+.controls button:hover { background: var(--surface-2); }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+.hero { display: grid; grid-template-columns: 1.1fr 2fr; gap: 16px; margin-bottom: 16px; }
+@media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
+.day { font-size: 13px; color: var(--text-secondary); }
+.day strong { display: block; font-size: 22px; color: var(--text-primary); margin: 2px 0 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+.chip.good { color: var(--good); background: var(--good-bg); } .chip.warn { color: var(--warn); background: var(--warn-bg); }
+.chip.crit { color: var(--crit); background: var(--crit-bg); } .chip.info { color: var(--info); background: var(--info-bg); }
+.big { font-size: 44px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+.big small { font-size: 15px; font-weight: 500; color: var(--text-secondary); margin-inline-start: 6px; }
+.label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+html[lang="fa"] .label { text-transform: none; letter-spacing: 0; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.tile { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.tile .v { font-size: 19px; font-weight: 700; }
+.tile .s { font-size: 12px; color: var(--text-muted); }
+.note { font-size: 13px; color: var(--text-secondary); margin: 12px 0 0; }
+.alert { border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-top: 12px; }
+.alert.warn { background: var(--warn-bg); color: var(--warn); } .alert.crit { background: var(--crit-bg); color: var(--crit); }
+h2 { font-size: 15px; margin: 0 0 4px; } .sub { font-size: 12px; color: var(--text-muted); margin: 0 0 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+.legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid; vertical-align: middle; margin-inline-end: 6px; }
+.legend i.band { height: 10px; border: 0; background: var(--series-1-band); }
+.legend i.dash { border-top-style: dashed; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; direction: ltr; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+  padding: 7px 9px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; display: none; z-index: 2; }
+.tip b { display: block; margin-bottom: 2px; }
+.tip .row { display: flex; justify-content: space-between; gap: 12px; }
+.tip .k { color: var(--text-secondary); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+@media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 8px; text-align: end; border-bottom: 1px solid var(--grid); }
+th:first-child, td:first-child { text-align: start; }
+th { color: var(--text-muted); font-weight: 600; font-size: 12px; }
+details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.track-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+footer { margin-top: 24px; font-size: 12px; color: var(--text-muted); }
+.num { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+.empty { padding: 40px 0; text-align: center; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1 data-t="title">PriceCast Daily</h1><span data-t="tagline">German day-ahead power prices (DE-LU)</span></div>
+    <div class="controls">
+      <button id="lang" type="button">فارسی</button>
+      <button id="theme" type="button" aria-label="Toggle theme">◐</button>
+    </div>
+  </header>
+  <main id="app"><div class="card empty" data-t="loading">Loading forecast…</div></main>
+  <footer id="foot"></footer>
+</div>
+<script>
+"use strict";
+const T = {
+  en: {
+    title: "PriceCast Daily", tagline: "German day-ahead power prices (DE-LU)", loading: "Loading forecast…",
+    forecastFor: "Forecast for", baseload: "Baseload", eur: "EUR/MWh", peak: "Peak 08–20h", offpeak: "Off-peak",
+    cheapest: "Cheapest hour", dearest: "Dearest hour", exante: "Ex-ante · before auction", shadow: "Shadow · after auction",
+    pending: "Pending inputs", stale: "Model stale", provisional: "Provisional model", fresh: "Model fitted through",
+    generated: "Generated", hourly: "Hourly forecast", hourlySub: "80% band from the model's validation-window errors (2025 H2)",
+    fc: "Forecast", band: "80% band", actual: "Published price", yesterday: "Yesterday (published)",
+    drivers: "Tomorrow's drivers", load: "Amprion load forecast (MW)", ws: "Wind + solar forecast, DE-LU (MW)",
+    track: "Track record", trackSub: "Forecast vs published daily baseload. Backtest = 2026 test window; live = issued by this product.",
+    mae: "Model MAE", naive: "Same-hour-last-week MAE", skill: "Error vs naive", days: "days",
+    table: "24-hour table", hour: "Hour", lo: "Low", hi: "High", csv: "Download CSV",
+    negative: "Negative prices forecast at hours", accuracy: "On the {n}-day 2026 test window this model scored rMAE {r} (MAE {m} EUR/MWh); rMAE below 1 beats a weekly naive forecast.",
+    pendingWhy: "", errors: "Data problem", backtest: "Backtest", live: "Live", ageDays: "days old",
+    howRead: "Status: ex-ante forecasts were made before the 12:00 CET auction; shadow forecasts after it (the wind/solar input is only due by 18:00), so they test the model but could not have been traded on.",
+  },
+  fa: {
+    title: "پرایس‌کست روزانه", tagline: "قیمت برق روز-پیش آلمان (DE-LU)", loading: "در حال بارگذاری پیش‌بینی…",
+    forecastFor: "پیش‌بینی برای", baseload: "بار پایه", eur: "یورو/مگاوات‌ساعت", peak: "اوج ۸ تا ۲۰", offpeak: "غیراوج",
+    cheapest: "ارزان‌ترین ساعت", dearest: "گران‌ترین ساعت", exante: "پیشینی · پیش از حراج", shadow: "سایه · پس از حراج",
+    pending: "در انتظار ورودی‌ها", stale: "مدل کهنه", provisional: "مدل موقت", fresh: "مدل آموزش‌دیده تا",
+    generated: "تولید", hourly: "پیش‌بینی ساعتی", hourlySub: "باند ۸۰٪ از خطاهای پنجره اعتبارسنجی مدل (نیمه دوم ۲۰۲۵)",
+    fc: "پیش‌بینی", band: "باند ۸۰٪", actual: "قیمت منتشرشده", yesterday: "دیروز (منتشرشده)",
+    drivers: "محرک‌های فردا", load: "پیش‌بینی بار آمپریون (مگاوات)", ws: "پیش‌بینی باد + خورشید، DE-LU (مگاوات)",
+    track: "سابقه عملکرد", trackSub: "بار پایه پیش‌بینی‌شده در برابر منتشرشده. بک‌تست = پنجره آزمون ۲۰۲۶؛ زنده = صادرشده توسط همین محصول.",
+    mae: "MAE مدل", naive: "MAE ساعت مشابه هفته قبل", skill: "خطا نسبت به ساده", days: "روز",
+    table: "جدول ۲۴ ساعته", hour: "ساعت", lo: "پایین", hi: "بالا", csv: "دریافت CSV",
+    negative: "قیمت منفی پیش‌بینی‌شده در ساعت‌های", accuracy: "این مدل در پنجره آزمون ۲۰۲۶ ({n} روز) rMAE برابر {r} (MAE {m} یورو/مگاوات‌ساعت) داشت؛ rMAE کمتر از ۱ یعنی بهتر از پیش‌بینی ساده هفتگی.",
+    pendingWhy: "", errors: "مشکل داده", backtest: "بک‌تست", live: "زنده", ageDays: "روز عمر",
+    howRead: "وضعیت: پیش‌بینی پیشینی پیش از حراج ساعت ۱۲ به وقت اروپای مرکزی ساخته شده است؛ پیش‌بینی سایه پس از آن (ورودی باد/خورشید تا ساعت ۱۸ منتشر می‌شود)، پس مدل را می‌آزماید ولی امکان معامله با آن نبود.",
+  },
+};
+const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+let lang = "en", DATA = null;
+try { lang = localStorage.getItem("pc-lang") || (new URLSearchParams(location.search).get("lang") === "fa" ? "fa" : "en"); } catch (e) {}
+const t = (k, vars) => { let s = (T[lang][k] ?? T.en[k] ?? k); for (const [a, b] of Object.entries(vars || {})) s = s.replace(`{${a}}`, b); return s; };
+// Thesis numeral convention: integers in Persian digits, decimals Latin and LTR-isolated.
+const int = n => lang === "fa" ? String(n).replace(/\d/g, d => FA_DIGITS[d]) : String(n);
+const dec = (n, d = 2) => n == null || isNaN(n) ? "–" : `<span class="num">${Number(n).toFixed(d)}</span>`;
+const hh = h => lang === "fa" ? int(String(h).padStart(2, "0")) + ":۰۰" : String(h).padStart(2, "0") + ":00";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function dayLabel(iso) {
+  const d = new Date(iso + "T12:00:00");
+  return d.toLocaleDateString(lang === "fa" ? "fa-IR-u-ca-gregory" : "en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+
+// ---- SVG line chart with crosshair tooltip -------------------------------------------
+function lineChart(el, { x, series, band, yFmt = v => v.toFixed(0), xFmt = v => v, height = 300, xTicks }) {
+  const W = 760, H = height, m = { l: 48, r: 14, t: 10, b: 28 };
+  const vals = series.flatMap(s => s.values.filter(v => v != null));
+  if (band) vals.push(...band.lo.filter(v => v != null), ...band.hi.filter(v => v != null));
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * .08 || 1; lo -= pad; hi += pad;
+  const X = i => m.l + (i / Math.max(1, x.length - 1)) * (W - m.l - m.r);
+  const Y = v => m.t + (1 - (v - lo) / (hi - lo)) * (H - m.t - m.b);
+  const ticks = niceTicks(lo, hi, 5);
+  const path = vs => vs.map((v, i) => v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`)
+    .reduce((acc, p, i, arr) => p == null ? acc : acc + (i === 0 || arr[i - 1] == null ? "M" : "L") + p, "");
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  for (const v of ticks) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/>` +
+    `<text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--text-muted)">${esc(yFmt(v))}</text>`;
+  if (lo < 0 && hi > 0) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--axis)"/>`;
+  const xt = xTicks || x.map((_, i) => i).filter(i => i % Math.ceil(x.length / 8) === 0);
+  for (const i of xt) svg += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--text-muted)">${esc(xFmt(x[i]))}</text>`;
+  if (band) {
+    const up = band.hi.map((v, i) => `${X(i)},${Y(v)}`).join("L"), dn = band.lo.map((v, i) => `${X(i)},${Y(v)}`).reverse().join("L");
+    svg += `<path d="M${up}L${dn}Z" fill="var(--series-1-band)"/>`;
+  }
+  for (const s of series) svg += `<path d="${path(s.values)}" fill="none" stroke="${s.color}" stroke-width="2" ${s.dash ? 'stroke-dasharray="5 4"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
+  svg += `<line class="xh" y1="${m.t}" y2="${H - m.b}" stroke="var(--axis)" stroke-dasharray="3 3" visibility="hidden"/>`;
+  for (const [k, s] of series.entries()) svg += `<circle class="dot d${k}" r="4.5" fill="${s.color}" stroke="var(--surface-1)" stroke-width="2" visibility="hidden"/>`;
+  svg += `<rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent"/></svg><div class="tip"></div>`;
+  el.innerHTML = svg;
+  const sv = el.querySelector("svg"), tip = el.querySelector(".tip"), xh = el.querySelector(".xh");
+  const show = evt => {
+    const r = sv.getBoundingClientRect(), px = (evt.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(x.length - 1, Math.round((px - m.l) / (W - m.l - m.r) * (x.length - 1))));
+    xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.setAttribute("visibility", "visible");
+    let rows = "";
+    series.forEach((s, k) => {
+      const dot = el.querySelector(`.d${k}`), v = s.values[i];
+      if (v == null) { dot.setAttribute("visibility", "hidden"); return; }
+      dot.setAttribute("cx", X(i)); dot.setAttribute("cy", Y(v)); dot.setAttribute("visibility", "visible");
+      rows += `<div class="row"><span class="k">${esc(s.name)}</span><span>${dec(v)}</span></div>`;
+    });
+    if (band && band.lo[i] != null) rows += `<div class="row"><span class="k">${esc(t("band"))}</span><span>${dec(band.lo[i], 0)}–${dec(band.hi[i], 0)}</span></div>`;
+    tip.innerHTML = `<b>${esc(xFmt(x[i]))}</b>${rows}`; tip.style.display = "block";
+    const left = X(i) / W * r.width; tip.style.left = Math.min(r.width - tip.offsetWidth - 4, Math.max(0, left + 12)) + "px"; tip.style.top = "8px";
+  };
+  sv.addEventListener("mousemove", show);
+  sv.addEventListener("mouseleave", () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); el.querySelectorAll(".dot").forEach(d => d.setAttribute("visibility", "hidden")); });
+}
+function niceTicks(lo, hi, n) {
+  const step0 = (hi - lo) / n, mag = 10 ** Math.floor(Math.log10(step0)), f = step0 / mag;
+  const step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag, out = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) out.push(+v.toFixed(6));
+  return out;
+}
+const legend = items => `<div class="legend">${items.map(([cls, color, label]) => `<span><i class="${cls}" style="border-color:${color}"></i>${esc(label)}</span>`).join("")}</div>`;
+
+// ---- render ---------------------------------------------------------------------------------
+function render() {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+  document.getElementById("lang").textContent = lang === "fa" ? "English" : "فارسی";
+  document.querySelectorAll("[data-t]").forEach(n => n.textContent = t(n.dataset.t));
+  const d = DATA, app = document.getElementById("app"), fc = d.forecast;
+  const chips = [];
+  if (fc) chips.push(fc.status === "ex-ante" ? ["good", "✓", t("exante")] : ["warn", "◷", t("shadow")]);
+  else chips.push(["warn", "◷", t("pending")]);
+  if (d.stale) chips.push(["crit", "!", t("stale")]);
+  if (fc && fc.provisional) chips.push(["info", "i", t("provisional")]);
+  const chipHtml = chips.map(([c, ic, l]) => `<span class="chip ${c}"><span aria-hidden="true">${ic}</span>${esc(l)}</span>`).join("");
+  const s = fc && fc.summary;
+  const acc = d.accuracy ? `<p class="note">${t("accuracy", { n: int(d.accuracy.n_days), r: dec(d.accuracy.rmae, 3), m: dec(d.accuracy.mae, 2) })}</p>` : "";
+  const errs = (d.errors || []).map(e => `<div class="alert crit">${esc(t("errors"))}: ${esc(e)}</div>`).join("");
+  const neg = s && s.negative_hours.length ? `<div class="alert warn">${esc(t("negative"))} ${s.negative_hours.map(hh).join("، ")}</div>` : "";
+  const model = fc ? fc.model : null;
+  let html = `<section class="hero">
+    <div class="card">
+      <div class="day">${esc(t("forecastFor"))}<strong>${esc(dayLabel(d.target_day))}</strong></div>
+      <div class="chips">${chipHtml}</div>
+      ${s ? `<div class="label">${esc(t("baseload"))}</div><div class="big">${dec(s.baseload)}<small>${esc(t("eur"))}</small></div>
+      <div class="tiles">
+        <div class="tile"><div class="label">${esc(t("peak"))}</div><div class="v">${dec(s.peak)}</div></div>
+        <div class="tile"><div class="label">${esc(t("offpeak"))}</div><div class="v">${dec(s.offpeak)}</div></div>
+        <div class="tile"><div class="label">${esc(t("cheapest"))} / ${esc(t("dearest"))}</div><div class="v" style="font-size:15px">${hh(s.min_hour)} · ${hh(s.max_hour)}</div><div class="s">${dec(s.min, 0)} / ${dec(s.max, 0)}</div></div>
+      </div>` : `<p class="note">${esc(d.pending_reason || "")}</p>`}
+      ${neg}${errs}
+      ${model ? `<p class="note">${esc(model.rung)} / ${esc(model.name)} · ${esc(t("fresh"))} ${esc(model.fit_end)} (${int(d.model_age_days)} ${esc(t("ageDays"))}) · ${esc(t("generated"))} ${esc(fc.generated_at)}</p>` : ""}
+      ${acc}
+    </div>
+    <div class="card"><h2>${esc(t("hourly"))}</h2><p class="sub">${esc(t("hourlySub"))}</p>
+      ${legend([["", "var(--series-1)", t("fc")], ["band", "", t("band")], ...(d.target_actual ? [["", "var(--series-2)", t("actual")]] : []), ...(d.yesterday_actual ? [["dash", "var(--ghost)", t("yesterday")]] : [])])}
+      <div class="chart" id="c-main">${fc ? "" : `<div class="empty">${esc(t("pending"))}</div>`}</div>
+    </div>
+  </section>`;
+  if (fc) html += `<section class="grid2">
+    <div class="card"><h2>${esc(t("load"))}</h2><div class="chart" id="c-load"></div></div>
+    <div class="card"><h2>${esc(t("ws"))}</h2><div class="chart" id="c-ws"></div></div></section>`;
+  const hist = d.history || [];
+  if (hist.length) {
+    const mae = hist.reduce((a, r) => a + r.mae, 0) / hist.length;
+    const nv = hist.filter(r => r.naive_mae != null), nmae = nv.reduce((a, r) => a + r.naive_mae, 0) / (nv.length || 1);
+    const nLive = hist.filter(r => r.source === "live").length;
+    html += `<section class="card" style="margin-top:16px"><h2>${esc(t("track"))}</h2><p class="sub">${esc(t("trackSub"))} ${esc(t("backtest"))}: ${int(hist.length - nLive)} · ${esc(t("live"))}: ${int(nLive)}</p>
+      <div class="track-tiles">
+        <div class="tile"><div class="label">${esc(t("mae"))}</div><div class="v">${dec(mae)}</div><div class="s">${int(hist.length)} ${esc(t("days"))}</div></div>
+        <div class="tile"><div class="label">${esc(t("naive"))}</div><div class="v">${dec(nmae)}</div><div class="s">${int(nv.length)} ${esc(t("days"))}</div></div>
+        <div class="tile"><div class="label">${esc(t("skill"))}</div><div class="v">${dec(mae / nmae, 2)}</div><div class="s">&lt; 1 = ${esc(lang === "fa" ? "بهتر" : "better")}</div></div>
+      </div>
+      ${legend([["", "var(--series-1)", t("fc")], ["", "var(--series-2)", t("actual")]])}
+      <div class="chart" id="c-track"></div></section>`;
+  }
+  if (fc) html += `<section class="card" style="margin-top:16px"><details><summary>${esc(t("table"))}</summary>
+      <p><button type="button" id="csv" class="chip info" style="border:0;cursor:pointer">${esc(t("csv"))}</button></p>
+      <table><thead><tr><th>${esc(t("hour"))}</th><th>${esc(t("fc"))}</th><th>${esc(t("lo"))}</th><th>${esc(t("hi"))}</th>${d.target_actual ? `<th>${esc(t("actual"))}</th>` : ""}</tr></thead><tbody>
+      ${fc.hourly.map(h => `<tr><td>${hh(h.hour)}</td><td>${dec(h.forecast)}</td><td>${dec(h.lo)}</td><td>${dec(h.hi)}</td>${d.target_actual ? `<td>${dec(d.target_actual[h.hour])}</td>` : ""}</tr>`).join("")}
+      </tbody></table></details></section>`;
+  html += `<p class="note" style="margin-top:16px">${esc(t("howRead"))}</p>`;
+  app.innerHTML = html;
+  document.getElementById("foot").textContent = `${d.attribution} · ${t("generated")} ${d.generated_at}`;
+
+  const hours = [...Array(24).keys()];
+  if (fc) {
+    const series = [{ name: t("fc"), values: fc.hourly.map(h => h.forecast), color: "var(--series-1)" }];
+    if (d.target_actual) series.push({ name: t("actual"), values: d.target_actual, color: "var(--series-2)" });
+    if (d.yesterday_actual) series.push({ name: t("yesterday"), values: d.yesterday_actual, color: "var(--ghost)", dash: true });
+    const band = fc.hourly[0].lo != null ? { lo: fc.hourly.map(h => h.lo), hi: fc.hourly.map(h => h.hi) } : null;
+    lineChart(document.getElementById("c-main"), { x: hours, series, band, xFmt: hh, height: 300, xTicks: [0, 3, 6, 9, 12, 15, 18, 21, 23] });
+    const k = v => lang === "fa" ? int(Math.round(v / 1000)) + "k" : (v / 1000).toFixed(0) + "k";
+    lineChart(document.getElementById("c-load"), { x: hours, series: [{ name: "MW", values: fc.inputs.load_mw, color: "var(--series-1)" }], xFmt: hh, yFmt: k, height: 180, xTicks: [0, 6, 12, 18, 23] });
+    lineChart(document.getElementById("c-ws"), { x: hours, series: [{ name: "MW", values: fc.inputs.wind_solar_mw, color: "var(--series-1)" }], xFmt: hh, yFmt: k, height: 180, xTicks: [0, 6, 12, 18, 23] });
+    document.getElementById("csv").onclick = () => {
+      const rows = [["hour", "forecast_eur_mwh", "lo", "hi"], ...fc.hourly.map(h => [h.hour, h.forecast, h.lo, h.hi])];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" }));
+      a.download = `pricecast_${fc.target_day}.csv`; a.click();
+    };
+  }
+  if (hist.length) {
+    const fmtDay = iso => { const dd = new Date(iso + "T12:00:00"); return dd.toLocaleDateString(lang === "fa" ? "fa-IR-u-ca-gregory" : "en-GB", { day: "numeric", month: "short" }); };
+    lineChart(document.getElementById("c-track"), {
+      x: hist.map(r => r.day), xFmt: fmtDay, height: 240,
+      series: [{ name: t("fc"), values: hist.map(r => r.forecast_baseload), color: "var(--series-1)" },
+               { name: t("actual"), values: hist.map(r => r.actual_baseload), color: "var(--series-2)" }],
+    });
+  }
+}
+
+document.getElementById("lang").onclick = () => { lang = lang === "fa" ? "en" : "fa"; try { localStorage.setItem("pc-lang", lang); } catch (e) {} if (DATA) render(); };
+document.getElementById("theme").onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
+  try { localStorage.setItem("pc-theme", document.documentElement.dataset.theme); } catch (e) {}
+};
+try { const th = localStorage.getItem("pc-theme"); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
+fetch("data/latest.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(j => { DATA = j; render(); })
+  .catch(e => { document.getElementById("app").innerHTML = `<div class="card empty">No forecast data yet (data/latest.json: ${esc(e.message)}). Run scripts/daily_run.py.</div>`; });
+</script>
+</body>
+</html>

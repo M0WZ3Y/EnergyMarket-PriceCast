@@ -75,10 +75,18 @@ def fit_member(name: str, rung: str, X, Y, last_day, window: int | None):
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", action="store_true", help="skip the live fetch; use snapshot + cache only")
+    ap.add_argument("--provisional", choices=list(CLASSES),
+                    help="serve this model with the R3 protocol BEFORE selection.json exists; "
+                         "labelled provisional everywhere it is shown")
     args = ap.parse_args()
 
-    selection = json.loads(SELECTION.read_text())
-    p = plan(selection)
+    if args.provisional:
+        selection = {"served": {"rung": "R3", "model": args.provisional, "val_mae": None}}
+        p = {"rung": "R3", "model": args.provisional, "kind": "single", "names": [args.provisional],
+             "weights": {}, "threshold": None}
+    else:
+        selection = json.loads(SELECTION.read_text())
+        p = plan(selection)
     print(f"serving {p['rung']} / {p['model']} ({p['kind']})")
     if not args.offline:
         fetch_recent(days_back=21)
@@ -102,7 +110,8 @@ def main() -> None:
     meta = {**{k: p[k] for k in ("rung", "model", "kind", "weights", "threshold")},
             "member_dirs": member_dirs, "fit_end": str(last_day.date()),
             "fitted_at": pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%MZ"),
-            "selection_val_mae": selection["served"]["val_mae"]}
+            "selection_val_mae": selection["served"]["val_mae"],
+            "provisional": bool(args.provisional)}
     (tmp / "served.json").write_text(json.dumps(meta, indent=2))
     shutil.rmtree(LIVE_MODEL_DIR, ignore_errors=True)
     tmp.rename(LIVE_MODEL_DIR)
