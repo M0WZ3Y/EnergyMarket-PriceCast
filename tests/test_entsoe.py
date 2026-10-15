@@ -230,3 +230,19 @@ def test_error_message_drops_request_url():
         EntsoeLoader(client=_HttpErrClient()).fetch_load_forecast("2026-01-05", "2026-01-06")
     assert "for url" not in str(info.value) and "https://" not in str(info.value)
     assert "599 Server Error" in str(info.value)
+
+
+def test_actuals_use_realized_process_type():
+    class _C(_FakeClient):
+        def query(self, params):
+            self.calls.append(params)
+            pts = [(i + 1, float(i)) for i in range(24)]
+            return _doc([(params.get("psrType"), "PT60M", "2026-01-04T23:00Z", "2026-01-05T23:00Z", pts)])
+
+    c = _C()
+    L = EntsoeLoader(client=c)
+    L.fetch_load_actual("2026-01-05", "2026-01-05")
+    s = L.fetch_wind_solar_actual("2026-01-05", "2026-01-05")
+    assert {k["processType"] for k in c.calls} == {"A16"}
+    assert {k["psrType"] for k in c.calls if k["documentType"] == "A75"} == {"B16", "B18", "B19"}
+    assert s.iloc[3] == pytest.approx(9.0)

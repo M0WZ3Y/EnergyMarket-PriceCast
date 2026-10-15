@@ -87,3 +87,16 @@ def test_mixed_origin_formats_parse_to_the_same_midnight(tmp_path):
     p.write_text("origin,hour,y_true,y_pred,model\n2025-07-01,0,1,1,m\n2025-07-02 00:00:00,0,1,1,m\n")
     f = LL.read_frame(p)
     assert list(f["origin"]) == [pd.Timestamp("2025-07-01"), pd.Timestamp("2025-07-02")]
+
+
+def test_exante_also_drops_residual_load_of_the_target_day():
+    X = pd.DataFrame([[1.0] * 5], columns=["exog_2_D0_h00", "resload_D0_h00", "resload_D-1_h00", "exog_2_D-1_h00", "dow_0"])
+    assert list(LL.exante(X).columns) == ["resload_D-1_h00", "exog_2_D-1_h00", "dow_0"]
+
+
+def test_mean_ensemble_is_unweighted_average():
+    a = _frame("2025-07-01", 5, seed=1, name="A"); b = _frame("2025-07-01", 5, seed=2, name="B")
+    b["y_true"] = a["y_true"]
+    spec = {"static": {"A": 1.0, "B": 0.0}, "regime": {"calm": {"A": 1, "B": 0}, "stressed": {"A": 1, "B": 0}}, "threshold": 1e9}
+    out = LL.apply_ensembles({"A": a, "B": b}, spec)["Ensemble (mean)"]
+    np.testing.assert_allclose(out["y_pred"].to_numpy(), ((a.y_pred + b.y_pred) / 2).to_numpy())

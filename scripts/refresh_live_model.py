@@ -48,9 +48,12 @@ def plan(selection: dict, variant: str = "shadow") -> dict:
         )
     if model in LL.ENSEMBLES:
         spec = selection["ensembles"][rung]
-        kind = "static" if model == "Ensemble (static)" else "regime"
+        kind = "regime" if model == "Ensemble (regime-aware)" else "static"
         names = LL.MEMBERS
-        weights = spec["static"] if kind == "static" else spec["regime"]
+        if model == "Ensemble (mean)":
+            weights = {m: 1.0 for m in names}
+        else:
+            weights = spec["static"] if kind == "static" else spec["regime"]
         threshold = spec["threshold"]
     else:
         kind, names, weights, threshold = "single", [model], {}, None

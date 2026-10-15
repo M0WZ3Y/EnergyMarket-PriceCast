@@ -50,6 +50,7 @@ MANIFEST = LIVE_V2_DIR / "provenance.json"
 MAIN = ("entsoe_de_2019_2026", "2019-01-01", "2026-09-30")
 CHECK = ("entsoe_check_2015_2017", "2015-01-01", "2017-12-31")
 EC_EXT = ("ec_as_served_ext", "2026-06-20", "2026-10-01")
+EXTRA = ("entsoe_extra_2019_2026", "2019-01-01", "2026-09-30")
 
 ENTSOE_URL = "https://web-api.tp.entsoe.eu/api"
 ENTSOE_LICENCE = "ENTSO-E Transparency Platform terms of use (attribution required)"
@@ -112,6 +113,28 @@ def fetch_check(force: bool) -> None:
          "candidate domains DE-AT-LU / DE-LU / DE.", force)
 
 
+def fetch_extra(force: bool) -> None:
+    """National load forecast (R5 input) + REALIZED load and wind/solar (test D only).
+
+    Realized values are unknown at the forecast origin. They exist here solely
+    for the perfect-input ceiling and must never reach a served model.
+    """
+    key, start, end = EXTRA
+    print(f"[{key}] {start} .. {end}")
+    L = EntsoeLoader()
+    df = pd.DataFrame({
+        "load_fc_national": L.fetch_load_forecast(start, end, domain=DE_LU),
+        "load_act_amprion": L.fetch_load_actual(start, end, domain=AMPRION),
+        "load_act_national": L.fetch_load_actual(start, end, domain=DE_LU),
+        "ws_act": L.fetch_wind_solar_actual(start, end, domain=DE_LU),
+    })
+    df.index.name = "timestamp"
+    _report(df)
+    _pin(key, df, "ENTSO-E Transparency Platform", ENTSOE_URL, ENTSOE_LICENCE,
+         f"load_fc_national A65/A01 {DE_LU} (legal R5 input); load_act_* A65/A16 and ws_act "
+         f"A75/A16 B16+B18+B19 {DE_LU} are REALIZED values: diagnostic (test D) only.", force)
+
+
 def fetch_ec_ext(force: bool) -> None:
     key, start, end = EC_EXT
     print(f"[{key}] {start} .. {end}")
@@ -135,10 +158,10 @@ def fetch_ec_ext(force: bool) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", choices=[MAIN[0], CHECK[0], EC_EXT[0]])
+    ap.add_argument("--only", choices=[MAIN[0], CHECK[0], EC_EXT[0], EXTRA[0]])
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
-    jobs = {MAIN[0]: fetch_main, CHECK[0]: fetch_check, EC_EXT[0]: fetch_ec_ext}
+    jobs = {MAIN[0]: fetch_main, CHECK[0]: fetch_check, EC_EXT[0]: fetch_ec_ext, EXTRA[0]: fetch_extra}
     for key, job in jobs.items():
         if args.only and key != args.only:
             continue

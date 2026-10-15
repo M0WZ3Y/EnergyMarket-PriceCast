@@ -305,6 +305,31 @@ class EntsoeLoader:
         )
         return self._trim(utc_to_local_hourly(long, fill="ffill"), start, end).rename("exog_1")
 
+    def fetch_load_actual(self, start: str, end: str, domain: str = AMPRION) -> pd.Series:
+        """Realized total load (A65, processType A16). DIAGNOSTIC ONLY.
+
+        A realized value is unknown at the forecast origin; it may only feed the
+        perfect-input ceiling (test D), never a served or selected model.
+        """
+        long = self._fetch_long(
+            {"documentType": "A65", "processType": "A16", "outBiddingZone_Domain": domain}, start, end
+        )
+        return self._trim(utc_to_local_hourly(long, fill="ffill"), start, end).rename("load_actual")
+
+    def fetch_wind_solar_actual(self, start: str, end: str, domain: str = DE_LU) -> pd.Series:
+        """Realized wind + solar generation (A75, processType A16). DIAGNOSTIC ONLY."""
+        per_psr = {}
+        for psr in WIND_SOLAR_PSR:
+            long = self._fetch_long(
+                {"documentType": "A75", "processType": "A16", "in_Domain": domain, "psrType": psr}, start, end
+            )
+            if not long.empty:
+                per_psr[psr] = self._trim(utc_to_local_hourly(long, fill="interpolate"), start, end)
+        if not per_psr:
+            return self._trim(pd.Series(dtype=float), start, end).rename("ws_actual")
+        frame = pd.DataFrame(per_psr)
+        return frame.sum(axis=1, min_count=frame.shape[1]).rename("ws_actual")
+
     def fetch_wind_solar_forecast(self, start: str, end: str, domain: str | None = None) -> pd.Series:
         pieces = []
         ranges = [(start, end, True)] if domain else self._split_ranges(start, end)

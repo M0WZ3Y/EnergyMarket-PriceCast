@@ -55,6 +55,35 @@ def load_entsoe() -> pd.DataFrame:
     return pd.read_csv(LIVE_V2_RAW / rec.filename, index_col=0, parse_dates=True)
 
 
+def load_extra() -> pd.DataFrame:
+    rec = verify_snapshot("entsoe_extra_2019_2026", snapshot_dir=LIVE_V2_RAW)
+    return pd.read_csv(LIVE_V2_RAW / rec.filename, index_col=0, parse_dates=True)
+
+
+def rung_inputs(base_rung: str) -> tuple[pd.DataFrame, dict | None]:
+    """(hourly frame, feature config) for a rung's information set.
+
+    D   REALIZED Amprion load and wind/solar in place of the forecasts: the
+        perfect-input ceiling. Diagnostic only; never a selection candidate.
+    R5  national load forecast as exog_1, plus the residual-load block
+        (national load - national wind/solar), now physically consistent.
+    """
+    df = load_entsoe()
+    if base_rung == "D":
+        ex = load_extra()
+        df = df.assign(exog_1=ex["load_act_amprion"], exog_2=ex["ws_act"])
+        return df, None
+    if base_rung == "R5":
+        from src.features.pipeline import load_feature_config
+
+        ex = load_extra()
+        df = df.assign(exog_1=ex["load_fc_national"])
+        cfg = copy.deepcopy(load_feature_config())
+        cfg["physical_blocks"] = {**(cfg.get("physical_blocks") or {}), "residual_load_block": True}
+        return df, cfg
+    return df, None
+
+
 def load_ec_as_served() -> pd.DataFrame:
     """v1.1-ood cache + the pinned extension, UTC, original rows win on overlap."""
     orig = pd.read_csv(REPO_ROOT / "data" / "raw" / "live_ood_de.csv", index_col=0, parse_dates=True)
@@ -201,7 +230,8 @@ def cmd_recal(args) -> None:
     base_rung = args.rung.rstrip("x")
     if base_rung == "R4" and args.model not in ("LightGBM", "LSTM"):
         raise SystemExit("R4 only reruns the Optuna-tuned models; the others are R3's")
-    X, Y = build_features(load_entsoe())
+    df, feat_cfg = rung_inputs(base_rung)
+    X, Y = build_features(df, cfg=feat_cfg)
     if exante:
         X = LL.exante(X)
     eval_cfg = copy.deepcopy(load_evaluation_config())
@@ -245,7 +275,7 @@ def _rung_frames(rung: str) -> dict[str, pd.DataFrame]:
     src = {name: base for name in LL.ALL_MODELS}
     if rung in ("R4", "R4x"):
         src.update({"LightGBM": rung, "LSTM": rung})
-    if rung in ("R3x", "R4x"):
+    if rung in ("R3x", "R4x", "R5", "R5x", "D"):
         src["naive"] = "R3"
     frames = {}
     for name in LL.ALL_MODELS:
@@ -276,7 +306,7 @@ def cmd_score(args) -> None:
     hist = load_entsoe()["price"]
     hist = hist[hist.index <= LL.HISTORY_END].dropna()
     ens_specs = {}
-    for rung in ("R3", "R4", "R3x", "R4x"):
+    for rung in ("R3", "R4", "R3x", "R4x", "R5", "R5x", "D"):
         frames = _rung_frames(rung)
         if not all(m in frames for m in LL.MEMBERS):
             print(f"[{rung}] incomplete ({sorted(frames)}), skipped")
@@ -294,14 +324,14 @@ def cmd_score(args) -> None:
 
     # ---- SELECTION: validation only, written before any test metric exists
     rows = []
-    for rung in ("R1b", "R2", "R3", "R4", "R3x", "R4x"):
+    for rung in ("R1b", "R2", "R3", "R4", "R3x", "R4x", "R5", "R5x"):  # D is never a candidate
         for name, f in ladder.get(rung, {}).items():
             v = LL.validation(f)
             rows.append({"rung": rung, "model": name, "val_mae": LL.mae_of(v), "n_days": v["origin"].nunique()})
     val_scores = pd.DataFrame(rows)
     # two information sets, each selected on validation only
-    served = LL.select_served(val_scores[val_scores.rung.isin(["R1b", "R2", "R3", "R4"])])
-    exante_scores = val_scores[val_scores.rung.isin(["R3x", "R4x"])]
+    served = LL.select_served(val_scores[val_scores.rung.isin(["R1b", "R2", "R3", "R4", "R5"])])
+    exante_scores = val_scores[val_scores.rung.isin(["R3x", "R4x", "R5x"])]
     served_exante = LL.select_served(exante_scores) if len(exante_scores) else None
     selection = {
         "served": served,
@@ -325,7 +355,7 @@ def cmd_score(args) -> None:
     for (rung, name), f in test_frames.items():
         table.append({"rung": rung, "model": name, "n_days": len(days), **_metrics(LL.restrict(f, days))})
     table = pd.DataFrame(table)
-    order = {r: i for i, r in enumerate(["R0", "R1a", "R1b", "R2", "R3", "R4", "R3x", "R4x"])}
+    order = {r: i for i, r in enumerate(["R0", "R1a", "R1b", "R2", "R3", "R4", "R5", "R3x", "R4x", "R5x", "D"])}
     table = table.sort_values(["model", "rung"], key=lambda s: s.map(order) if s.name == "rung" else s)
     TABLES.mkdir(parents=True, exist_ok=True)
     table.to_csv(TABLES / "live_ladder.csv", index=False)
@@ -340,7 +370,8 @@ def cmd_score(args) -> None:
     # DM-HAC between adjacent rungs (small p: the later rung is more accurate)
     dm_rows = []
     # each pair changes ONE thing; R3 vs R3x is the price of not knowing D+1 renewables
-    pairs = [("R0", "R1a"), ("R1a", "R1b"), ("R1b", "R2"), ("R2", "R3"), ("R3", "R4"), ("R3", "R3x"), ("R3x", "R4x")]
+    pairs = [("R0", "R1a"), ("R1a", "R1b"), ("R1b", "R2"), ("R2", "R3"), ("R3", "R4"), ("R3", "R5"),
+             ("R3", "R3x"), ("R3x", "R4x"), ("R3x", "R5x"), ("R3", "D")]
     for name in LL.ALL_MODELS + LL.ENSEMBLES:
         for a, b in pairs:
             if (a, name) in test_frames and (b, name) in test_frames:
@@ -359,11 +390,11 @@ def main() -> None:
     f = sub.add_parser("frozen")
     f.add_argument("--rungs", nargs="+", default=["R0", "R1a", "R1b"], choices=["R0", "R1a", "R1b"])
     r = sub.add_parser("recal")
-    r.add_argument("--rung", choices=["R3", "R4", "R3x", "R4x"], required=True)
+    r.add_argument("--rung", choices=["R3", "R4", "R3x", "R4x", "R5", "R5x", "D"], required=True)
     r.add_argument("--model", choices=list(MODEL_CFG_KEY), required=True)
     r.add_argument("--window", type=int, choices=LL.LEAR_WINDOWS)
     c = sub.add_parser("combine-lear")
-    c.add_argument("--rung", choices=["R3", "R3x"], default="R3")
+    c.add_argument("--rung", choices=["R3", "R3x", "R5", "R5x", "D"], default="R3")
     sub.add_parser("score")
     args = ap.parse_args()
     {"frozen": cmd_frozen, "recal": cmd_recal, "combine-lear": cmd_combine_lear, "score": cmd_score}[args.cmd](args)

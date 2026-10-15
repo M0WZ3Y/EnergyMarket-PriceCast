@@ -22,7 +22,7 @@ HISTORY_END = pd.Timestamp("2025-06-30")
 
 MEMBERS = ["SARIMAX", "LEAR-LASSO", "LightGBM", "LSTM"]
 ALL_MODELS = ["naive", *MEMBERS]
-ENSEMBLES = ["Ensemble (static)", "Ensemble (regime-aware)"]
+ENSEMBLES = ["Ensemble (mean)", "Ensemble (static)", "Ensemble (regime-aware)"]
 BIAS_WINDOWS = (3, 7, 14, 30, 60)
 REGIME_KS = (3.0, 2.5, 2.0, 1.5)
 MIN_DAYS_PER_REGIME = 20
@@ -31,13 +31,14 @@ LEAR_WINDOWS = (364, 728, 1092, 1456)
 # Ex-ante information set (decision 2026-10-15 e): D+1 wind+solar is published
 # about six hours after the auction, so the ex-ante variant drops it. Everything
 # else in the feature set is known by 11:00 on D-1.
-EXANTE_DROP_PREFIX = "exog_2_D0_"
+# resload_D0 = load - wind/solar for D+1, so it carries D+1 renewables too.
+EXANTE_DROP_PREFIXES = ("exog_2_D0_", "resload_D0_")
 EXANTE_SARIMAX_EXOG = ("exog_1_D0", "exog_2_D-1")
 
 
 def exante(X: pd.DataFrame) -> pd.DataFrame:
     """Feature matrix restricted to what is known before the D-1 noon auction."""
-    return X.drop(columns=[c for c in X.columns if c.startswith(EXANTE_DROP_PREFIX)])
+    return X.drop(columns=[c for c in X.columns if c.startswith(EXANTE_DROP_PREFIXES)])
 
 
 def origins(frame: pd.DataFrame) -> pd.Series:
@@ -154,7 +155,9 @@ def fit_ensembles(val_members: dict[str, pd.DataFrame], threshold: float) -> dic
 def apply_ensembles(members: dict[str, pd.DataFrame], spec: dict) -> dict[str, pd.DataFrame]:
     from src.evaluation.ensemble import combine_forecasts, combine_regime_aware
 
+    equal = {m: 1.0 for m in members}  # zero fitted parameters: cannot overfit validation
     return {
+        "Ensemble (mean)": combine_forecasts(members, equal, name="Ensemble (mean)"),
         "Ensemble (static)": combine_forecasts(members, spec["static"], name="Ensemble (static)"),
         "Ensemble (regime-aware)": combine_regime_aware(
             members, spec["regime"], threshold=spec["threshold"], name="Ensemble (regime-aware)"
