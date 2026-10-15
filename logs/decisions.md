@@ -4803,3 +4803,41 @@ SARIMAX's per-hour exogenous inputs become exog_1_D0 + exog_2_D-1. Ex-ante and
 shadow forecasts are selected SEPARATELY, each by validation MAE within its own
 information set; the cost of not knowing D+1 renewables is reported as R3 vs
 R3x on test. No new data source is involved.
+
+## 2026-10-15 (f) — Headroom tests: single models at their limit; combination and information are the remaining levers
+
+These tests ran on the R3 forecasts. They are diagnostic, and nothing was
+selected on test.
+
+**A. Convergence.**
+- Test MAE for the six models: LEAR w728 14.41, w1092 14.55, w364 14.64,
+  w1456 14.60, LSTM 14.48, SARIMAX 14.80, a spread of 0.39.
+- Validation spread: 2.32.
+- Error correlations between families: 0.76–0.82.
+
+**B. Combination.**
+- A plain average of the six gives test 13.35 (−7% vs the best single model).
+- The hindsight best model per day gives 11.08, and per hour 7.21
+  (unreachable).
+
+**C. Residual predictability.**
+- An LGBM fitted on the validation residuals of the average, using
+  origin-known features plus yesterday's ensemble error, changed test MAE
+  from 13.35 to 14.82 (+11%).
+- Correlation of predicted with actual residuals: 0.095.
+
+**Bias.** −2.5 to +0.7 EUR/MWh (LSTM −4.4).
+
+**Reading.** The remaining error is information-limited for single models, so
+R4 is expected to add little, apart from LightGBM, which is still running.
+Combination is not exhausted. Plan:
+docs/superpowers/plans/2026-10-15-headroom-levers.md (author approved
+"execute the ones not at the limit"). Order:
+1. Equal-weight ensemble.
+2. Extra ENTSO-E snapshot.
+3. Test D, the perfect-input ceiling. Realized inputs are used as a
+   diagnostic only and are excluded from selection.
+4. R5/R5x, with national load and residual load. R5x also drops resload_D0,
+   which contains D+1 renewables.
+5. Earlier renewables (measure the publication time first).
+6. Outages and lagged neighbour prices, gated by D.
