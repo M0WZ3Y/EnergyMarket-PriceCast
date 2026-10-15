@@ -128,7 +128,9 @@ Rolling recalibration (R3/R4) works like this:
   (LightGBM refits daily, SARIMAX and LSTM every 7 days) and the trailing
   1092-day calibration window.
 - **LEAR-LASSO** additionally averages forecasts from calibration windows of
-  56, 84, 1092 and 1456 days. This is Lago et al.'s best-performing LEAR
+  364, 728, 1092 and 1456 days (amended 2026-10-15 before any result: Lago's
+  56 and 84 are infeasible because LassoLarsIC rejects n_samples < 247
+  features, per logs/decisions.md 2026-08-20). This is Lago et al.'s best-performing LEAR
   configuration, so it is the "best accuracy" choice within the sanctioned
   model.
 - No new model is added.
