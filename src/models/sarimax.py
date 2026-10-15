@@ -67,6 +67,17 @@ class SARIMAXModel(BaseModel):
             or self._last_refit_end is None
             or (train_end - self._last_refit_end).days >= self.refit_every_n_days
         )
+        if not needs_full_refit:
+            # statsmodels' append() requires the new days to continue the
+            # fitted index without a hole. A calendar gap (a day dropped by
+            # build_features for a missing input hour) cannot be appended, so
+            # refit instead. Never triggered on gap-free data, so the frozen
+            # v1 results (no gaps in the benchmark) take the same path as before.
+            prev_end = self._results[0].model.data.row_labels.max()
+            new_days = train_days[train_days > prev_end]
+            expected = pd.date_range(prev_end + pd.Timedelta(days=1), periods=len(new_days), freq="D")
+            if len(new_days) and not new_days.equals(expected):
+                needs_full_refit = True
 
         for h_idx, hour in enumerate(HOURS):
             endog = Y.loc[train_days, f"y_{hour}"]
