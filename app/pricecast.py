@@ -52,6 +52,15 @@ from app.forecast_service import (
     ood_context,
     validate_uploaded_frame,
 )
+from app.live_service import (
+    entsoe_available,
+    fetch_recent,
+    forecast_day,
+    history_frame,
+    load_served,
+    staleness_days,
+    v2_context,
+)
 
 st.set_page_config(page_title="EnergyMarket-PriceCast", page_icon="⚡", layout="wide")
 
@@ -70,6 +79,11 @@ STRINGS = {
         "src_demo": "Cached demo (offline)",
         "src_live": "Live Energy-Charts API",
         "src_upload": "Upload CSV",
+        "src_live_entsoe": "Live ENTSO-E (v2 model, tomorrow)",
+        "v2_note": "v2 model: {rung} / {model}, refitted through {fit_end}. On the {n_days}-day 2026 "
+        "test window it scored rMAE {rmae:.3f} (MAE {mae:.2f} EUR/MWh) -- rMAE below 1 beats a weekly naive forecast.",
+        "v2_stale": "The served model is {age} days old; run scripts/refresh_live_model.py.",
+        "v2_unavailable": "Live ENTSO-E needs ENTSOE_API_TOKEN and a fitted model (scripts/refresh_live_model.py).",
         "warning": "**These forecasts are not accurate on current prices, and that is "
         "a finding, not a bug.** The model is frozen on 2017-12-31 market "
         "conditions. Evaluated on live 2026 data it scores rMAE "
@@ -128,6 +142,11 @@ STRINGS = {
         "src_demo": "داده نمایشی ذخیره‌شده (برون‌خط)",
         "src_live": "رابط برنامه‌نویسی زنده Energy-Charts",
         "src_upload": "بارگذاری فایل CSV",
+        "src_live_entsoe": "ENTSO-E زنده (مدل نسخه ۲، فردا)",
+        "v2_note": "مدل نسخه ۲: {rung} / {model}، بازآموزی‌شده تا {fit_end}. در پنجره آزمون ۲۰۲۶ ({n_days} روز) "
+        "rMAE برابر {rmae:.3f} و MAE برابر {mae:.2f} یورو/مگاوات‌ساعت به دست آورد؛ rMAE کمتر از ۱ یعنی بهتر از پیش‌بینی ساده هفتگی.",
+        "v2_stale": "مدل در حال سرویس {age} روز عمر دارد؛ scripts/refresh_live_model.py را اجرا کنید.",
+        "v2_unavailable": "منبع ENTSO-E زنده به ENTSOE_API_TOKEN و یک مدل آموزش‌دیده (scripts/refresh_live_model.py) نیاز دارد.",
         "warning": "این پیش‌بینی‌ها بر قیمت‌های جاری دقیق نیستند. مدل بر شرایط بازار تا "
         "۳۱ دسامبر ۲۰۱۷ تثبیت شده است و بر داده زنده سال ۲۰۲۶ مقدار {rMAE} آن "
         "برابر {model_rmae} است، یعنی از پیش‌بینی ساده هفتگی ضعیف‌تر عمل می‌کند. "
@@ -273,6 +292,16 @@ def _live(start: str, end: str) -> pd.DataFrame:
     return fetch_live_window(start, end)
 
 
+@st.cache_resource(show_spinner=S["spinner_model"])
+def _served():
+    return load_served()
+
+
+@st.cache_data(ttl=1800, show_spinner=S["spinner_live"])
+def _live_entsoe() -> pd.DataFrame:
+    return history_frame(fetch_recent(days_back=14))
+
+
 @st.cache_data
 def _ood() -> dict | None:
     return ood_context()
@@ -363,6 +392,14 @@ def _load_data(source: str):
         except ValueError as exc:
             return None, t("upload_bad", exc=exc)
 
+    if source == "live_entsoe":
+        if not entsoe_available():
+            return None, t("v2_unavailable")
+        try:
+            return _live_entsoe(), None
+        except Exception as exc:  # noqa: BLE001 -- message is already token-redacted
+            return None, t("api_down", exc=exc, demo=t("src_demo"))
+
     # Live
     default_target = pd.Timestamp.now('UTC').normalize().tz_localize(None)
     requested = st.sidebar.date_input(
@@ -383,12 +420,21 @@ def main() -> None:
     st.caption(t("subtitle"))
 
     source = st.sidebar.radio(
-        t("source_label"), ["demo", "live", "upload"], index=0,
+        t("source_label"), ["demo", "live", "live_entsoe", "upload"], index=0,
         format_func=lambda key: t(f"src_{key}"),
     )
     st.sidebar.divider()
 
-    _accuracy_warning()
+    v2 = source == "live_entsoe" and entsoe_available()
+    if v2:
+        served = _served()
+        ctx = v2_context(served)
+        if ctx:
+            st.info(t("v2_note", rung=served.rung, model=served.model, fit_end=served.fit_end, **ctx))
+        if staleness_days(served) > 7:
+            st.warning(t("v2_stale", age=staleness_days(served)))
+    else:
+        _accuracy_warning()
 
     frame, error = _load_data(source)
     if error:
@@ -413,7 +459,8 @@ def main() -> None:
 
     try:
         with st.spinner(t("spinner_forecast")):
-            result = forecast_for_day(frame, target, _model())
+            result = (forecast_day(frame, target, _served()) if v2
+                      else forecast_for_day(frame, target, _model()))
     except InsufficientHistory as exc:
         st.error(str(exc))
         st.caption(t("attribution", attribution=ltr(attribution())))

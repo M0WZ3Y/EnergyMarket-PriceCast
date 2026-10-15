@@ -151,3 +151,30 @@ def forecast_day(df: pd.DataFrame, target_day: pd.Timestamp, served: ServedModel
             errs.append(float((past.actual - past.forecast).mean()))
     corr = float(np.mean(errs)) if errs else 0.0
     return ForecastResult(target_day=result.target_day, forecast=result.forecast + corr, actual=result.actual)
+
+
+LADDER_TABLE = REPO_ROOT / "reports" / "tables" / "live_ladder.csv"
+
+
+def v2_context(served: ServedModel, path: Path = LADDER_TABLE) -> dict | None:
+    """Test-window rMAE of the served (rung, model) and of naive, READ from the v2 table.
+
+    Same rule as forecast_service.ood_context: a statistic shown in the UI is
+    read from the committed result, never typed. None when the table is absent.
+    """
+    if not Path(path).exists():
+        return None
+    t = pd.read_csv(path)
+    row = t[(t["rung"] == served.rung) & (t["model"] == served.model)]
+    naive = t[(t["rung"] == "R1b") & (t["model"] == "naive")]
+    if row.empty:
+        return None
+    return {"rmae": float(row["rMAE"].iloc[0]), "mae": float(row["MAE"].iloc[0]),
+            "n_days": int(row["n_days"].iloc[0]),
+            "naive_mae": float(naive["MAE"].iloc[0]) if len(naive) else float("nan")}
+
+
+def entsoe_available() -> bool:
+    import os
+
+    return bool(os.environ.get("ENTSOE_API_TOKEN")) and SERVED_JSON.exists()
