@@ -3,7 +3,13 @@
 const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 // Thesis numeral convention: integers in Persian digits, decimals Latin and LTR-isolated.
 const int = n => lang === "fa" ? String(n).replace(/\d/g, d => FA_DIGITS[d]) : String(n);
-const dec = (n, d = 2) => n == null || isNaN(n) ? "–" : `<span class="num">${Number(n).toFixed(d)}</span>`;
+const dec = (n, d = 2) => {
+  if (n == null || isNaN(n)) return "–";
+  // whole numbers follow the integer rule (Persian digits in fa); decimals stay Latin, LTR-isolated
+  if (d === 0 && lang === "fa") { const r = Math.round(n); return `<span class="num">${r < 0 ? "−" : ""}${int(Math.abs(r))}</span>`; }
+  return `<span class="num">${Number(n).toFixed(d)}</span>`;
+};
+const pct = (n, d = 1) => `<span class="num">${Number(n).toFixed(d)}%</span>`;
 const hh = h => lang === "fa" ? int(String(h).padStart(2, "0")) + ":۰۰" : String(h).padStart(2, "0") + ":00";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function dayLabel(iso) {
@@ -12,8 +18,8 @@ function dayLabel(iso) {
 }
 
 // ---- SVG line chart with crosshair tooltip -------------------------------------------
-function lineChart(el, { x, series, band, yFmt = v => v.toFixed(0), xFmt = v => v, height = 300, xTicks, yDomain }) {
-  const W = 760, H = height, m = { l: 48, r: 14, t: 10, b: 28 };
+function lineChart(el, { x, series, band, yFmt = v => v.toFixed(0), xFmt = v => v, height = 300, xTicks, yDomain, width = 760 }) {
+  const W = width, H = height, m = { l: 48, r: 14, t: 10, b: 28 };
   const vals = series.flatMap(s => s.values.filter(v => v != null));
   if (band) vals.push(...band.lo.filter(v => v != null), ...band.hi.filter(v => v != null));
   let lo = yDomain ? yDomain[0] : Math.min(...vals), hi = yDomain ? yDomain[1] : Math.max(...vals); const pad = (hi - lo) * .08 || 1; lo -= pad; hi += pad;

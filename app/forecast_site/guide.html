@@ -74,7 +74,7 @@ const T = {
     cap_track: "Forecast vs published daily baseload, from the dashboard's track record.",
     h_drivers: "What moves the price",
     p_drivers: "Compare the cheapest and the most expensive day of 2026 so far. The difference is almost entirely the weather.",
-    lowday: "Cheapest day", highday: "Most expensive day", price: "Price (EUR/MWh)", ws: "Wind + solar (MW)",
+    avg: "Daily average", lowday: "Cheapest day", highday: "Most expensive day", price: "Price (EUR/MWh)", ws: "Wind + solar (MW)",
     li_drivers: [["Wind and solar.", "They have almost no running cost, so when they are plentiful they push the expensive plants out of the auction."],
                  ["Demand.", "Working days cost more than Sundays, and the evening peak usually costs the most."],
                  ["Fuel and CO₂ prices.", "When gas plants set the price, the cost of gas and carbon allowances sets it with them. These series are licensed data, which is why this project's models do not use them."],
@@ -116,7 +116,7 @@ const T = {
     cap_track: "بار پایه روزانه پیش‌بینی‌شده در برابر منتشرشده، از سابقه عملکرد داشبورد.",
     h_drivers: "چه چیزی قیمت را جابه‌جا می‌کند؟",
     p_drivers: "ارزان‌ترین و گران‌ترین روز ۲۰۲۶ تا امروز را مقایسه کنید. تقریباً همه تفاوت از آب‌وهواست.",
-    lowday: "ارزان‌ترین روز", highday: "گران‌ترین روز", price: "قیمت (یورو/مگاوات‌ساعت)", ws: "باد + خورشید (مگاوات)",
+    avg: "میانگین روزانه", lowday: "ارزان‌ترین روز", highday: "گران‌ترین روز", price: "قیمت (یورو/مگاوات‌ساعت)", ws: "باد + خورشید (مگاوات)",
     li_drivers: [["باد و خورشید.", "هزینه بهره‌برداری‌شان تقریباً صفر است؛ وقتی فراوان باشند، نیروگاه‌های گران را از حراج بیرون می‌رانند."],
                  ["تقاضا.", "روزهای کاری گران‌تر از یکشنبه‌اند و اوج عصر معمولاً گران‌ترین بخش روز است."],
                  ["قیمت سوخت و CO₂.", "وقتی نیروگاه گازی قیمت را تعیین می‌کند، هزینه گاز و مجوز کربن هم با آن در قیمت می‌نشیند. این داده‌ها مجوزی و پولی‌اند و به همین دلیل مدل‌های این پروژه از آن‌ها استفاده نمی‌کنند."],
@@ -154,7 +154,7 @@ function render() {
       <div class="tile"><div class="label">${esc(t("s_mean"))}</div><div class="v">${dec(s.mean, 1)}</div><div class="s">EUR/MWh</div></div>
       <div class="tile"><div class="label">${esc(t("s_max"))}</div><div class="v">${dec(s.max, 0)}</div><div class="s">EUR/MWh</div></div>
       <div class="tile"><div class="label">${esc(t("s_min"))}</div><div class="v">${dec(s.min, 0)}</div><div class="s">EUR/MWh</div></div>
-      <div class="tile"><div class="label">${esc(t("s_neg"))}</div><div class="v">${int(s.negative_hours)}</div><div class="s">${dec(100 * s.negative_hours / s.hours, 1)}% · ${esc(fmtDay(s.through, { day: "numeric", month: "short" }))}</div></div>
+      <div class="tile"><div class="label">${esc(t("s_neg"))}</div><div class="v">${int(s.negative_hours)}</div><div class="s">${pct(100 * s.negative_hours / s.hours)} · ${esc(fmtDay(s.through, { day: "numeric", month: "short" }))}</div></div>
     </div>
     <h2>${esc(t("h_dayahead"))}</h2><p>${esc(t("p_dayahead1"))}</p><p>${esc(t("p_dayahead2"))}</p>
     <h2>${esc(t("h_timeline"))}</h2>
@@ -165,7 +165,7 @@ function render() {
   if (hist.length) h += `<p>${esc(t("p_track"))}</p><figure class="card">${legend([["", "var(--series-1)", T[lang].brand + " · " + (lang === "fa" ? "پیش‌بینی" : "forecast")], ["", "var(--series-2)", lang === "fa" ? "منتشرشده" : "published"]])}<div class="chart" id="g-track"></div><figcaption>${esc(t("cap_track"))}</figcaption></figure>`;
   h += `<h2>${esc(t("h_drivers"))}</h2><p>${esc(t("p_drivers"))}</p>
     <div class="pair">
-      ${["low", "high"].map(k => `<div class="card"><h3>${esc(t(k + "day"))} · ${esc(fmtDay(ex[k].day, { day: "numeric", month: "long" }))}</h3><p class="sub">${esc(t("price"))}: ${dec(ex[k].mean_price, 1)}</p><div class="chart" id="g-${k}-p"></div><p class="sub" style="margin-top:8px">${esc(t("ws"))}</p><div class="chart" id="g-${k}-w"></div></div>`).join("")}
+      ${["low", "high"].map(k => `<div class="card"><h3>${esc(t(k + "day"))} · ${esc(fmtDay(ex[k].day, { day: "numeric", month: "long" }))}</h3><p class="sub">${esc(t("avg"))} ${dec(ex[k].mean_price, 1)} EUR/MWh</p><div class="chart" id="g-${k}-p"></div><p class="sub" style="margin-top:8px">${esc(t("ws"))}</p><div class="chart" id="g-${k}-w"></div></div>`).join("")}
     </div>
     ${bullets(t("li_drivers"))}
     <p>${esc(t("p_seasons"))}</p>
@@ -191,9 +191,9 @@ function render() {
   // shared y-scales inside each small-multiple row, so the two days are comparable at a glance
   const pAll = [...ex.low.price, ...ex.high.price], wAll = [...ex.low.wind_solar, ...ex.high.wind_solar];
   for (const k of ["low", "high"]) {
-    lineChart(document.getElementById(`g-${k}-p`), { x: hours, xFmt: hh, height: 150, xTicks: [0, 6, 12, 18, 23], yDomain: [Math.min(...pAll), Math.max(...pAll)],
+    lineChart(document.getElementById(`g-${k}-p`), { x: hours, xFmt: hh, height: 150, xTicks: [0, 6, 12, 18, 23], width: 380, yDomain: [Math.min(...pAll), Math.max(...pAll)],
       series: [{ name: "EUR/MWh", values: ex[k].price, color: "var(--series-1)" }] });
-    lineChart(document.getElementById(`g-${k}-w`), { x: hours, xFmt: hh, height: 120, xTicks: [0, 6, 12, 18, 23], yDomain: [0, Math.max(...wAll)],
+    lineChart(document.getElementById(`g-${k}-w`), { x: hours, xFmt: hh, height: 120, xTicks: [0, 6, 12, 18, 23], width: 380, yDomain: [0, Math.max(...wAll)],
       yFmt: v => (lang === "fa" ? int(Math.round(v / 1000)) : (v / 1000).toFixed(0)) + "k",
       series: [{ name: "MW", values: ex[k].wind_solar, color: "var(--series-1)" }] });
   }

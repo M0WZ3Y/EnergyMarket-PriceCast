@@ -126,8 +126,8 @@ function render() {
     const band = fc.hourly[0].lo != null ? { lo: fc.hourly.map(h => h.lo), hi: fc.hourly.map(h => h.hi) } : null;
     lineChart(document.getElementById("c-main"), { x: hours, series, band, xFmt: hh, height: 300, xTicks: [0, 3, 6, 9, 12, 15, 18, 21, 23] });
     const k = v => lang === "fa" ? int(Math.round(v / 1000)) + "k" : (v / 1000).toFixed(0) + "k";
-    lineChart(document.getElementById("c-load"), { x: hours, series: [{ name: "MW", values: fc.inputs.load_mw, color: "var(--series-1)" }], xFmt: hh, yFmt: k, height: 180, xTicks: [0, 6, 12, 18, 23] });
-    lineChart(document.getElementById("c-ws"), { x: hours, series: [{ name: "MW", values: fc.inputs.wind_solar_mw, color: "var(--series-1)" }], xFmt: hh, yFmt: k, height: 180, xTicks: [0, 6, 12, 18, 23] });
+    lineChart(document.getElementById("c-load"), { x: hours, series: [{ name: "MW", values: fc.inputs.load_mw, color: "var(--series-1)" }], xFmt: hh, yFmt: k, height: 180, width: 520, xTicks: [0, 6, 12, 18, 23] });
+    lineChart(document.getElementById("c-ws"), { x: hours, series: [{ name: "MW", values: fc.inputs.wind_solar_mw, color: "var(--series-1)" }], xFmt: hh, yFmt: k, height: 180, width: 520, xTicks: [0, 6, 12, 18, 23] });
     document.getElementById("csv").onclick = () => {
       const rows = [["hour", "forecast_eur_mwh", "lo", "hi"], ...fc.hourly.map(h => [h.hour, h.forecast, h.lo, h.hi])];
       const a = document.createElement("a");
