@@ -1,0 +1,219 @@
+"""Offline tests for src/data/entsoe.py — no network, no token.
+
+The XML fixtures are handwritten in the Transparency Platform's document
+shape (namespace, TimeSeries > Period > Point), so the parser is pinned to
+the real format without recording a response that would carry a token.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import pytest
+import requests
+
+from src.data.entsoe import (
+    AMPRION,
+    DE_AT_LU,
+    DE_LU,
+    EntsoeFetchError,
+    EntsoeLoader,
+    parse_timeseries,
+    redact,
+    utc_to_local_hourly,
+)
+
+NS = "urn:iec62325.351:tc57wg16:451-6:generationloaddocument:3:0"
+FAKE_TOKEN = "12345678-abcd-4ef0-9876-0123456789ab"
+
+
+def _doc(series: list[tuple[str | None, str, str, str, list[tuple[int, float]]]],
+         curve: str = "A01", qty_tag: str = "quantity") -> str:
+    """series: (psrType, resolution, start, end, [(position, value), ...])."""
+    parts = [f'<?xml version="1.0" encoding="UTF-8"?><GL_MarketDocument xmlns="{NS}">']
+    for psr, res, start, end, points in series:
+        psr_xml = f"<MktPSRType><psrType>{psr}</psrType></MktPSRType>" if psr else ""
+        pts = "".join(
+            f"<Point><position>{p}</position><{qty_tag}>{v}</{qty_tag}></Point>" for p, v in points
+        )
+        parts.append(
+            f"<TimeSeries><curveType>{curve}</curveType>{psr_xml}<Period>"
+            f"<timeInterval><start>{start}</start><end>{end}</end></timeInterval>"
+            f"<resolution>{res}</resolution>{pts}</Period></TimeSeries>"
+        )
+    parts.append("</GL_MarketDocument>")
+    return "".join(parts)
+
+
+ACK = (
+    '<?xml version="1.0" encoding="UTF-8"?>'
+    '<Acknowledgement_MarketDocument xmlns="urn:iec62325.351:tc57wg16:451-1:acknowledgementdocument:7:0">'
+    "<Reason><code>999</code><text>No matching data found for Data item ...</text></Reason>"
+    "</Acknowledgement_MarketDocument>"
+)
+
+
+# -- parsing ---------------------------------------------------------------
+def test_parse_basic_pt15m():
+    xml = _doc([(None, "PT15M", "2026-01-05T00:00Z", "2026-01-05T01:00Z",
+                 [(1, 10.0), (2, 20.0), (3, 30.0), (4, 40.0)])])
+    long = parse_timeseries(xml)
+    assert list(long["value"]) == [10.0, 20.0, 30.0, 40.0]
+    assert long["timestamp"].iloc[1] == pd.Timestamp("2026-01-05T00:15Z")
+    assert set(long["res_minutes"]) == {15}
+
+
+def test_parse_a03_forward_fills_skipped_positions():
+    # A03 "variable sized block": position 2 and 3 omitted = repeat position 1
+    xml = _doc([(None, "PT15M", "2026-01-05T00:00Z", "2026-01-05T01:00Z",
+                 [(1, 10.0), (4, 40.0)])], curve="A03", qty_tag="price.amount")
+    long = parse_timeseries(xml)
+    assert list(long["value"]) == [10.0, 10.0, 10.0, 40.0]
+
+
+def test_parse_keeps_psr_types_apart():
+    xml = _doc([
+        ("B16", "PT60M", "2026-01-05T00:00Z", "2026-01-05T02:00Z", [(1, 1.0), (2, 2.0)]),
+        ("B19", "PT60M", "2026-01-05T00:00Z", "2026-01-05T02:00Z", [(1, 5.0), (2, 6.0)]),
+    ])
+    long = parse_timeseries(xml)
+    assert sorted(long["psr"].unique()) == ["B16", "B19"]
+    assert long.loc[long.psr == "B19", "value"].tolist() == [5.0, 6.0]
+
+
+def test_no_matching_data_is_empty_not_error():
+    long = parse_timeseries(ACK)
+    assert long.empty
+    assert list(long.columns) == ["psr", "res_minutes", "timestamp", "value"]
+
+
+def test_other_acknowledgement_raises():
+    bad = ACK.replace("No matching data found", "Authentication failed")
+    with pytest.raises(EntsoeFetchError):
+        parse_timeseries(bad)
+
+
+# -- UTC -> local hourly -----------------------------------------------------
+def _long_from(index_utc: pd.DatetimeIndex, values, res=60) -> pd.DataFrame:
+    return pd.DataFrame({"psr": "-", "res_minutes": res, "timestamp": index_utc,
+                         "value": np.asarray(values, dtype=float)})
+
+
+def test_quarter_hours_average_and_incomplete_hour_is_nan():
+    idx = pd.date_range("2026-01-05 23:00", periods=8, freq="15min", tz="UTC")  # 00:00-02:00 Berlin
+    vals = [1, 2, 3, 4, 10, 20, 30, 40]
+    long = _long_from(idx, vals, res=15).drop(index=6)  # one quarter-hour missing in hour 2
+    s = utc_to_local_hourly(long, fill="interpolate")
+    assert s.loc["2026-01-06 00:00"] == pytest.approx(2.5)
+    assert np.isnan(s.loc["2026-01-06 01:00"])
+
+
+def test_spring_dst_day_has_24_hours_interpolated():
+    # 2015-03-29: local 02:00 does not exist
+    idx = pd.date_range("2015-03-28 23:00", "2015-03-29 21:00", freq="h", tz="UTC")
+    long = _long_from(idx, np.arange(len(idx)) * 1.0)
+    s = utc_to_local_hourly(long, fill="interpolate")
+    day = s.loc["2015-03-29"]
+    assert len(day) == 24
+    assert day.loc["2015-03-29 02:00"] == pytest.approx((day.loc["2015-03-29 01:00"] + day.loc["2015-03-29 03:00"]) / 2)
+
+
+def test_spring_dst_ffill_mode_repeats_previous_hour():
+    idx = pd.date_range("2015-03-28 23:00", "2015-03-29 21:00", freq="h", tz="UTC")
+    long = _long_from(idx, np.arange(len(idx)) * 1.0)
+    s = utc_to_local_hourly(long, fill="ffill")
+    assert s.loc["2015-03-29 02:00"] == s.loc["2015-03-29 01:00"]
+
+
+def test_autumn_dst_day_collapses_to_24_by_mean():
+    # 2015-10-25: local 02:00 occurs twice (00:00Z and 01:00Z)
+    idx = pd.date_range("2015-10-24 22:00", "2015-10-25 22:00", freq="h", tz="UTC")
+    vals = np.arange(len(idx)) * 1.0
+    s = utc_to_local_hourly(_long_from(idx, vals), fill="interpolate")
+    day = s.loc["2015-10-25"]
+    assert len(day) == 24
+    assert day.loc["2015-10-25 02:00"] == pytest.approx((vals[2] + vals[3]) / 2)
+
+
+def test_non_dst_gap_stays_nan():
+    idx = pd.date_range("2026-01-05 23:00", periods=24, freq="h", tz="UTC").delete(5)
+    s = utc_to_local_hourly(_long_from(idx, np.ones(23)), fill="interpolate")
+    assert s.isna().sum() == 1
+
+
+# -- redaction -----------------------------------------------------------------
+def test_redact_scrubs_uuid_and_explicit_token():
+    msg = f"https://x/api?securityToken={FAKE_TOKEN}&a=1"
+    assert FAKE_TOKEN not in redact(msg)
+    assert "secret-abc" not in redact("t=secret-abc", token="secret-abc")
+
+
+class _ExplodingClient:
+    configured = True
+    _token = FAKE_TOKEN
+
+    def query(self, params):
+        raise requests.ConnectionError(
+            f"Max retries exceeded with url: /api?securityToken={FAKE_TOKEN}"
+        )
+
+
+def test_network_error_is_redacted_and_not_chained():
+    loader = EntsoeLoader(client=_ExplodingClient())
+    with pytest.raises(EntsoeFetchError) as info:
+        loader.fetch_load_forecast("2026-01-05", "2026-01-06")
+    assert FAKE_TOKEN not in str(info.value)
+    # `from None`: the original exception (whose text holds the URL) must
+    # not ride along as __cause__/__context__ into a printed traceback.
+    assert info.value.__cause__ is None
+    assert info.value.__suppress_context__ is True
+
+
+# -- loader assembly ---------------------------------------------------------------
+class _FakeClient:
+    """Serves one synthetic day per documentType, recording requested domains."""
+
+    configured = True
+    _token = FAKE_TOKEN
+
+    def __init__(self):
+        self.calls = []
+
+    def query(self, params):
+        self.calls.append(params)
+        start = "2026-01-04T23:00Z"
+        end = "2026-01-05T23:00Z"
+        pts = [(i + 1, float(i)) for i in range(24)]
+        doc = params["documentType"]
+        if doc == "A44":
+            return _doc([(None, "PT60M", start, end, pts)], qty_tag="price.amount")
+        if doc == "A65":
+            return _doc([(None, "PT60M", start, end, [(p, v + 100) for p, v in pts])])
+        if doc == "A69":
+            return _doc([
+                ("B16", "PT60M", start, end, pts),
+                ("B18", "PT60M", start, end, pts),
+                ("B19", "PT60M", start, end, pts),
+            ])
+        raise AssertionError(doc)
+
+
+def test_fetch_exog_schema_and_domains():
+    client = _FakeClient()
+    df = EntsoeLoader(client=client).fetch_exog("2026-01-05", "2026-01-05")
+    assert list(df.columns) == ["price", "exog_1", "exog_2"]
+    assert len(df) == 24 and df.index.tz is None
+    assert df["exog_2"].iloc[3] == pytest.approx(9.0)  # 3 psr x 3.0
+    assert df["exog_1"].iloc[0] == pytest.approx(100.0)
+    a65 = [c for c in client.calls if c["documentType"] == "A65"][0]
+    assert a65["outBiddingZone_Domain"] == AMPRION
+    a44 = [c for c in client.calls if c["documentType"] == "A44"][0]
+    assert a44["in_Domain"] == DE_LU
+
+
+def test_price_domain_switches_at_bidding_zone_split():
+    client = _FakeClient()
+    loader = EntsoeLoader(client=client)
+    loader.fetch_prices("2018-09-29", "2018-10-02")
+    domains = {c["in_Domain"] for c in client.calls}
+    assert domains == {DE_AT_LU, DE_LU}
