@@ -40,5 +40,19 @@
     "sha256": "06aff1a2a083fc90e79a37eeff2c708670f9e8697242c12dc41ddcad84818155",
     "source": "ENTSO-E Transparency Platform",
     "url": "https://web-api.tp.entsoe.eu/api"
+  },
+  "entsoe_extra_2019_2026": {
+    "date_end": "2026-09-30 23:00:00",
+    "date_start": "2019-01-01 00:00:00",
+    "fetched_at_utc": "2026-10-15T20:22:06Z",
+    "filename": "entsoe_extra_2019_2026.csv",
+    "key": "entsoe_extra_2019_2026",
+    "licence": "ENTSO-E Transparency Platform terms of use (attribution required)",
+    "n_cols": 4,
+    "n_rows": 67920,
+    "notes": "load_fc_national A65/A01 10Y1001A1001A82H (legal R5 input); load_act_* A65/A16 and ws_act A75/A16 B16+B18+B19 10Y1001A1001A82H are REALIZED values: diagnostic (test D) only.",
+    "sha256": "1dba55715bf0b31396a98cddb691c1e4f2864803c203d531918ec29b854a6759",
+    "source": "ENTSO-E Transparency Platform",
+    "url": "https://web-api.tp.entsoe.eu/api"
   }
 }
