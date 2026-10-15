@@ -74,3 +74,12 @@ def test_recent_hours_span_three_days_before_target():
     rec = DR.recent_hours(df, pd.Timestamp("2026-10-16"), days=3)
     assert len(rec) == 72
     assert rec[0]["ts"] == "2026-10-13 00:00" and rec[-1]["ts"] == "2026-10-15 23:00"
+
+
+def test_model_never_forecasts_a_day_it_was_trained_on():
+    from app.live_service import ServedModel
+
+    idx = pd.date_range("2026-10-01", "2026-10-16 23:00", freq="h")
+    df = pd.DataFrame({"price": 100.0, "exog_1": 1.0, "exog_2": 1.0}, index=idx)
+    trained_through_target = ServedModel(rung="R3x", model="X", kind="single", members={}, fit_end="2026-10-16", variant="exante")
+    assert DR.issue_forecast(df, trained_through_target, pd.Timestamp("2026-10-16"), provisional=True) is None

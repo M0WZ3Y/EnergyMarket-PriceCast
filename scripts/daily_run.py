@@ -39,6 +39,8 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from app.live_service import (  # noqa: E402
     STALE_AFTER_DAYS,
+    VARIANTS,
+    variant_dir,
     fetch_recent,
     forecast_day,
     history_frame,
@@ -127,8 +129,15 @@ def write_once(path: Path, payload: dict) -> bool:
 
 
 def issue_forecast(df: pd.DataFrame, served, target: pd.Timestamp, provisional: bool) -> dict | None:
+    """None until the variant's inputs exist: ex-ante needs only D+1 load (A65);
+    shadow also needs D+1 wind+solar (A69, published around 18:15 on D-1)."""
+    if served.fit_end and pd.Timestamp(served.fit_end) >= pd.Timestamp(target).normalize():
+        # LEAKAGE GUARD: a model trained on the target day's prices cannot forecast it.
+        print(f"  refusing {served.variant}: model fitted through {served.fit_end}, target {pd.Timestamp(target).date()}")
+        return None
     day = _day(df, target)
-    if len(day) < 24 or day[["exog_1", "exog_2"]].isna().any().any():
+    needed = ["exog_1"] if served.variant == "exante" else ["exog_1", "exog_2"]
+    if len(day) < 24 or day[needed].isna().any().any():
         return None
     result = forecast_day(df, target, served)
     fc = result.forecast.to_numpy(dtype=float)
@@ -139,6 +148,7 @@ def issue_forecast(df: pd.DataFrame, served, target: pd.Timestamp, provisional: 
         "generated_at": generated.strftime("%Y-%m-%d %H:%M %Z"),
         "status": forecast_status(generated, target),
         "provisional": provisional,
+        "variant": served.variant,
         "model": {"rung": served.rung, "name": served.model, "fit_end": served.fit_end},
         "hourly": [
             {"hour": h, "forecast": round(float(fc[h]), 2),
@@ -149,7 +159,7 @@ def issue_forecast(df: pd.DataFrame, served, target: pd.Timestamp, provisional: 
         "summary": summarise(fc),
         "opportunities": opportunities(fc),
         "inputs": {"load_mw": [round(float(x), 1) for x in day["exog_1"]],
-                   "wind_solar_mw": [round(float(x), 1) for x in day["exog_2"]]},
+                   "wind_solar_mw": [None if pd.isna(x) else round(float(x), 1) for x in day["exog_2"]]},
     }
 
 
@@ -161,7 +171,8 @@ def score_row(fc: dict, df: pd.DataFrame, source: str) -> dict | None:
         return None
     a = actual.to_numpy(dtype=float)
     f = np.array([h["forecast"] for h in fc["hourly"]])
-    row = {"day": fc["target_day"], "source": source, "status": fc.get("status", "backtest"),
+    row = {"day": fc["target_day"], "variant": fc.get("variant", "shadow"), "source": source,
+           "status": fc.get("status", "backtest"),
            "forecast_baseload": round(float(f.mean()), 2), "actual_baseload": round(float(a.mean()), 2),
            "mae": round(float(np.abs(a - f).mean()), 3), "actual": [round(float(x), 2) for x in a]}
     if len(last_week) == 24 and not last_week.isna().any():
@@ -169,14 +180,20 @@ def score_row(fc: dict, df: pd.DataFrame, source: str) -> dict | None:
     return row
 
 
+def hkey(day: str, variant: str) -> str:
+    return f"{day}|{variant}"
+
+
 def load_history() -> dict:
     p = DATA / "history.json"
-    return {r["day"]: r for r in json.loads(p.read_text())} if p.exists() else {}
+    if not p.exists():
+        return {}
+    return {hkey(r["day"], r.get("variant", "shadow")): r for r in json.loads(p.read_text())}
 
 
 def save_history(rows: dict) -> None:
     DATA.mkdir(parents=True, exist_ok=True)
-    out = sorted(rows.values(), key=lambda r: r["day"])
+    out = sorted(rows.values(), key=lambda r: (r["day"], r.get("variant", "shadow")))
     (DATA / "history.json").write_text(json.dumps(out, indent=1))
 
 
@@ -189,30 +206,47 @@ def backfill(served, df: pd.DataFrame, rows: dict) -> int:
     n = 0
     for day, g in f.groupby("origin"):
         key = str(pd.Timestamp(day).date())
-        if key in rows and rows[key]["source"] == "live":
+        if rows.get(hkey(key, served.variant), {}).get("source") == "live":
             continue
-        fc = {"target_day": key, "status": "backtest",
+        fc = {"target_day": key, "status": "backtest", "variant": served.variant,
               "hourly": [{"forecast": float(x)} for x in g.sort_values("hour")["y_pred"]]}
         r = score_row(fc, df, "backtest")
         if r:
-            rows[key] = r
+            rows[hkey(key, served.variant)] = r
             n += 1
     return n
+
+
+def forecast_path(day, variant: str) -> Path:
+    return FORECASTS / f"{day}.{variant}.json"
+
+
+def migrate_legacy_forecasts() -> None:
+    """Pre-variant files (YYYY-MM-DD.json) were all shadow: renamed, never rewritten."""
+    for p in FORECASTS.glob("????-??-??.json"):
+        dest = forecast_path(p.stem, "shadow")
+        if not dest.exists():
+            p.rename(dest)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", type=pd.Timestamp, default=None)
     ap.add_argument("--offline", action="store_true")
-    ap.add_argument("--backfill", action="store_true", help="add the served model's 2026 backtest to the track record")
+    ap.add_argument("--backfill", action="store_true", help="add each served model's 2026 backtest to the track record")
     args = ap.parse_args()
     target = (now_local().tz_localize(None).normalize() + pd.Timedelta(days=1)) if args.target is None else args.target.normalize()
 
-    served = load_served()
-    meta = json.loads((REPO_ROOT / "models" / "live" / "served.json").read_text())
-    provisional = bool(meta.get("provisional"))
-    recent = None
-    errors = []
+    served = {}
+    for v in VARIANTS:
+        try:
+            served[v] = load_served(variant=v)
+        except FileNotFoundError:
+            pass
+    if not served:
+        raise SystemExit("no served model; run scripts/refresh_live_model.py --variant exante|shadow")
+
+    recent, errors = None, []
     if not args.offline:
         try:
             recent = fetch_recent(days_back=10, through=target)
@@ -222,40 +256,51 @@ def main() -> int:
 
     rows = load_history()
     if args.backfill:
-        print(f"backfilled {backfill(served, df, rows)} backtest days")
+        for v, m in served.items():
+            print(f"backfilled {backfill(m, df, rows)} {v} backtest days")
 
     # 1. score issued forecasts whose prices are now known
+    FORECASTS.mkdir(parents=True, exist_ok=True)
+    migrate_legacy_forecasts()
     for p in sorted(FORECASTS.glob("*.json")):
         fc = json.loads(p.read_text())
-        if fc["target_day"] in rows and rows[fc["target_day"]]["source"] == "live":
+        k = hkey(fc["target_day"], fc.get("variant", "shadow"))
+        if rows.get(k, {}).get("source") == "live":
             continue
         r = score_row(fc, df, "live")
         if r:
-            rows[fc["target_day"]] = r
-            print(f"scored {fc['target_day']}: MAE {r['mae']:.2f}")
+            rows[k] = r
+            print(f"scored {fc['target_day']} {fc.get('variant', 'shadow')}: MAE {r['mae']:.2f}")
     save_history(rows)
 
-    # 2-3. forecast the target day (write-once)
-    path = FORECASTS / f"{target.date()}.json"
-    fc = json.loads(path.read_text()) if path.exists() else issue_forecast(df, served, target, provisional)
-    if fc and write_once(path, fc):
-        print(f"issued {fc['status']} forecast for {target.date()}: baseload {fc['summary']['baseload']:.2f} EUR/MWh")
+    # 2-3. forecast the target day, each variant write-once
+    issued = {}
+    for v, m in served.items():
+        path = forecast_path(target.date(), v)
+        meta = json.loads((variant_dir(v) / "served.json").read_text())
+        fc = json.loads(path.read_text()) if path.exists() else issue_forecast(df, m, target, bool(meta.get("provisional")))
+        if fc and write_once(path, fc):
+            print(f"issued {v} ({fc['status']}) forecast for {target.date()}: baseload {fc['summary']['baseload']:.2f} EUR/MWh")
+        issued[v] = fc
 
+    # the headline is the forecast one could have acted on: ex-ante when it exists
+    primary = issued.get("exante") or issued.get("shadow")
+    primary_model = served["exante"] if issued.get("exante") else served.get("shadow", next(iter(served.values())))
     yesterday_actual = _day(df, target - pd.Timedelta(days=1))["price"]
     target_actual = _day(df, target)["price"]
     latest = {
         "generated_at": now_local().strftime("%Y-%m-%d %H:%M %Z"),
         "target_day": str(target.date()),
-        "forecast": fc,
-        "pending_reason": None if fc else "Tomorrow's wind+solar (A69) or load (A65) forecast is not published yet; "
-                                          "ENTSO-E only requires A69 by 18:00 the day before delivery.",
-        "stale": staleness_days(served) > STALE_AFTER_DAYS,
-        "model_age_days": staleness_days(served),
+        "forecast": primary,
+        "forecasts": issued,
+        "pending_reason": None if primary else "Tomorrow's load forecast (A65) is not published yet.",
+        "stale": staleness_days(primary_model) > STALE_AFTER_DAYS,
+        "model_age_days": staleness_days(primary_model),
         "recent": recent_hours(df, target, days=3),
         "yesterday_actual": [round(float(x), 2) for x in yesterday_actual] if yesterday_actual.notna().sum() == 24 else None,
         "target_actual": [round(float(x), 2) for x in target_actual] if target_actual.notna().sum() == 24 else None,
-        "accuracy": v2_context(served),
-        "history": sorted(rows.values(), key=lambda r: r["day"])[-60:],
+        "accuracy": v2_context(primary_model),
+        "history": sorted(rows.values(), key=lambda r: (r["day"], r.get("variant", "shadow")))[-120:],
         "errors": errors,
         "attribution": "Data: ENTSO-E Transparency Platform (transparency.entsoe.eu)",
     }

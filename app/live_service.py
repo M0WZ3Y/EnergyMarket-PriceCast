@@ -26,7 +26,18 @@ import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LIVE_MODEL_DIR = REPO_ROOT / "models" / "live"
-SERVED_JSON = LIVE_MODEL_DIR / "served.json"
+SERVED_JSON = LIVE_MODEL_DIR / "served.json"  # legacy single-variant location (shadow)
+VARIANTS = ("exante", "shadow")
+
+
+def variant_dir(variant: str, root: Path = LIVE_MODEL_DIR) -> Path:
+    """models/live/<variant>/; a legacy models/live/served.json counts as shadow."""
+    if variant not in VARIANTS:
+        raise ValueError(f"variant must be one of {VARIANTS}, got {variant!r}")
+    d = Path(root) / variant
+    if variant == "shadow" and not (d / "served.json").exists() and (Path(root) / "served.json").exists():
+        return Path(root)
+    return d
 LIVE_CACHE = REPO_ROOT / "data" / "live_cache" / "entsoe_recent.csv"
 SNAPSHOT = REPO_ROOT / "data" / "raw" / "live_v2" / "entsoe_de_2019_2026.csv"
 STALE_AFTER_DAYS = 7
@@ -50,6 +61,7 @@ class ServedModel:
     bias_window: int | None = None
     fit_end: str = ""
     fitted_at: str = ""
+    variant: str = "shadow"  # "exante": no D+1 wind/solar input (decision 2026-10-15 e)
 
     def _member_pred(self, name: str, X: pd.DataFrame) -> np.ndarray:
         preds = [m.predict(X).to_numpy(dtype=float) for m in self.members[name]]
@@ -58,6 +70,10 @@ class ServedModel:
     def predict(self, X: pd.DataFrame) -> pd.DataFrame:
         if len(X) != 1:
             raise ValueError(f"ServedModel.predict expects one target-day row, got {len(X)}")
+        if self.variant == "exante":
+            from src.evaluation.live_ladder import exante
+
+            X = exante(X)
         if self.kind == "single":
             out = self._member_pred(self.model, X)
         else:
@@ -71,7 +87,8 @@ class ServedModel:
         return pd.DataFrame(np.asarray(out).reshape(1, 24), index=X.index, columns=Y_COLUMNS)
 
 
-def load_served(path: Path = LIVE_MODEL_DIR) -> ServedModel:
+def load_served(path: Path | None = None, variant: str = "shadow") -> ServedModel:
+    path = variant_dir(variant) if path is None else Path(path)
     meta_path = Path(path) / "served.json"
     if not meta_path.exists():
         raise FileNotFoundError(
@@ -93,6 +110,7 @@ def load_served(path: Path = LIVE_MODEL_DIR) -> ServedModel:
         rung=meta["rung"], model=meta["model"], members=members, kind=meta["kind"],
         weights=meta.get("weights", {}), threshold=meta.get("threshold"),
         bias_window=meta.get("bias_window"), fit_end=meta["fit_end"], fitted_at=meta["fitted_at"],
+        variant=meta.get("variant", "shadow"),
     )
 
 
@@ -135,6 +153,14 @@ def forecast_day(df: pd.DataFrame, target_day: pd.Timestamp, served: ServedModel
     """forecast_for_day with the served model, plus R2's causal bias correction if served."""
     from app.forecast_service import ForecastResult, forecast_for_day
 
+    if served.variant == "exante":
+        # The ex-ante model never reads D+1 wind/solar (ServedModel.predict drops
+        # the column block), but build_features drops a row with any NaN, so an
+        # unpublished A69 is filled with a placeholder. tests/test_live_serving.py
+        # checks that the placeholder value cannot change the forecast.
+        df = df.copy()
+        day_rows = df.index.normalize() == pd.Timestamp(target_day).normalize()
+        df.loc[day_rows, "exog_2"] = df.loc[day_rows, "exog_2"].fillna(0.0)
     result = forecast_for_day(df, target_day, served)
     if not served.bias_window:
         return result
@@ -177,4 +203,5 @@ def v2_context(served: ServedModel, path: Path = LADDER_TABLE) -> dict | None:
 def entsoe_available() -> bool:
     import os
 
-    return bool(os.environ.get("ENTSOE_API_TOKEN")) and SERVED_JSON.exists()
+    return bool(os.environ.get("ENTSOE_API_TOKEN")) and any(
+        (variant_dir(v) / "served.json").exists() for v in VARIANTS)

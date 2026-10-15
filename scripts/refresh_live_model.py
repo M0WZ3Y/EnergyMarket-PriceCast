@@ -24,7 +24,7 @@ import pandas as pd
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-from app.live_service import LIVE_MODEL_DIR, fetch_recent, history_frame, member_dir  # noqa: E402
+from app.live_service import fetch_recent, history_frame, member_dir  # noqa: E402
 from src.evaluation import live_ladder as LL  # noqa: E402
 from src.evaluation.walk_forward import load_evaluation_config  # noqa: E402
 from src.features.pipeline import build_features  # noqa: E402
@@ -37,9 +37,9 @@ CLASSES = {"naive": (NaiveModel, "naive"), "SARIMAX": (SARIMAXModel, "sarimax"),
            "LSTM": (LSTMModel, "lstm")}
 
 
-def plan(selection: dict) -> dict:
+def plan(selection: dict, variant: str = "shadow") -> dict:
     """What to fit: members, windows, weights, threshold, bias window."""
-    served = selection["served"]
+    served = selection["served_exante" if variant == "exante" else "served"]
     rung, model = served["rung"], served["model"]
     if rung in ("R1b", "R2"):
         raise SystemExit(
@@ -57,10 +57,12 @@ def plan(selection: dict) -> dict:
     return {"rung": rung, "model": model, "kind": kind, "names": names, "weights": weights, "threshold": threshold}
 
 
-def fit_member(name: str, rung: str, X, Y, last_day, window: int | None):
+def fit_member(name: str, rung: str, X, Y, last_day, window: int | None, variant: str = "shadow"):
     cls, key = CLASSES[name]
     cfg = copy.deepcopy(load_models_config()[key])
-    if rung == "R4" and name in ("LightGBM", "LSTM"):
+    if variant == "exante" and name == "SARIMAX":
+        cfg["exog_columns_prefix"] = list(LL.EXANTE_SARIMAX_EXOG)
+    if rung.rstrip("x") == "R4" and name in ("LightGBM", "LSTM"):
         cfg["tuned_params_file"] = str(LIVE_TUNED / f"{key}_params.yaml")
     calib = window or int(load_evaluation_config()["walk_forward"]["calibration_window_days"])
     if window is not None:
@@ -75,27 +77,34 @@ def fit_member(name: str, rung: str, X, Y, last_day, window: int | None):
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", action="store_true", help="skip the live fetch; use snapshot + cache only")
+    ap.add_argument("--variant", choices=["exante", "shadow"], default="shadow",
+                    help="exante: no D+1 wind/solar input, can run before the noon auction")
     ap.add_argument("--provisional", choices=list(CLASSES),
                     help="serve this model with the R3 protocol BEFORE selection.json exists; "
                          "labelled provisional everywhere it is shown")
     args = ap.parse_args()
 
+    rung0 = "R3x" if args.variant == "exante" else "R3"
     if args.provisional:
-        selection = {"served": {"rung": "R3", "model": args.provisional, "val_mae": None}}
-        p = {"rung": "R3", "model": args.provisional, "kind": "single", "names": [args.provisional],
+        selection = {"served": {"rung": rung0, "model": args.provisional, "val_mae": None}}
+        selection["served_exante"] = selection["served"]
+        p = {"rung": rung0, "model": args.provisional, "kind": "single", "names": [args.provisional],
              "weights": {}, "threshold": None}
     else:
         selection = json.loads(SELECTION.read_text())
-        p = plan(selection)
+        p = plan(selection, args.variant)
     print(f"serving {p['rung']} / {p['model']} ({p['kind']})")
     if not args.offline:
         fetch_recent(days_back=21)
     df = history_frame()
     X, Y = build_features(df)
+    if args.variant == "exante":
+        X = LL.exante(X)
     last_day = Y.index.max()  # last day whose 24 prices are all known
     print(f"history through {df.index.max()}, last complete price day {last_day.date()}")
 
-    tmp = LIVE_MODEL_DIR.with_name("live.tmp")
+    out_dir = REPO_ROOT / "models" / "live" / args.variant
+    tmp = out_dir.with_name(f"{args.variant}.tmp")
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir(parents=True)
     member_dirs = {}
@@ -103,19 +112,20 @@ def main() -> None:
         windows = list(LL.LEAR_WINDOWS) if name == "LEAR-LASSO" else [None]
         member_dirs[name] = []
         for w in windows:
-            m = fit_member(name, p["rung"], X, Y, last_day, w)
+            m = fit_member(name, p["rung"], X, Y, last_day, w, args.variant)
             d = member_dir(name, w)
             m.save(tmp / d)
             member_dirs[name].append(d)
     meta = {**{k: p[k] for k in ("rung", "model", "kind", "weights", "threshold")},
             "member_dirs": member_dirs, "fit_end": str(last_day.date()),
             "fitted_at": pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%MZ"),
-            "selection_val_mae": selection["served"]["val_mae"],
+            "selection_val_mae": selection["served_exante" if args.variant == "exante" else "served"]["val_mae"],
+            "variant": args.variant,
             "provisional": bool(args.provisional)}
     (tmp / "served.json").write_text(json.dumps(meta, indent=2))
-    shutil.rmtree(LIVE_MODEL_DIR, ignore_errors=True)
-    tmp.rename(LIVE_MODEL_DIR)
-    print(f"wrote {LIVE_MODEL_DIR}")
+    shutil.rmtree(out_dir, ignore_errors=True)
+    tmp.rename(out_dir)
+    print(f"wrote {out_dir}")
 
 
 if __name__ == "__main__":

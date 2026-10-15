@@ -27,7 +27,8 @@ const T = {
     title: "PriceCast Daily", guide: "How it works", loading: "Loading forecast…", berlin: "Berlin",
     mainTitle: "Day-ahead price: last 3 days and tomorrow", updated: "Updated", tomorrow: "Tomorrow",
     viewChart: "Chart", viewTable: "Table", csv: "CSV",
-    fc: "Forecast", band: "80% band", actual: "Published price", eur: "EUR/MWh",
+    fc: "Forecast", fcEx: "Ex-ante forecast", fcSh: "Shadow forecast", band: "80% band",
+    shadowLine: "Shadow model, with tomorrow's wind/solar: {v} EUR/MWh", variantEx: "ex-ante model (no D+1 wind/solar)", variantSh: "shadow model", actual: "Published price", eur: "EUR/MWh",
     now: "Now", vs24: "{p} vs last 24-h average", low: "Today's low", high: "Today's high",
     tmr: "Tomorrow's baseload", peak: "Peak 08–20h", offpeak: "Off-peak",
     opp: "Tomorrow's opportunities", cheapestHour: "Cheapest hour", best2: "Best 2-h window", best4: "Best 4-h window", worst2: "Most expensive 2-h", spread: "2-h spread (cheap → dear)",
@@ -35,7 +36,7 @@ const T = {
     pendingNote: "Tomorrow's forecast appears once its inputs are published.",
     negative: "Negative prices forecast at", load: "Amprion load forecast (MW)", ws: "Wind + solar forecast, DE-LU (MW)",
     track: "Track record", trackSub: "Daily baseload: forecast vs published. Backtest = 2026 test window; live = issued by this dashboard.",
-    mae: "Model MAE", naive: "Same-hour-last-week MAE", skill: "Error vs naive", days: "days", better: "below 1 = better than naive",
+    mae: "Model MAE", naive: "Same-hour-last-week MAE", skill: "Error vs naive", days: "days", better: "below 1 = better than naive", needDays: "needs at least 7 scored days",
     hour: "Hour", lo: "Low", hi: "High", model: "Model", fitted: "fitted through", ageDays: "days old", generated: "Generated",
     accuracy: "On the {n}-day 2026 test window this model scored rMAE {r} (MAE {m} EUR/MWh).",
     howRead: "Ex-ante forecasts are made before the 12:00 CET auction; shadow forecasts after it (the official wind/solar input is only due by 18:00), so they test the model but could not have been traded on.",
@@ -45,7 +46,8 @@ const T = {
     title: "پرایس‌کست روزانه", guide: "چطور کار می‌کند", loading: "در حال بارگذاری پیش‌بینی…", berlin: "برلین",
     mainTitle: "قیمت روز-پیش: سه روز گذشته و فردا", updated: "به‌روزرسانی", tomorrow: "فردا",
     viewChart: "نمودار", viewTable: "جدول", csv: "CSV",
-    fc: "پیش‌بینی", band: "باند ۸۰٪", actual: "قیمت منتشرشده", eur: "یورو/مگاوات‌ساعت",
+    fc: "پیش‌بینی", fcEx: "پیش‌بینی پیشینی", fcSh: "پیش‌بینی سایه", band: "باند ۸۰٪",
+    shadowLine: "مدل سایه، با باد/خورشید فردا: {v} یورو/مگاوات‌ساعت", variantEx: "مدل پیشینی (بدون باد/خورشید فردا)", variantSh: "مدل سایه", actual: "قیمت منتشرشده", eur: "یورو/مگاوات‌ساعت",
     now: "اکنون", vs24: "{p} نسبت به میانگین ۲۴ ساعت گذشته", low: "کمینه امروز", high: "بیشینه امروز",
     tmr: "بار پایه فردا", peak: "اوج ۸ تا ۲۰", offpeak: "غیراوج",
     opp: "فرصت‌های فردا", cheapestHour: "ارزان‌ترین ساعت", best2: "بهترین بازه ۲ ساعته", best4: "بهترین بازه ۴ ساعته", worst2: "گران‌ترین بازه ۲ ساعته", spread: "اختلاف بازه ۲ ساعته (ارزان ← گران)",
@@ -53,7 +55,7 @@ const T = {
     pendingNote: "پیش‌بینی فردا پس از انتشار ورودی‌هایش نمایش داده می‌شود.",
     negative: "قیمت منفی پیش‌بینی‌شده در", load: "پیش‌بینی بار آمپریون (مگاوات)", ws: "پیش‌بینی باد + خورشید، DE-LU (مگاوات)",
     track: "سابقه عملکرد", trackSub: "بار پایه روزانه: پیش‌بینی در برابر منتشرشده. بک‌تست = پنجره آزمون ۲۰۲۶؛ زنده = صادرشده توسط همین داشبورد.",
-    mae: "MAE مدل", naive: "MAE ساعت مشابه هفته قبل", skill: "خطا نسبت به ساده", days: "روز", better: "کمتر از ۱ یعنی بهتر از ساده",
+    mae: "MAE مدل", naive: "MAE ساعت مشابه هفته قبل", skill: "خطا نسبت به ساده", days: "روز", better: "کمتر از ۱ یعنی بهتر از ساده", needDays: "دست‌کم ۷ روز امتیازدهی‌شده لازم است",
     hour: "ساعت", lo: "پایین", hi: "بالا", model: "مدل", fitted: "آموزش‌دیده تا", ageDays: "روز عمر", generated: "تولید",
     accuracy: "این مدل در پنجره آزمون ۲۰۲۶ ({n} روز) rMAE برابر {r} (MAE {m} یورو/مگاوات‌ساعت) داشت.",
     howRead: "پیش‌بینی پیشینی پیش از حراج ساعت ۱۲ به وقت اروپای مرکزی ساخته می‌شود؛ پیش‌بینی سایه پس از آن (ورودی رسمی باد/خورشید تا ساعت ۱۸ منتشر می‌شود)، پس مدل را می‌آزماید ولی امکان معامله با آن نبود.",
@@ -82,8 +84,10 @@ function timeline(d) {
   const actual = [...rec.map(r => r.price), ...(d.target_actual || Array(24).fill(null))];
   const pad = Array(rec.length).fill(null);
   const fcv = fc ? [...pad, ...fc.hourly.map(h => h.forecast)] : null;
+  const fs = d.forecasts || {};
+  const other = fc && fc.variant === "exante" && fs.shadow ? [...pad, ...fs.shadow.hourly.map(h => h.forecast)] : null;
   const band = fc && fc.hourly[0].lo != null ? { lo: [...pad, ...fc.hourly.map(h => h.lo)], hi: [...pad, ...fc.hourly.map(h => h.hi)] } : null;
-  return { ts, actual, fcv, band, at: rec.length };
+  return { ts, actual, fcv, band, other, at: rec.length };
 }
 
 function snapshotHtml(d) {
@@ -113,7 +117,9 @@ function render() {
   if (fc && fc.provisional) chips.push(["info", "i", t("provisional")]);
   const chipHtml = `<div class="chips">${chips.map(([c, ic, l]) => `<span class="chip ${c}"><span aria-hidden="true">${ic}</span>${esc(l)}</span>`).join("")}</div>`;
   const tl = timeline(d);
-  const legendItems = [["", "var(--series-2)", t("actual")], ...(fc ? [["", "var(--series-1)", t("fc")]] : []), ...(tl.band ? [["band", "", t("band")]] : [])];
+  const fcName = fc ? t(fc.variant === "exante" ? "fcEx" : "fcSh") : t("fc");
+  const legendItems = [["", "var(--series-2)", t("actual")], ...(fc ? [["", "var(--series-1)", fcName]] : []),
+    ...(tl.other ? [["", "var(--series-3)", t("fcSh")]] : []), ...(tl.band ? [["band", "", t("band")]] : [])];
   let html = `<section class="dash">
     <div class="card">
       <div class="card-head"><div><h2>${esc(t("mainTitle"))}</h2><p class="sub">${esc(t("updated"))} ${esc(d.generated_at)}</p></div>
@@ -129,7 +135,9 @@ function render() {
       <div class="snap-block"><div class="label">${esc(t("tmr"))} · ${esc(dayLabel(d.target_day))}</div>
         ${chipHtml}
         ${s ? `<div class="big">${dec(s.baseload)}<small>${esc(t("eur"))}</small></div>
-          <div class="pairline"><span>${esc(t("peak"))} <b>${dec(s.peak)}</b></span><span>${esc(t("offpeak"))} <b>${dec(s.offpeak)}</b></span></div>` : `<p class="s">${esc(t("pendingNote"))}</p>`}
+          <div class="pairline"><span>${esc(t("peak"))} <b>${dec(s.peak)}</b></span><span>${esc(t("offpeak"))} <b>${dec(s.offpeak)}</b></span></div>
+          <div class="s">${esc(t(fc.variant === "exante" ? "variantEx" : "variantSh"))}</div>
+          ${fc.variant === "exante" && d.forecasts && d.forecasts.shadow ? `<div class="s">${t("shadowLine", { v: dec(d.forecasts.shadow.summary.baseload) })}</div>` : ""}` : `<p class="s">${esc(t("pendingNote"))}</p>`}
         ${s && s.negative_hours.length ? `<div class="alert warn">${esc(t("negative"))} ${s.negative_hours.map(hh).join("، ")}</div>` : ""}
       </div>
       ${o ? `<div class="snap-block"><div class="label">${esc(t("opp"))}</div><div class="opps">
@@ -144,7 +152,9 @@ function render() {
   if (fc) html += `<section class="grid2">
     <div class="card"><h2>${esc(t("load"))}</h2><div class="chart" id="c-load"></div></div>
     <div class="card"><h2>${esc(t("ws"))}</h2><div class="chart" id="c-ws"></div></div></section>`;
-  const hist = d.history || [];
+  const allHist = d.history || [];
+  const histVariant = allHist.some(r => r.variant === "exante") ? "exante" : "shadow";
+  const hist = allHist.filter(r => (r.variant || "shadow") === histVariant);
   if (hist.length) {
     const mae = hist.reduce((a, r) => a + r.mae, 0) / hist.length;
     const nv = hist.filter(r => r.naive_mae != null), nmae = nv.reduce((a, r) => a + r.naive_mae, 0) / (nv.length || 1);
@@ -153,7 +163,7 @@ function render() {
       <div class="track-tiles">
         <div class="tile"><div class="label">${esc(t("mae"))}</div><div class="v">${dec(mae)}</div><div class="s">${int(hist.length)} ${esc(t("days"))}</div></div>
         <div class="tile"><div class="label">${esc(t("naive"))}</div><div class="v">${dec(nmae)}</div><div class="s">${int(nv.length)} ${esc(t("days"))}</div></div>
-        <div class="tile"><div class="label">${esc(t("skill"))}</div><div class="v">${dec(mae / nmae, 2)}</div><div class="s">${esc(t("better"))}</div></div>
+        <div class="tile"><div class="label">${esc(t("skill"))}</div>${nv.length >= 7 ? `<div class="v">${dec(mae / nmae, 2)}</div><div class="s">${esc(t("better"))}</div>` : `<div class="v">–</div><div class="s">${esc(t("needDays"))}</div>`}</div>
       </div>${legend([["", "var(--series-1)", t("fc")], ["", "var(--series-2)", t("actual")]])}<div class="chart" id="c-track"></div></section>`;
   }
   const m = fc && fc.model;
@@ -195,7 +205,9 @@ function drawView(tl) {
   }
   el.className = "chart";
   const series = [{ name: t("actual"), values: tl.actual, color: "var(--series-2)" }];
-  if (tl.fcv) series.push({ name: t("fc"), values: tl.fcv, color: "var(--series-1)" });
+  const fc0 = DATA.forecast;
+  if (tl.fcv) series.push({ name: t(fc0 && fc0.variant === "exante" ? "fcEx" : "fcSh"), values: tl.fcv, color: "var(--series-1)" });
+  if (tl.other) series.push({ name: t("fcSh"), values: tl.other, color: "var(--series-3)" });
   const ticks = tl.ts.map((ts, i) => ts.endsWith("00:00") || ts.endsWith("12:00") ? i : -1).filter(i => i >= 0);
   lineChart(el, { x: tl.ts, series, band: tl.band, step: true, height: 320, xTicks: ticks, xFmt: shortTs,
     divider: { at: tl.at, label: t("tomorrow") } });

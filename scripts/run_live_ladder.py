@@ -236,10 +236,20 @@ def cmd_combine_lear(args) -> None:
 
 # -- scoring --------------------------------------------------------------------------
 def _rung_frames(rung: str) -> dict[str, pd.DataFrame]:
-    src = {"R4": {"LightGBM": "R4", "LSTM": "R4"}}.get(rung, {})
+    """Where each member of a rung lives on disk.
+
+    R4/R4x re-tune only LightGBM and LSTM; their other members ARE R3's/R3x's
+    forecasts. naive reads no exogenous input, so the ex-ante rungs reuse R3's.
+    """
+    base = {"R4": "R3", "R4x": "R3x"}.get(rung, rung)
+    src = {name: base for name in LL.ALL_MODELS}
+    if rung in ("R4", "R4x"):
+        src.update({"LightGBM": rung, "LSTM": rung})
+    if rung in ("R3x", "R4x"):
+        src["naive"] = "R3"
     frames = {}
     for name in LL.ALL_MODELS:
-        f = _read(src.get(name, rung), name)
+        f = _read(src[name], name)
         if f is not None:
             frames[name] = f
     return frames
@@ -266,7 +276,7 @@ def cmd_score(args) -> None:
     hist = load_entsoe()["price"]
     hist = hist[hist.index <= LL.HISTORY_END].dropna()
     ens_specs = {}
-    for rung in ("R3", "R4"):
+    for rung in ("R3", "R4", "R3x", "R4x"):
         frames = _rung_frames(rung)
         if not all(m in frames for m in LL.MEMBERS):
             print(f"[{rung}] incomplete ({sorted(frames)}), skipped")
@@ -284,14 +294,18 @@ def cmd_score(args) -> None:
 
     # ---- SELECTION: validation only, written before any test metric exists
     rows = []
-    for rung in ("R1b", "R2", "R3", "R4"):
+    for rung in ("R1b", "R2", "R3", "R4", "R3x", "R4x"):
         for name, f in ladder.get(rung, {}).items():
             v = LL.validation(f)
             rows.append({"rung": rung, "model": name, "val_mae": LL.mae_of(v), "n_days": v["origin"].nunique()})
     val_scores = pd.DataFrame(rows)
-    served = LL.select_served(val_scores)
+    # two information sets, each selected on validation only
+    served = LL.select_served(val_scores[val_scores.rung.isin(["R1b", "R2", "R3", "R4"])])
+    exante_scores = val_scores[val_scores.rung.isin(["R3x", "R4x"])]
+    served_exante = LL.select_served(exante_scores) if len(exante_scores) else None
     selection = {
         "served": served,
+        "served_exante": served_exante,
         "bias_windows_R2": r2_windows,
         "ensembles": {r: {"k": s["k"], "threshold": s["threshold"], "static": s["static"], "regime": s["regime"]}
                       for r, s in ens_specs.items()},
@@ -300,7 +314,9 @@ def cmd_score(args) -> None:
                     "test": [str(LL.TEST_START.date()), str(LL.TEST_END.date())]},
     }
     (OUT / "selection.json").write_text(json.dumps(selection, indent=2, default=float))
-    print(f"SELECTED (validation MAE {served['val_mae']:.3f}): {served['rung']} / {served['model']}")
+    print(f"SELECTED shadow  (validation MAE {served['val_mae']:.3f}): {served['rung']} / {served['model']}")
+    if served_exante:
+        print(f"SELECTED ex-ante (validation MAE {served_exante['val_mae']:.3f}): {served_exante['rung']} / {served_exante['model']}")
 
     # ---- TEST: scored once, on days every rung covers
     test_frames = {(r, n): LL.test_window(f) for r, fr in ladder.items() for n, f in fr.items()}
@@ -309,7 +325,7 @@ def cmd_score(args) -> None:
     for (rung, name), f in test_frames.items():
         table.append({"rung": rung, "model": name, "n_days": len(days), **_metrics(LL.restrict(f, days))})
     table = pd.DataFrame(table)
-    order = {r: i for i, r in enumerate(["R0", "R1a", "R1b", "R2", "R3", "R4"])}
+    order = {r: i for i, r in enumerate(["R0", "R1a", "R1b", "R2", "R3", "R4", "R3x", "R4x"])}
     table = table.sort_values(["model", "rung"], key=lambda s: s.map(order) if s.name == "rung" else s)
     TABLES.mkdir(parents=True, exist_ok=True)
     table.to_csv(TABLES / "live_ladder.csv", index=False)
@@ -323,9 +339,10 @@ def cmd_score(args) -> None:
 
     # DM-HAC between adjacent rungs (small p: the later rung is more accurate)
     dm_rows = []
-    rungs = [r for r in order if r in ladder]
+    # each pair changes ONE thing; R3 vs R3x is the price of not knowing D+1 renewables
+    pairs = [("R0", "R1a"), ("R1a", "R1b"), ("R1b", "R2"), ("R2", "R3"), ("R3", "R4"), ("R3", "R3x"), ("R3x", "R4x")]
     for name in LL.ALL_MODELS + LL.ENSEMBLES:
-        for a, b in zip(rungs[:-1], rungs[1:]):
+        for a, b in pairs:
             if (a, name) in test_frames and (b, name) in test_frames:
                 fa, fb = LL.restrict(test_frames[(a, name)], days), LL.restrict(test_frames[(b, name)], days)
                 real = fa["y_true"].to_numpy().reshape(-1, 24)

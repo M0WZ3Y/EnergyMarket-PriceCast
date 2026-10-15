@@ -85,3 +85,28 @@ def test_target_day_price_never_read_through_served_model():
 def test_staleness():
     served = ServedModel(rung="R3", model="X", kind="single", members={}, fit_end="2026-10-01")
     assert staleness_days(served, today=pd.Timestamp("2026-10-15")) == 14
+
+
+class _EchoAllFeatures:
+    """Fake member that reacts to EVERY column it is shown."""
+
+    def predict(self, X):
+        return pd.DataFrame(np.full((1, 24), float(X.to_numpy().sum())), index=X.index, columns=Y_COLS)
+
+
+def test_exante_forecast_ignores_target_day_wind_solar():
+    from app.live_service import forecast_day
+
+    df = _history()
+    target = df.index.normalize().max()
+    rows = df.index.normalize() == target
+    df.loc[rows, "price"] = np.nan
+    served = ServedModel(rung="R3x", model="E", kind="single", members={"E": [_EchoAllFeatures()]}, variant="exante")
+    unpublished = df.copy(); unpublished.loc[rows, "exog_2"] = np.nan      # the 11:00 reality
+    published = df.copy(); published.loc[rows, "exog_2"] = 5000.0         # what arrives at 18:15
+    a = forecast_day(unpublished, target, served).forecast
+    b = forecast_day(published, target, served).forecast
+    pd.testing.assert_series_equal(a, b)
+    # and the same member on the shadow variant DOES see it (the test can fail)
+    shadow = ServedModel(rung="R3", model="E", kind="single", members={"E": [_EchoAllFeatures()]})
+    assert not forecast_day(published, target, shadow).forecast.equals(a)
