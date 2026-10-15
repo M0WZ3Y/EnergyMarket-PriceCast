@@ -4704,3 +4704,36 @@ the Amprion control area (`10YDE-RWENET---I`) is live: October 2026 mean
 **Reconciliation (per NEXT_SESSION.md):** no pages banked. This is technical
 work; the prose updates to 4-7, 5-2 and 5-4 are deferred until the v2
 numbers exist.
+
+## 2026-10-15 (b) — R1b: fixing the load definition makes the FROZEN models worse; D2 was masking D3
+
+R0 reproduced v1.1-ood exactly (173/173 days, max |dpred| = 0 for all five
+models). On the 266 common 2026 test days (rMAE vs weekly naive):
+
+    model         R0 as served   R1a tz fixed   R1b ENTSO-E Amprion
+    naive             0.802          0.806          0.785
+    SARIMAX           1.256          1.269          2.535
+    LEAR-LASSO        1.175          1.076          1.309
+    LightGBM          1.961          1.967          2.144
+    LSTM              1.718          1.600          2.126
+    Ens. regime       1.303          1.305          1.762
+
+D1 (timezone) on its own helps the profile-reading models (LEAR -8%,
+LSTM -7%) and is neutral elsewhere.
+
+D2 (definition) on its own goes the OTHER way, and the bias explains why.
+Mean forecast against the mean actual of 108.3:
+
+    SARIMAX     R1a 103.4 (bias  -4.8)  ->  R1b 16.3 (bias -92.1)
+    LEAR-LASSO  R1a  98.2 (bias -10.1)  ->  R1b 76.4 (bias -32.0)
+
+The national load (x2.55) pushed the linear models' forecasts UP by roughly
+the 2017 -> 2026 price-level gap. Two defects were cancelling. **v1.1-ood's
+"LEAR/SARIMAX close to naive" was partly an accident of D2 offsetting D3.**
+With the correct input, the frozen models forecast at the 2017 level, so
+level drift (D3) is the dominant mechanism. Rolling recalibration (R3) is
+therefore the fix itself, and not an optional refinement.
+
+SUPPORTED: the bias numbers above, measured. NOT YET SUPPORTED: that R3
+recovers accuracy, since R3 is still running. For the thesis, this
+sharpens 5-2: D2 + D3 jointly, not D2 alone, explain the OOD result.
