@@ -134,14 +134,13 @@ def _frozen_ensembles(members: dict[str, pd.DataFrame]) -> dict[str, pd.DataFram
 
 def cmd_frozen(args) -> None:
     models = _ensure_frozen()
-    ec = load_ec_as_served()
-    arms = {
-        "R0": (ec, LL.TEST_START, LL.TEST_END),
-        "R1a": (utc_hourly_frame_to_local(ec, FILL), LL.TEST_START, LL.TEST_END),
-        "R1b": (load_entsoe(), LL.VAL_START, LL.TEST_END),
+    arms = {  # lazy: each rung loads only its own inputs
+        "R0": lambda: (load_ec_as_served(), LL.TEST_START, LL.TEST_END),
+        "R1a": lambda: (utc_hourly_frame_to_local(load_ec_as_served(), FILL), LL.TEST_START, LL.TEST_END),
+        "R1b": lambda: (load_entsoe(), LL.VAL_START, LL.TEST_END),
     }
     for rung in args.rungs:
-        df, lo, hi = arms[rung]
+        df, lo, hi = arms[rung]()
         if rung == "R0":
             # v1 built days from the UTC index; match it exactly (tz-aware day stamps)
             lo, hi = lo.tz_localize("UTC"), (hi + pd.Timedelta(hours=23)).tz_localize("UTC")

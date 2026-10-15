@@ -1,0 +1,16 @@
+{
+  "ec_as_served_ext": {
+    "date_end": "2026-10-01 21:00:00+00:00",
+    "date_start": "2026-06-19 22:00:00+00:00",
+    "fetched_at_utc": "2026-10-15T14:33:09Z",
+    "filename": "ec_as_served_ext.csv",
+    "key": "ec_as_served_ext",
+    "licence": "CC BY 4.0",
+    "n_cols": 3,
+    "n_rows": 2496,
+    "notes": "Exactly as served to the v1.1-ood path: UTC index, national load. Extends data/raw/live_ood_de.csv (untouched) for rungs R0/R1a.",
+    "sha256": "31854c45c7fdedd85201241e04a4bbc6e477ff4806bfe62e9154ba02f49dd176",
+    "source": "Energy-Charts (Fraunhofer ISE)",
+    "url": "https://api.energy-charts.info"
+  }
+}
