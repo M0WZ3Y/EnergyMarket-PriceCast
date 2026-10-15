@@ -254,7 +254,9 @@ class EntsoeLoader:
             return self.client.query(params)
         except Exception as exc:  # noqa: BLE001 -- every path may carry the URL
             token = getattr(self.client, "_token", None)
-            msg = redact(f"{type(exc).__name__}: {exc}", token=token)
+            # drop the request URL entirely (redacted or not, it is noise to a reader)
+            text = re.sub(r"\s*for url:\s*\S+", "", str(exc))
+            msg = redact(f"{type(exc).__name__}: {text}", token=token)
             raise EntsoeFetchError(f"ENTSO-E request failed ({params.get('documentType')}): {msg[:400]}") from None
 
     def _fetch_long(self, base: dict, start: str, end: str) -> pd.DataFrame:

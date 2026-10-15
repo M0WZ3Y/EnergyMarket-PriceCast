@@ -9,8 +9,9 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><h1 data-t="title">PriceCast Daily</h1><span data-t="tagline">German day-ahead power prices (DE-LU)</span></div>
+    <div class="brand"><h1 data-t="title">PriceCast Daily</h1><span class="zone">DE-LU</span><a class="navlink" href="guide.html" data-t="guide">How it works</a></div>
     <div class="controls">
+      <span class="clock" id="clock"></span>
       <button id="lang" type="button">فارسی</button>
       <button id="theme" type="button" aria-label="Toggle theme">◐</button>
     </div>
@@ -23,74 +24,122 @@
 "use strict";
 const T = {
   en: {
-    title: "PriceCast Daily", tagline: "German day-ahead power prices (DE-LU)", loading: "Loading forecast…",
-    forecastFor: "Forecast for", baseload: "Baseload", eur: "EUR/MWh", peak: "Peak 08–20h", offpeak: "Off-peak",
-    cheapest: "Cheapest hour", dearest: "Dearest hour", exante: "Ex-ante · before auction", shadow: "Shadow · after auction",
-    pending: "Pending inputs", stale: "Model stale", provisional: "Provisional model", fresh: "Model fitted through",
-    generated: "Generated", hourly: "Hourly forecast", hourlySub: "80% band from the model's validation-window errors (2025 H2)",
-    fc: "Forecast", band: "80% band", actual: "Published price", yesterday: "Yesterday (published)",
-    drivers: "Tomorrow's drivers", load: "Amprion load forecast (MW)", ws: "Wind + solar forecast, DE-LU (MW)",
-    track: "Track record", trackSub: "Forecast vs published daily baseload. Backtest = 2026 test window; live = issued by this product.",
-    mae: "Model MAE", naive: "Same-hour-last-week MAE", skill: "Error vs naive", days: "days",
-    table: "24-hour table", hour: "Hour", lo: "Low", hi: "High", csv: "Download CSV",
-    negative: "Negative prices forecast at hours", accuracy: "On the {n}-day 2026 test window this model scored rMAE {r} (MAE {m} EUR/MWh); rMAE below 1 beats a weekly naive forecast.",
-    pendingWhy: "", errors: "Data problem", backtest: "Backtest", live: "Live", ageDays: "days old",
-    howRead: "Status: ex-ante forecasts were made before the 12:00 CET auction; shadow forecasts after it (the wind/solar input is only due by 18:00), so they test the model but could not have been traded on.",
+    title: "PriceCast Daily", guide: "How it works", loading: "Loading forecast…", berlin: "Berlin",
+    mainTitle: "Day-ahead price: last 3 days and tomorrow", updated: "Updated", tomorrow: "Tomorrow",
+    viewChart: "Chart", viewTable: "Table", csv: "CSV",
+    fc: "Forecast", band: "80% band", actual: "Published price", eur: "EUR/MWh",
+    now: "Now", vs24: "{p} vs last 24-h average", low: "Today's low", high: "Today's high",
+    tmr: "Tomorrow's baseload", peak: "Peak 08–20h", offpeak: "Off-peak",
+    opp: "Tomorrow's opportunities", cheapestHour: "Cheapest hour", best2: "Best 2-h window", best4: "Best 4-h window", worst2: "Most expensive 2-h", spread: "2-h spread (cheap → dear)",
+    exante: "Ex-ante · before auction", shadow: "Shadow · after auction", pending: "Pending inputs", stale: "Model stale", provisional: "Provisional model",
+    pendingNote: "Tomorrow's forecast appears once its inputs are published.",
+    negative: "Negative prices forecast at", load: "Amprion load forecast (MW)", ws: "Wind + solar forecast, DE-LU (MW)",
+    track: "Track record", trackSub: "Daily baseload: forecast vs published. Backtest = 2026 test window; live = issued by this dashboard.",
+    mae: "Model MAE", naive: "Same-hour-last-week MAE", skill: "Error vs naive", days: "days", better: "below 1 = better than naive",
+    hour: "Hour", lo: "Low", hi: "High", model: "Model", fitted: "fitted through", ageDays: "days old", generated: "Generated",
+    accuracy: "On the {n}-day 2026 test window this model scored rMAE {r} (MAE {m} EUR/MWh).",
+    howRead: "Ex-ante forecasts are made before the 12:00 CET auction; shadow forecasts after it (the official wind/solar input is only due by 18:00), so they test the model but could not have been traded on.",
+    errors: "Data problem", backtest: "backtest", live: "live",
   },
   fa: {
-    title: "پرایس‌کست روزانه", tagline: "قیمت برق روز-پیش آلمان (DE-LU)", loading: "در حال بارگذاری پیش‌بینی…",
-    forecastFor: "پیش‌بینی برای", baseload: "بار پایه", eur: "یورو/مگاوات‌ساعت", peak: "اوج ۸ تا ۲۰", offpeak: "غیراوج",
-    cheapest: "ارزان‌ترین ساعت", dearest: "گران‌ترین ساعت", exante: "پیشینی · پیش از حراج", shadow: "سایه · پس از حراج",
-    pending: "در انتظار ورودی‌ها", stale: "مدل کهنه", provisional: "مدل موقت", fresh: "مدل آموزش‌دیده تا",
-    generated: "تولید", hourly: "پیش‌بینی ساعتی", hourlySub: "باند ۸۰٪ از خطاهای پنجره اعتبارسنجی مدل (نیمه دوم ۲۰۲۵)",
-    fc: "پیش‌بینی", band: "باند ۸۰٪", actual: "قیمت منتشرشده", yesterday: "دیروز (منتشرشده)",
-    drivers: "محرک‌های فردا", load: "پیش‌بینی بار آمپریون (مگاوات)", ws: "پیش‌بینی باد + خورشید، DE-LU (مگاوات)",
-    track: "سابقه عملکرد", trackSub: "بار پایه پیش‌بینی‌شده در برابر منتشرشده. بک‌تست = پنجره آزمون ۲۰۲۶؛ زنده = صادرشده توسط همین محصول.",
-    mae: "MAE مدل", naive: "MAE ساعت مشابه هفته قبل", skill: "خطا نسبت به ساده", days: "روز",
-    table: "جدول ۲۴ ساعته", hour: "ساعت", lo: "پایین", hi: "بالا", csv: "دریافت CSV",
-    negative: "قیمت منفی پیش‌بینی‌شده در ساعت‌های", accuracy: "این مدل در پنجره آزمون ۲۰۲۶ ({n} روز) rMAE برابر {r} (MAE {m} یورو/مگاوات‌ساعت) داشت؛ rMAE کمتر از ۱ یعنی بهتر از پیش‌بینی ساده هفتگی.",
-    pendingWhy: "", errors: "مشکل داده", backtest: "بک‌تست", live: "زنده", ageDays: "روز عمر",
-    howRead: "وضعیت: پیش‌بینی پیشینی پیش از حراج ساعت ۱۲ به وقت اروپای مرکزی ساخته شده است؛ پیش‌بینی سایه پس از آن (ورودی باد/خورشید تا ساعت ۱۸ منتشر می‌شود)، پس مدل را می‌آزماید ولی امکان معامله با آن نبود.",
+    title: "پرایس‌کست روزانه", guide: "چطور کار می‌کند", loading: "در حال بارگذاری پیش‌بینی…", berlin: "برلین",
+    mainTitle: "قیمت روز-پیش: سه روز گذشته و فردا", updated: "به‌روزرسانی", tomorrow: "فردا",
+    viewChart: "نمودار", viewTable: "جدول", csv: "CSV",
+    fc: "پیش‌بینی", band: "باند ۸۰٪", actual: "قیمت منتشرشده", eur: "یورو/مگاوات‌ساعت",
+    now: "اکنون", vs24: "{p} نسبت به میانگین ۲۴ ساعت گذشته", low: "کمینه امروز", high: "بیشینه امروز",
+    tmr: "بار پایه فردا", peak: "اوج ۸ تا ۲۰", offpeak: "غیراوج",
+    opp: "فرصت‌های فردا", cheapestHour: "ارزان‌ترین ساعت", best2: "بهترین بازه ۲ ساعته", best4: "بهترین بازه ۴ ساعته", worst2: "گران‌ترین بازه ۲ ساعته", spread: "اختلاف بازه ۲ ساعته (ارزان ← گران)",
+    exante: "پیشینی · پیش از حراج", shadow: "سایه · پس از حراج", pending: "در انتظار ورودی‌ها", stale: "مدل کهنه", provisional: "مدل موقت",
+    pendingNote: "پیش‌بینی فردا پس از انتشار ورودی‌هایش نمایش داده می‌شود.",
+    negative: "قیمت منفی پیش‌بینی‌شده در", load: "پیش‌بینی بار آمپریون (مگاوات)", ws: "پیش‌بینی باد + خورشید، DE-LU (مگاوات)",
+    track: "سابقه عملکرد", trackSub: "بار پایه روزانه: پیش‌بینی در برابر منتشرشده. بک‌تست = پنجره آزمون ۲۰۲۶؛ زنده = صادرشده توسط همین داشبورد.",
+    mae: "MAE مدل", naive: "MAE ساعت مشابه هفته قبل", skill: "خطا نسبت به ساده", days: "روز", better: "کمتر از ۱ یعنی بهتر از ساده",
+    hour: "ساعت", lo: "پایین", hi: "بالا", model: "مدل", fitted: "آموزش‌دیده تا", ageDays: "روز عمر", generated: "تولید",
+    accuracy: "این مدل در پنجره آزمون ۲۰۲۶ ({n} روز) rMAE برابر {r} (MAE {m} یورو/مگاوات‌ساعت) داشت.",
+    howRead: "پیش‌بینی پیشینی پیش از حراج ساعت ۱۲ به وقت اروپای مرکزی ساخته می‌شود؛ پیش‌بینی سایه پس از آن (ورودی رسمی باد/خورشید تا ساعت ۱۸ منتشر می‌شود)، پس مدل را می‌آزماید ولی امکان معامله با آن نبود.",
+    errors: "مشکل داده", backtest: "بک‌تست", live: "زنده",
   },
 };
-let lang = "en", DATA = null;
+let lang = "en", DATA = null, VIEW = "chart";
 try { lang = localStorage.getItem("pc-lang") || (new URLSearchParams(location.search).get("lang") === "fa" ? "fa" : "en"); } catch (e) {}
 const t = (k, vars) => { let s = (T[lang][k] ?? T.en[k] ?? k); for (const [a, b] of Object.entries(vars || {})) s = s.replace(`{${a}}`, b); return s; };
-// ---- render ---------------------------------------------------------------------------------
+const span = (a, b) => `${hh(a)}–${hh(b % 24)}`;
+// Berlin wall-clock now, independent of the viewer's timezone
+function berlinNow() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { day: `${p.year}-${p.month}-${p.day}`, hour: +p.hour, minute: p.minute };
+}
+function shortTs(ts) {
+  const d = new Date(ts.slice(0, 10) + "T12:00:00");
+  return d.toLocaleDateString(lang === "fa" ? "fa-IR-u-ca-gregory" : "en-GB", { weekday: "short", day: "numeric" }) + " " + hh(+ts.slice(11, 13));
+}
+
+function timeline(d) {
+  // last 3 published days + the target day, one value per hour
+  const rec = d.recent || [], fc = d.forecast;
+  const ts = [...rec.map(r => r.ts), ...[...Array(24).keys()].map(h => `${d.target_day} ${String(h).padStart(2, "0")}:00`)];
+  const actual = [...rec.map(r => r.price), ...(d.target_actual || Array(24).fill(null))];
+  const pad = Array(rec.length).fill(null);
+  const fcv = fc ? [...pad, ...fc.hourly.map(h => h.forecast)] : null;
+  const band = fc && fc.hourly[0].lo != null ? { lo: [...pad, ...fc.hourly.map(h => h.lo)], hi: [...pad, ...fc.hourly.map(h => h.hi)] } : null;
+  return { ts, actual, fcv, band, at: rec.length };
+}
+
+function snapshotHtml(d) {
+  const rec = (d.recent || []).filter(r => r.price != null), now = berlinNow();
+  const cur = rec.find(r => r.ts === `${now.day} ${String(now.hour).padStart(2, "0")}:00`);
+  if (!cur) return "";
+  const idx = rec.indexOf(cur), last24 = rec.slice(Math.max(0, idx - 23), idx + 1).map(r => r.price);
+  const avg = last24.reduce((a, b) => a + b, 0) / last24.length, dev = 100 * (cur.price - avg) / Math.abs(avg || 1);
+  const today = rec.filter(r => r.ts.startsWith(now.day)).map(r => r.price), lo = Math.min(...today), hi = Math.max(...today);
+  const pos = hi > lo ? 100 * (cur.price - lo) / (hi - lo) : 50;
+  return `<div class="snap-block"><div class="label">${esc(t("now"))} · ${hh(now.hour)}</div>
+    <div class="big">${dec(cur.price)}<small>${esc(t("eur"))}</small></div>
+    <div class="gauge" role="img" aria-label="${esc(t("low"))} ${lo} – ${esc(t("high"))} ${hi}"><span style="inset-inline-start:${pos.toFixed(1)}%"></span></div>
+    <div class="gauge-ends"><span>${esc(t("low"))} ${dec(lo, 0)}</span><span>${esc(t("high"))} ${dec(hi, 0)}</span></div>
+    <div class="s">${t("vs24", { p: `<span class="num">${dev >= 0 ? "+" : ""}${dev.toFixed(0)}%</span>` })}</div></div>`;
+}
+
 function render() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
   document.getElementById("lang").textContent = lang === "fa" ? "English" : "فارسی";
   document.querySelectorAll("[data-t]").forEach(n => n.textContent = t(n.dataset.t));
-  const d = DATA, app = document.getElementById("app"), fc = d.forecast;
+  const d = DATA, fc = d.forecast, s = fc && fc.summary, o = fc && fc.opportunities;
   const chips = [];
   if (fc) chips.push(fc.status === "ex-ante" ? ["good", "✓", t("exante")] : ["warn", "◷", t("shadow")]);
   else chips.push(["warn", "◷", t("pending")]);
   if (d.stale) chips.push(["crit", "!", t("stale")]);
   if (fc && fc.provisional) chips.push(["info", "i", t("provisional")]);
-  const chipHtml = chips.map(([c, ic, l]) => `<span class="chip ${c}"><span aria-hidden="true">${ic}</span>${esc(l)}</span>`).join("");
-  const s = fc && fc.summary;
-  const acc = d.accuracy ? `<p class="note">${t("accuracy", { n: int(d.accuracy.n_days), r: dec(d.accuracy.rmae, 3), m: dec(d.accuracy.mae, 2) })}</p>` : "";
-  const errs = (d.errors || []).map(e => `<div class="alert crit">${esc(t("errors"))}: ${esc(e)}</div>`).join("");
-  const neg = s && s.negative_hours.length ? `<div class="alert warn">${esc(t("negative"))} ${s.negative_hours.map(hh).join("، ")}</div>` : "";
-  const model = fc ? fc.model : null;
-  let html = `<section class="hero">
+  const chipHtml = `<div class="chips">${chips.map(([c, ic, l]) => `<span class="chip ${c}"><span aria-hidden="true">${ic}</span>${esc(l)}</span>`).join("")}</div>`;
+  const tl = timeline(d);
+  const legendItems = [["", "var(--series-2)", t("actual")], ...(fc ? [["", "var(--series-1)", t("fc")]] : []), ...(tl.band ? [["band", "", t("band")]] : [])];
+  let html = `<section class="dash">
     <div class="card">
-      <div class="day">${esc(t("forecastFor"))}<strong>${esc(dayLabel(d.target_day))}</strong></div>
-      <div class="chips">${chipHtml}</div>
-      ${s ? `<div class="label">${esc(t("baseload"))}</div><div class="big">${dec(s.baseload)}<small>${esc(t("eur"))}</small></div>
-      <div class="tiles">
-        <div class="tile"><div class="label">${esc(t("peak"))}</div><div class="v">${dec(s.peak)}</div></div>
-        <div class="tile"><div class="label">${esc(t("offpeak"))}</div><div class="v">${dec(s.offpeak)}</div></div>
-        <div class="tile"><div class="label">${esc(t("cheapest"))} / ${esc(t("dearest"))}</div><div class="v" style="font-size:15px">${hh(s.min_hour)} · ${hh(s.max_hour)}</div><div class="s">${dec(s.min, 0)} / ${dec(s.max, 0)}</div></div>
-      </div>` : `<p class="note">${esc(d.pending_reason || "")}</p>`}
-      ${neg}${errs}
-      ${model ? `<p class="note">${esc(model.rung)} / ${esc(model.name)} · ${esc(t("fresh"))} ${esc(model.fit_end)} (${int(d.model_age_days)} ${esc(t("ageDays"))}) · ${esc(t("generated"))} ${esc(fc.generated_at)}</p>` : ""}
-      ${acc}
+      <div class="card-head"><div><h2>${esc(t("mainTitle"))}</h2><p class="sub">${esc(t("updated"))} ${esc(d.generated_at)}</p></div>
+        <div class="seg" role="group">
+          <button type="button" data-view="chart" class="${VIEW === "chart" ? "on" : ""}">${esc(t("viewChart"))}</button>
+          <button type="button" data-view="table" class="${VIEW === "table" ? "on" : ""}">${esc(t("viewTable"))}</button>
+          <button type="button" id="csv"${fc ? "" : " disabled"}>${esc(t("csv"))}</button></div></div>
+      ${legend(legendItems)}
+      <div id="view"></div>
     </div>
-    <div class="card"><h2>${esc(t("hourly"))}</h2><p class="sub">${esc(t("hourlySub"))}</p>
-      ${legend([["", "var(--series-1)", t("fc")], ["band", "", t("band")], ...(d.target_actual ? [["", "var(--series-2)", t("actual")]] : []), ...(d.yesterday_actual ? [["dash", "var(--ghost)", t("yesterday")]] : [])])}
-      <div class="chart" id="c-main">${fc ? "" : `<div class="empty">${esc(t("pending"))}</div>`}</div>
-    </div>
+    <aside class="card snap">
+      ${snapshotHtml(d)}
+      <div class="snap-block"><div class="label">${esc(t("tmr"))} · ${esc(dayLabel(d.target_day))}</div>
+        ${chipHtml}
+        ${s ? `<div class="big">${dec(s.baseload)}<small>${esc(t("eur"))}</small></div>
+          <div class="pairline"><span>${esc(t("peak"))} <b>${dec(s.peak)}</b></span><span>${esc(t("offpeak"))} <b>${dec(s.offpeak)}</b></span></div>` : `<p class="s">${esc(t("pendingNote"))}</p>`}
+        ${s && s.negative_hours.length ? `<div class="alert warn">${esc(t("negative"))} ${s.negative_hours.map(hh).join("، ")}</div>` : ""}
+      </div>
+      ${o ? `<div class="snap-block"><div class="label">${esc(t("opp"))}</div><div class="opps">
+        <div class="opp good"><div class="k">${esc(t("cheapestHour"))}</div><div class="v">${hh(o.cheapest_hour.hour)}</div><div class="s">${dec(o.cheapest_hour.price)}</div></div>
+        <div class="opp good"><div class="k">${esc(t("best2"))}</div><div class="v">${span(o.cheapest_2h.start, o.cheapest_2h.end)}</div><div class="s">${dec(o.cheapest_2h.mean)}</div></div>
+        <div class="opp good"><div class="k">${esc(t("best4"))}</div><div class="v">${span(o.cheapest_4h.start, o.cheapest_4h.end)}</div><div class="s">${dec(o.cheapest_4h.mean)}</div></div>
+        <div class="opp crit"><div class="k">${esc(t("worst2"))}</div><div class="v">${span(o.dearest_2h.start, o.dearest_2h.end)}</div><div class="s">${dec(o.dearest_2h.mean)}</div></div>
+        </div><div class="s">${esc(t("spread"))}: <b>${dec(o.spread_2h)}</b> ${esc(t("eur"))}</div></div>` : ""}
+      ${(d.errors || []).map(e => `<div class="alert crit">${esc(t("errors"))}: ${esc(e)}</div>`).join("")}
+    </aside>
   </section>`;
   if (fc) html += `<section class="grid2">
     <div class="card"><h2>${esc(t("load"))}</h2><div class="chart" id="c-load"></div></div>
@@ -100,58 +149,70 @@ function render() {
     const mae = hist.reduce((a, r) => a + r.mae, 0) / hist.length;
     const nv = hist.filter(r => r.naive_mae != null), nmae = nv.reduce((a, r) => a + r.naive_mae, 0) / (nv.length || 1);
     const nLive = hist.filter(r => r.source === "live").length;
-    html += `<section class="card" style="margin-top:16px"><h2>${esc(t("track"))}</h2><p class="sub">${esc(t("trackSub"))} ${esc(t("backtest"))}: ${int(hist.length - nLive)} · ${esc(t("live"))}: ${int(nLive)}</p>
+    html += `<section class="card" style="margin-top:16px"><h2>${esc(t("track"))}</h2><p class="sub">${esc(t("trackSub"))} ${esc(t("backtest"))} ${int(hist.length - nLive)} · ${esc(t("live"))} ${int(nLive)}</p>
       <div class="track-tiles">
         <div class="tile"><div class="label">${esc(t("mae"))}</div><div class="v">${dec(mae)}</div><div class="s">${int(hist.length)} ${esc(t("days"))}</div></div>
         <div class="tile"><div class="label">${esc(t("naive"))}</div><div class="v">${dec(nmae)}</div><div class="s">${int(nv.length)} ${esc(t("days"))}</div></div>
-        <div class="tile"><div class="label">${esc(t("skill"))}</div><div class="v">${dec(mae / nmae, 2)}</div><div class="s">&lt; 1 = ${esc(lang === "fa" ? "بهتر" : "better")}</div></div>
-      </div>
-      ${legend([["", "var(--series-1)", t("fc")], ["", "var(--series-2)", t("actual")]])}
-      <div class="chart" id="c-track"></div></section>`;
+        <div class="tile"><div class="label">${esc(t("skill"))}</div><div class="v">${dec(mae / nmae, 2)}</div><div class="s">${esc(t("better"))}</div></div>
+      </div>${legend([["", "var(--series-1)", t("fc")], ["", "var(--series-2)", t("actual")]])}<div class="chart" id="c-track"></div></section>`;
   }
-  if (fc) html += `<section class="card" style="margin-top:16px"><details><summary>${esc(t("table"))}</summary>
-      <p><button type="button" id="csv" class="chip info" style="border:0;cursor:pointer">${esc(t("csv"))}</button></p>
-      <table><thead><tr><th>${esc(t("hour"))}</th><th>${esc(t("fc"))}</th><th>${esc(t("lo"))}</th><th>${esc(t("hi"))}</th>${d.target_actual ? `<th>${esc(t("actual"))}</th>` : ""}</tr></thead><tbody>
-      ${fc.hourly.map(h => `<tr><td>${hh(h.hour)}</td><td>${dec(h.forecast)}</td><td>${dec(h.lo)}</td><td>${dec(h.hi)}</td>${d.target_actual ? `<td>${dec(d.target_actual[h.hour])}</td>` : ""}</tr>`).join("")}
-      </tbody></table></details></section>`;
-  html += `<p class="note" style="margin-top:16px">${esc(t("howRead"))}</p>`;
-  app.innerHTML = html;
+  const m = fc && fc.model;
+  html += `<p class="note" style="margin-top:16px">${m ? `${esc(t("model"))}: ${esc(m.rung)} / ${esc(m.name)}, ${esc(t("fitted"))} ${esc(m.fit_end)} (${int(d.model_age_days)} ${esc(t("ageDays"))}). ` : ""}${d.accuracy ? t("accuracy", { n: int(d.accuracy.n_days), r: dec(d.accuracy.rmae, 3), m: dec(d.accuracy.mae, 2) }) + " " : ""}${esc(t("howRead"))}</p>`;
+  document.getElementById("app").innerHTML = html;
   document.getElementById("foot").textContent = `${d.attribution} · ${t("generated")} ${d.generated_at}`;
 
+  drawView(tl);
+  document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { VIEW = b.dataset.view; render(); });
+  const csv = document.getElementById("csv");
+  if (fc) csv.onclick = () => {
+    const rows = [["hour", "forecast_eur_mwh", "lo", "hi"], ...fc.hourly.map(h => [h.hour, h.forecast, h.lo, h.hi])];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" }));
+    a.download = `pricecast_${fc.target_day}.csv`; a.click();
+  };
   const hours = [...Array(24).keys()];
   if (fc) {
-    const series = [{ name: t("fc"), values: fc.hourly.map(h => h.forecast), color: "var(--series-1)" }];
-    if (d.target_actual) series.push({ name: t("actual"), values: d.target_actual, color: "var(--series-2)" });
-    if (d.yesterday_actual) series.push({ name: t("yesterday"), values: d.yesterday_actual, color: "var(--ghost)", dash: true });
-    const band = fc.hourly[0].lo != null ? { lo: fc.hourly.map(h => h.lo), hi: fc.hourly.map(h => h.hi) } : null;
-    lineChart(document.getElementById("c-main"), { x: hours, series, band, xFmt: hh, height: 300, xTicks: [0, 3, 6, 9, 12, 15, 18, 21, 23] });
-    const k = v => lang === "fa" ? int(Math.round(v / 1000)) + "k" : (v / 1000).toFixed(0) + "k";
-    lineChart(document.getElementById("c-load"), { x: hours, series: [{ name: "MW", values: fc.inputs.load_mw, color: "var(--series-1)" }], xFmt: hh, yFmt: k, height: 180, width: 520, xTicks: [0, 6, 12, 18, 23] });
-    lineChart(document.getElementById("c-ws"), { x: hours, series: [{ name: "MW", values: fc.inputs.wind_solar_mw, color: "var(--series-1)" }], xFmt: hh, yFmt: k, height: 180, width: 520, xTicks: [0, 6, 12, 18, 23] });
-    document.getElementById("csv").onclick = () => {
-      const rows = [["hour", "forecast_eur_mwh", "lo", "hi"], ...fc.hourly.map(h => [h.hour, h.forecast, h.lo, h.hi])];
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" }));
-      a.download = `pricecast_${fc.target_day}.csv`; a.click();
-    };
+    const k = v => (lang === "fa" ? int(Math.round(v / 1000)) : (v / 1000).toFixed(0)) + "k";
+    lineChart(document.getElementById("c-load"), { x: hours, series: [{ name: "MW", values: fc.inputs.load_mw, color: "var(--series-1)" }], xFmt: hh, yFmt: k, height: 180, width: 520, step: true, xTicks: [0, 6, 12, 18] });
+    lineChart(document.getElementById("c-ws"), { x: hours, series: [{ name: "MW", values: fc.inputs.wind_solar_mw, color: "var(--series-1)" }], xFmt: hh, yFmt: k, height: 180, width: 520, step: true, xTicks: [0, 6, 12, 18] });
   }
   if (hist.length) {
-    const fmtDay = iso => { const dd = new Date(iso + "T12:00:00"); return dd.toLocaleDateString(lang === "fa" ? "fa-IR-u-ca-gregory" : "en-GB", { day: "numeric", month: "short" }); };
-    lineChart(document.getElementById("c-track"), {
-      x: hist.map(r => r.day), xFmt: fmtDay, height: 240,
+    const fmtDay = iso => new Date(iso + "T12:00:00").toLocaleDateString(lang === "fa" ? "fa-IR-u-ca-gregory" : "en-GB", { day: "numeric", month: "short" });
+    lineChart(document.getElementById("c-track"), { x: hist.map(r => r.day), xFmt: fmtDay, height: 240,
       series: [{ name: t("fc"), values: hist.map(r => r.forecast_baseload), color: "var(--series-1)" },
-               { name: t("actual"), values: hist.map(r => r.actual_baseload), color: "var(--series-2)" }],
-    });
+               { name: t("actual"), values: hist.map(r => r.actual_baseload), color: "var(--series-2)" }] });
   }
 }
 
-document.getElementById("lang").onclick = () => { lang = lang === "fa" ? "en" : "fa"; try { localStorage.setItem("pc-lang", lang); } catch (e) {} if (DATA) render(); };
+function drawView(tl) {
+  const el = document.getElementById("view");
+  if (VIEW === "table") {
+    const rows = tl.ts.map((ts, i) => ({ ts, a: tl.actual[i], f: tl.fcv ? tl.fcv[i] : null, lo: tl.band ? tl.band.lo[i] : null, hi: tl.band ? tl.band.hi[i] : null })).reverse();
+    el.className = "";
+    el.innerHTML = `<div class="tablewrap"><table><thead><tr><th>${esc(t("hour"))}</th><th>${esc(t("actual"))}</th><th>${esc(t("fc"))}</th><th>${esc(t("lo"))}</th><th>${esc(t("hi"))}</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td>${esc(shortTs(r.ts))}</td><td>${dec(r.a)}</td><td>${dec(r.f)}</td><td>${dec(r.lo)}</td><td>${dec(r.hi)}</td></tr>`).join("")}</tbody></table></div>`;
+    return;
+  }
+  el.className = "chart";
+  const series = [{ name: t("actual"), values: tl.actual, color: "var(--series-2)" }];
+  if (tl.fcv) series.push({ name: t("fc"), values: tl.fcv, color: "var(--series-1)" });
+  const ticks = tl.ts.map((ts, i) => ts.endsWith("00:00") || ts.endsWith("12:00") ? i : -1).filter(i => i >= 0);
+  lineChart(el, { x: tl.ts, series, band: tl.band, step: true, height: 320, xTicks: ticks, xFmt: shortTs,
+    divider: { at: tl.at, label: t("tomorrow") } });
+}
+
+function tick() {
+  const n = berlinNow(), hm = `${String(n.hour).padStart(2, "0")}:${n.minute}`;
+  document.getElementById("clock").textContent = `${t("berlin")} ${lang === "fa" ? int(hm) : hm}`;
+}
+document.getElementById("lang").onclick = () => { lang = lang === "fa" ? "en" : "fa"; try { localStorage.setItem("pc-lang", lang); } catch (e) {} tick(); if (DATA) render(); };
 document.getElementById("theme").onclick = () => {
   const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
   try { localStorage.setItem("pc-theme", document.documentElement.dataset.theme); } catch (e) {}
 };
 try { const th = localStorage.getItem("pc-theme"); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
+tick(); setInterval(tick, 30000);
 fetch("data/latest.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(j => { DATA = j; render(); })
   .catch(e => { document.getElementById("app").innerHTML = `<div class="card empty">No forecast data yet (data/latest.json: ${esc(e.message)}). Run scripts/daily_run.py.</div>`; });

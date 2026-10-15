@@ -87,6 +87,31 @@ def summarise(values: np.ndarray) -> dict:
     }
 
 
+def opportunities(values) -> dict:
+    """Tomorrow's actionable windows from the forecast: when to run flexible load, when to avoid it."""
+    v = np.asarray(values, dtype=float)
+
+    def window(k: int, cheapest: bool) -> dict:
+        means = np.convolve(v, np.ones(k) / k, mode="valid")
+        i = int(means.argmin() if cheapest else means.argmax())
+        return {"start": i, "end": i + k, "mean": round(float(means[i]), 2)}
+
+    out = {
+        "cheapest_hour": {"hour": int(v.argmin()), "price": round(float(v.min()), 2)},
+        "cheapest_2h": window(2, True), "cheapest_4h": window(4, True), "dearest_2h": window(2, False),
+    }
+    out["spread_2h"] = round(out["dearest_2h"]["mean"] - out["cheapest_2h"]["mean"], 2)
+    return out
+
+
+def recent_hours(df: pd.DataFrame, target: pd.Timestamp, days: int = 3) -> list[dict]:
+    """Published hourly prices for the `days` days before the target day (the chart's context)."""
+    lo = pd.Timestamp(target).normalize() - pd.Timedelta(days=days)
+    hi = pd.Timestamp(target).normalize() - pd.Timedelta(hours=1)
+    s = df.loc[lo:hi, "price"]
+    return [{"ts": t.strftime("%Y-%m-%d %H:00"), "price": None if pd.isna(p) else round(float(p), 2)} for t, p in s.items()]
+
+
 def _day(df: pd.DataFrame, day: pd.Timestamp) -> pd.DataFrame:
     return df[df.index.normalize() == pd.Timestamp(day).normalize()]
 
@@ -122,6 +147,7 @@ def issue_forecast(df: pd.DataFrame, served, target: pd.Timestamp, provisional: 
             for h in range(24)
         ],
         "summary": summarise(fc),
+        "opportunities": opportunities(fc),
         "inputs": {"load_mw": [round(float(x), 1) for x in day["exog_1"]],
                    "wind_solar_mw": [round(float(x), 1) for x in day["exog_2"]]},
     }
@@ -225,6 +251,7 @@ def main() -> int:
                                           "ENTSO-E only requires A69 by 18:00 the day before delivery.",
         "stale": staleness_days(served) > STALE_AFTER_DAYS,
         "model_age_days": staleness_days(served),
+        "recent": recent_hours(df, target, days=3),
         "yesterday_actual": [round(float(x), 2) for x in yesterday_actual] if yesterday_actual.notna().sum() == 24 else None,
         "target_actual": [round(float(x), 2) for x in target_actual] if target_actual.notna().sum() == 24 else None,
         "accuracy": v2_context(served),

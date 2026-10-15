@@ -217,3 +217,16 @@ def test_price_domain_switches_at_bidding_zone_split():
     loader.fetch_prices("2018-09-29", "2018-10-02")
     domains = {c["in_Domain"] for c in client.calls}
     assert domains == {DE_AT_LU, DE_LU}
+
+
+def test_error_message_drops_request_url():
+    class _HttpErrClient:
+        _token = FAKE_TOKEN
+
+        def query(self, params):
+            raise requests.HTTPError(f"599 Server Error: status code 599 for url: https://x/api?a=1&securityToken={FAKE_TOKEN}")
+
+    with pytest.raises(EntsoeFetchError) as info:
+        EntsoeLoader(client=_HttpErrClient()).fetch_load_forecast("2026-01-05", "2026-01-06")
+    assert "for url" not in str(info.value) and "https://" not in str(info.value)
+    assert "599 Server Error" in str(info.value)

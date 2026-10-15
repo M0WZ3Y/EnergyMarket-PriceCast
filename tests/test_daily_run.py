@@ -54,3 +54,23 @@ def test_score_row_requires_complete_published_day():
     assert r["mae"] == pytest.approx(10.0) and r["naive_mae"] == pytest.approx(0.0)
     df.loc["2026-10-15 05:00", "price"] = np.nan
     assert DR.score_row(fc, df, "live") is None
+
+
+def test_best_windows_cheapest_and_dearest():
+    v = np.array([50.0] * 24)
+    v[3:5] = [10.0, 12.0]  # cheapest 2-h window starts at 03
+    v[18:20] = [200.0, 210.0]  # dearest 2-h window starts at 18
+    w = DR.opportunities(v)
+    assert w["cheapest_hour"] == {"hour": 3, "price": 10.0}
+    assert w["cheapest_2h"]["start"] == 3 and w["cheapest_2h"]["mean"] == pytest.approx(11.0)
+    assert w["dearest_2h"]["start"] == 18 and w["dearest_2h"]["mean"] == pytest.approx(205.0)
+    assert w["cheapest_4h"]["mean"] == pytest.approx(30.5)  # starts 1, 2 and 3 tie; the first wins
+    assert w["spread_2h"] == pytest.approx(194.0)  # dearest 2h minus cheapest 2h: a battery's gross margin
+
+
+def test_recent_hours_span_three_days_before_target():
+    idx = pd.date_range("2026-10-10", "2026-10-16 23:00", freq="h")
+    df = pd.DataFrame({"price": np.arange(len(idx), dtype=float), "exog_1": 1.0, "exog_2": 1.0}, index=idx)
+    rec = DR.recent_hours(df, pd.Timestamp("2026-10-16"), days=3)
+    assert len(rec) == 72
+    assert rec[0]["ts"] == "2026-10-13 00:00" and rec[-1]["ts"] == "2026-10-15 23:00"
