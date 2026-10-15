@@ -91,7 +91,7 @@ footer { margin-top: 24px; font-size: 12px; color: var(--text-muted); }
 .brand .navlink { font-size: 13px; color: var(--series-1); text-decoration: none; }
 .brand .navlink:hover { text-decoration: underline; }
 .clock { font-size: 13px; color: var(--text-muted); align-self: center; font-variant-numeric: tabular-nums; }
-.dash { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(280px, 1fr); gap: 16px; }
+.dash { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 900px) { .dash { grid-template-columns: 1fr; } }
 .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }

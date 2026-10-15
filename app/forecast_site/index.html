@@ -122,7 +122,7 @@ function render() {
     ...(tl.other ? [["", "var(--series-3)", t("fcSh")]] : []), ...(tl.band ? [["band", "", t("band")]] : [])];
   let html = `<section class="dash">
     <div class="card">
-      <div class="card-head"><div><h2>${esc(t("mainTitle"))}</h2><p class="sub">${esc(t("updated"))} ${esc(d.generated_at)}</p></div>
+      <div class="card-head"><div><h2>${esc(t("mainTitle"))}</h2><p class="sub">${esc(t("updated"))} <span class="num">${esc(d.generated_at)}</span></p></div>
         <div class="seg" role="group">
           <button type="button" data-view="chart" class="${VIEW === "chart" ? "on" : ""}">${esc(t("viewChart"))}</button>
           <button type="button" data-view="table" class="${VIEW === "table" ? "on" : ""}">${esc(t("viewTable"))}</button>
@@ -208,7 +208,8 @@ function drawView(tl) {
   const fc0 = DATA.forecast;
   if (tl.fcv) series.push({ name: t(fc0 && fc0.variant === "exante" ? "fcEx" : "fcSh"), values: tl.fcv, color: "var(--series-1)" });
   if (tl.other) series.push({ name: t("fcSh"), values: tl.other, color: "var(--series-3)" });
-  const ticks = tl.ts.map((ts, i) => ts.endsWith("00:00") || ts.endsWith("12:00") ? i : -1).filter(i => i >= 0);
+  // Persian weekday names are longer: tick at midnight only so labels never collide
+  const ticks = tl.ts.map((ts, i) => ts.endsWith("00:00") || (lang !== "fa" && ts.endsWith("12:00")) ? i : -1).filter(i => i >= 0);
   lineChart(el, { x: tl.ts, series, band: tl.band, step: true, height: 320, xTicks: ticks, xFmt: shortTs,
     divider: { at: tl.at, label: t("tomorrow") } });
 }
