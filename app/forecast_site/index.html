@@ -34,7 +34,7 @@ const T = {
     opp: "Tomorrow's opportunities", cheapestHour: "Cheapest hour", best2: "Best 2-h window", best4: "Best 4-h window", worst2: "Most expensive 2-h", spread: "2-h spread (cheap → dear)",
     exante: "Ex-ante · before auction", shadow: "Shadow · after auction", pending: "Pending inputs", stale: "Model stale", provisional: "Provisional model",
     pendingNote: "Tomorrow's forecast appears once its inputs are published.",
-    negative: "Negative prices forecast at", load: "Amprion load forecast (GW)", ws: "Wind + solar forecast, DE-LU (GW)",
+    negative: "Negative prices forecast at", load: "Amprion load forecast (GW)", ws: "Wind + solar forecast, DE-LU (GW)", wsPending: "Not published yet: ENTSO-E posts tomorrow's wind/solar forecast around 18:15 Berlin, after the auction. The ex-ante model does not use it; the shadow forecast does.",
     track: "Track record", trackSub: "Daily baseload: forecast vs published. Backtest = 2026 test window; live = issued by this dashboard.",
     mae: "Model MAE", naive: "Same-hour-last-week MAE", skill: "Error vs naive", days: "days", better: "below 1 = better than naive", needDays: "needs at least 7 scored days",
     hour: "Hour", lo: "Low", hi: "High", model: "Model", fitted: "fitted through", ageDays: "days old", generated: "Generated",
@@ -53,7 +53,7 @@ const T = {
     opp: "فرصت‌های فردا", cheapestHour: "ارزان‌ترین ساعت", best2: "بهترین بازه ۲ ساعته", best4: "بهترین بازه ۴ ساعته", worst2: "گران‌ترین بازه ۲ ساعته", spread: "اختلاف بازه ۲ ساعته (ارزان ← گران)",
     exante: "پیشینی · پیش از حراج", shadow: "سایه · پس از حراج", pending: "در انتظار ورودی‌ها", stale: "مدل کهنه", provisional: "مدل موقت",
     pendingNote: "پیش‌بینی فردا پس از انتشار ورودی‌هایش نمایش داده می‌شود.",
-    negative: "قیمت منفی پیش‌بینی‌شده در", load: "پیش‌بینی بار آمپریون (گیگاوات)", ws: "پیش‌بینی باد + خورشید، DE-LU (گیگاوات)",
+    negative: "قیمت منفی پیش‌بینی‌شده در", load: "پیش‌بینی بار آمپریون (گیگاوات)", ws: "پیش‌بینی باد + خورشید، DE-LU (گیگاوات)", wsPending: "هنوز منتشر نشده است: ENTSO-E پیش‌بینی باد و خورشید فردا را حدود ساعت ۱۸:۱۵ به وقت برلین، بعد از حراج، منتشر می‌کند. مدل پیش از حراج از آن استفاده نمی‌کند؛ پیش‌بینی سایه از آن استفاده می‌کند.",
     track: "سابقه عملکرد", trackSub: "بار پایه روزانه: پیش‌بینی در برابر منتشرشده. بک‌تست = پنجره آزمون ۲۰۲۶؛ زنده = صادرشده توسط همین داشبورد.",
     mae: "MAE مدل", naive: "MAE ساعت مشابه هفته قبل", skill: "خطا نسبت به ساده", days: "روز", better: "کمتر از ۱ یعنی بهتر از ساده", needDays: "دست‌کم ۷ روز امتیازدهی‌شده لازم است",
     hour: "ساعت", lo: "پایین", hi: "بالا", model: "مدل", fitted: "آموزش‌دیده تا", ageDays: "روز عمر", generated: "تولید",
@@ -188,7 +188,8 @@ function render() {
   if (fc) {
     const k = v => axisInt(v / 1000);  // MW plotted, axis in GW: no mixed-script "۸۰k"
     lineChart(document.getElementById("c-load"), { x: hours, series: [{ name: "MW", values: fc.inputs.load_mw, color: "var(--series-1)" }], xFmt: hh, yFmt: k, height: 180, width: 520, step: true, xTicks: [0, 6, 12, 18] });
-    lineChart(document.getElementById("c-ws"), { x: hours, series: [{ name: "MW", values: fc.inputs.wind_solar_mw, color: "var(--series-1)" }], xFmt: hh, yFmt: k, height: 180, width: 520, step: true, xTicks: [0, 6, 12, 18] });
+    if (fc.inputs.wind_solar_mw.every(v => v == null)) document.getElementById("c-ws").outerHTML = `<p class="sub">${esc(t("wsPending"))}</p>`;
+    else lineChart(document.getElementById("c-ws"), { x: hours, series: [{ name: "MW", values: fc.inputs.wind_solar_mw, color: "var(--series-1)" }], xFmt: hh, yFmt: k, height: 180, width: 520, step: true, xTicks: [0, 6, 12, 18] });
   }
   if (hist.length) {
     const fmtDay = iso => new Date(iso + "T12:00:00").toLocaleDateString(lang === "fa" ? "fa-IR-u-ca-gregory" : "en-GB", { day: "numeric", month: "short" });
