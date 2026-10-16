@@ -30,7 +30,8 @@ PRIVATE = ["models/live", "data/processed/live_v2", "data/raw/live_v2",
            "reports/tables/live_ladder.csv"]
 MANIFEST = "manifest.json"
 MAX_PLAINTEXT = 2**31 - 1
-REPO_URL = "https://github.com/M0WZ3Y/EnergyMarket-PriceCast"
+DEFAULT_REPO = "M0WZ3Y/pricecast-live"
+RELEASE_ASSET = "pricecast_bundle.bin"
 
 
 def key_from_env() -> bytes:
@@ -118,12 +119,17 @@ def fetch(src: str, key: bytes, dest_root: Path) -> None:
         target.write_bytes(data)
 
 
+def release_url(tag: str) -> str:
+    # Actions sets GITHUB_REPOSITORY, so the runner follows its own repo.
+    repo = os.environ.get("GITHUB_REPOSITORY") or DEFAULT_REPO
+    return f"https://github.com/{repo}/releases/download/{tag}/{RELEASE_ASSET}"
+
+
 def default_src() -> str:
     tag_file = REPO_ROOT / "ci" / "BUNDLE_RELEASE"
     if not tag_file.exists():
         raise SystemExit("ci/BUNDLE_RELEASE is missing and --src was not given")
-    tag = tag_file.read_text().strip()
-    return f"{REPO_URL}/releases/download/{tag}/pricecast_bundle.bin"
+    return release_url(tag_file.read_text().strip())
 
 
 def main(argv: list[str] | None = None) -> None:

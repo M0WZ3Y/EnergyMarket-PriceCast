@@ -106,3 +106,16 @@ def test_missing_key_exits_without_leaking(monkeypatch):
     with pytest.raises(SystemExit) as e:
         bundle.key_from_env()
     assert "c2hvcnQ" not in str(e.value)
+
+
+def test_release_url_uses_github_repository(monkeypatch):
+    monkeypatch.setenv("GITHUB_REPOSITORY", "someone/elsewhere")
+    assert bundle.release_url("v9") == (
+        "https://github.com/someone/elsewhere/releases/download/v9/pricecast_bundle.bin")
+
+
+def test_release_url_falls_back_to_default_repo(monkeypatch):
+    monkeypatch.delenv("GITHUB_REPOSITORY", raising=False)
+    assert bundle.DEFAULT_REPO == "M0WZ3Y/pricecast-live"
+    assert bundle.release_url("v9") == (
+        "https://github.com/M0WZ3Y/pricecast-live/releases/download/v9/pricecast_bundle.bin")
