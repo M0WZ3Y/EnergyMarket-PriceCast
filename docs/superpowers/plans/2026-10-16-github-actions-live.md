@@ -271,7 +271,7 @@ jobs:
         env: { BUNDLE_KEY: "${{ secrets.BUNDLE_KEY }}" }
         run: python ci/bundle.py fetch
       - name: guard tests
-        run: python -m pytest -q tests
+        run: python -m pytest -q tests -m "not network"
       - name: daily run
         env: { ENTSOE_API_TOKEN: "${{ secrets.ENTSOE_API_TOKEN }}" }
         run: python scripts/daily_run.py
