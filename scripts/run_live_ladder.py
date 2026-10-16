@@ -296,6 +296,10 @@ EXTRA_RUNGS = ("R5", "R5x", "D")
 # tests/test_ladder_inputs.py checks these lists, which cmd_score uses directly.
 SHADOW_CANDIDATES = ("R1b", "R2", "R3", "R4", "R5")
 EXANTE_CANDIDATES = ("R3x", "R4x", "R5x")
+# rungs refresh_live_model can actually serve today. R5/R5x need national-load
+# inputs that serving does not build yet (leakage review F4): they are still
+# scored and reported as best_overall, but never written as the served pick.
+NOT_YET_SERVABLE = ("R5", "R5x")
 
 
 def _complete(frame: pd.DataFrame, label: str, share: float = 0.95) -> bool:
@@ -320,10 +324,12 @@ def cmd_score(args) -> None:
 
     # R2: bias window per model chosen on validation, applied causally over val+test
     r2, r2_windows = {}, {}
+    cv_val: dict[tuple[str, str], pd.DataFrame] = {}  # cross-fitted validation frames (F1)
     for name, f in ladder["R1b"].items():
         w, _ = LL.select_bias_window(LL.validation(f))
         r2_windows[name] = w
         r2[name] = LL.apply_bias_correction(f, w)
+        cv_val[("R2", name)] = LL.crossfit_bias(LL.validation(f))
     ladder["R2"] = r2
     _write("R2", r2)
 
@@ -363,8 +369,11 @@ def cmd_score(args) -> None:
         spec["k"] = k
         ens_specs[rung] = spec
         ens = LL.apply_ensembles(members, spec)
+        for n, fr in LL.crossfit_ensembles(val_members, thr).items():
+            cv_val[(rung, n)] = fr
         if spec.get("skip_regime"):
             ens.pop("Ensemble (regime-aware)")
+            cv_val.pop((rung, "Ensemble (regime-aware)"), None)
         frames.update(ens)
         ladder[rung] = frames
         _write(rung, {n: frames[n] for n in LL.ENSEMBLES if n in frames})
@@ -373,23 +382,34 @@ def cmd_score(args) -> None:
     # Within each information set every candidate is scored on the SAME validation
     # days (those all candidates cover), so a rung that misses a day neither gains
     # nor is silently dropped by select_served's full-coverage filter.
+    # Fitted candidates (ensembles, R2) are scored on their CROSS-FITTED validation
+    # frames, out-of-sample like every single model's (leakage review F1); the
+    # in-sample score is kept alongside for transparency only.
     def val_table(rungs: list[str]) -> pd.DataFrame:
         cands = {(r, n): LL.validation(f) for r in rungs for n, f in ladder.get(r, {}).items()}
         if not cands:
-            return pd.DataFrame(columns=["rung", "model", "val_mae", "n_days"])
-        vdays = LL.common_days(list(cands.values()))
-        return pd.DataFrame([{"rung": r, "model": n, "val_mae": LL.mae_of(LL.restrict(v, vdays)), "n_days": len(vdays)}
+            return pd.DataFrame(columns=["rung", "model", "val_mae", "val_mae_insample", "crossfit", "n_days"])
+        honest = {k: cv_val.get(k, v) for k, v in cands.items()}
+        vdays = LL.common_days(list(honest.values()))
+        return pd.DataFrame([{"rung": r, "model": n, "val_mae": LL.mae_of(LL.restrict(honest[(r, n)], vdays)),
+                              "val_mae_insample": LL.mae_of(LL.restrict(v, vdays)),
+                              "crossfit": (r, n) in cv_val, "n_days": len(vdays)}
                              for (r, n), v in cands.items()])
 
     shadow_scores = val_table(list(SHADOW_CANDIDATES))
     exante_scores = val_table(list(EXANTE_CANDIDATES))
     val_scores = pd.concat([shadow_scores, exante_scores], ignore_index=True)
     # two information sets, each selected on validation only
-    served = LL.select_served(shadow_scores)
-    served_exante = LL.select_served(exante_scores) if len(exante_scores) else None
+    servable = lambda t: t[~t.rung.isin(NOT_YET_SERVABLE)]
+    served = LL.select_served(servable(shadow_scores))
+    served_exante = LL.select_served(servable(exante_scores)) if len(servable(exante_scores)) else None
+    best_overall = {"shadow": LL.select_served(shadow_scores),
+                    "exante": LL.select_served(exante_scores) if len(exante_scores) else None}
     selection = {
         "served": served,
         "served_exante": served_exante,
+        "best_overall": best_overall,  # incl. not-yet-servable rungs; informational
+        "selection_scores": "cross-fitted for fitted candidates (decision 2026-10-16 j)",
         "bias_windows_R2": r2_windows,
         "ensembles": {r: {"k": s["k"], "threshold": s["threshold"], "static": s["static"], "regime": s["regime"]}
                       for r, s in ens_specs.items()},
@@ -401,6 +421,9 @@ def cmd_score(args) -> None:
     print(f"SELECTED shadow  (validation MAE {served['val_mae']:.3f}): {served['rung']} / {served['model']}")
     if served_exante:
         print(f"SELECTED ex-ante (validation MAE {served_exante['val_mae']:.3f}): {served_exante['rung']} / {served_exante['model']}")
+    for v, b in best_overall.items():
+        if b and b["rung"] in NOT_YET_SERVABLE:
+            print(f"  best overall {v}: {b['rung']} / {b['model']} (val MAE {b['val_mae']:.3f}) -- not yet servable")
 
     # ---- TEST: scored once. CORE rungs on the days they all cover; an extra rung
     # (R5, R5x, D) is scored on its overlap with those days (n_days per row) and can

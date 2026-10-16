@@ -117,3 +117,31 @@ def test_in_progress_walk_forward_is_not_scored(monkeypatch):
     assert not R._complete(_origins_frame(full[: int(len(full) * 0.96)]), "running")
     # scattered gaps (e.g. 3 missing input days) are still fine
     assert R._complete(_origins_frame(full.delete([5, 6, 40])), "gappy")
+
+
+def _val_members(seed=0):
+    rng = np.random.default_rng(seed)
+    days = pd.date_range(LL.VAL_START, LL.VAL_END, freq="D")
+    y = rng.normal(100, 30, len(days) * 24)
+    base = pd.DataFrame({"origin": np.repeat(days, 24), "hour": np.tile(np.arange(24), len(days)), "y_true": y})
+    return {m: base.assign(y_pred=y + rng.normal(0, s, y.size)) for m, s in zip(LL.MEMBERS, (5, 8, 12, 20))}
+
+
+def test_crossfit_ensemble_scores_a_half_with_weights_fitted_on_the_other():
+    # F1: the cross-fitted prediction for an Oct-Dec day may not depend on Oct-Dec actuals
+    m = _val_members()
+    cv0 = LL.crossfit_ensembles(m, threshold=1e9)
+    hit = {k: f.assign(y_true=np.where(LL.origins(f) >= LL.CV_SPLIT, f["y_true"] * 3 + 50, f["y_true"])) for k, f in m.items()}
+    cv1 = LL.crossfit_ensembles(hit, threshold=1e9)
+    for n in cv0:
+        late0 = cv0[n][LL.origins(cv0[n]) >= LL.CV_SPLIT]["y_pred"].to_numpy()
+        late1 = cv1[n][LL.origins(cv1[n]) >= LL.CV_SPLIT]["y_pred"].to_numpy()
+        np.testing.assert_allclose(late0, late1)
+        assert len(cv0[n]) == len(m["LEAR-LASSO"])  # every validation row scored exactly once
+
+
+def test_crossfit_bias_window_chosen_on_the_other_half():
+    m = _val_members(1)["LightGBM"]
+    cv = LL.crossfit_bias(m)
+    # the causal correction needs one warm-up day, exactly as the R2 frames do
+    assert len(cv) == len(m) - 24 and LL.origins(cv).max() <= LL.VAL_END

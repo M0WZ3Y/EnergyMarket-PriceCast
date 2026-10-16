@@ -170,6 +170,59 @@ def apply_ensembles(members: dict[str, pd.DataFrame], spec: dict) -> dict[str, p
     }
 
 
+# -- cross-fitted selection scores (leakage review 2026-10-16, F1) -----------------
+# A candidate whose parameters are FITTED on validation (ensemble weights, R2's
+# bias window) must not be ranked by its in-sample validation MAE against single
+# models whose validation forecasts are out-of-sample. Its selection score is a
+# 2-fold cross-fit: fit on one half of validation, score on the other, and swap.
+# The SERVED parameters are still fitted on the whole validation window.
+CV_SPLIT = pd.Timestamp("2025-10-01")  # halves: Jul-Sep | Oct-Dec
+
+
+def _halves(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    o = origins(frame)
+    return frame[o < CV_SPLIT], frame[o >= CV_SPLIT]
+
+
+def _fit_ensembles_half(val_members: dict[str, pd.DataFrame], threshold: float) -> dict:
+    """fit_ensembles on a half; a regime with < MIN_DAYS_PER_REGIME days in that
+    half falls back to the half's static weights (too few days to fit its own)."""
+    from src.evaluation.ensemble import fit_weights, regime_labels
+
+    for m, f in val_members.items():
+        _assert_validation_only(f, f"crossfit[{m}]")
+    static = fit_weights(val_members, test_days=pd.DatetimeIndex([TEST_START]))
+    labels = regime_labels(next(iter(val_members.values())), threshold=threshold)
+    regime = {}
+    for reg in ("calm", "stressed"):
+        days = [o for o, lab in labels.items() if lab == reg]
+        regime[reg] = (fit_weights({m: f[f["origin"].isin(days)] for m, f in val_members.items()},
+                                   test_days=pd.DatetimeIndex([TEST_START]))
+                       if len(days) >= MIN_DAYS_PER_REGIME else static)
+    return {"static": static, "regime": regime, "threshold": threshold}
+
+
+def crossfit_ensembles(val_members: dict[str, pd.DataFrame], threshold: float) -> dict[str, pd.DataFrame]:
+    """Out-of-sample validation frames for the FITTED ensembles (static, regime-aware)."""
+    halves = [{m: _halves(f)[i] for m, f in val_members.items()} for i in (0, 1)]
+    parts: dict[str, list] = {"Ensemble (static)": [], "Ensemble (regime-aware)": []}
+    for fit_i, score_i in ((0, 1), (1, 0)):
+        ens = apply_ensembles(halves[score_i], _fit_ensembles_half(halves[fit_i], threshold))
+        for n in parts:
+            parts[n].append(ens[n])
+    return {n: pd.concat(p).sort_values(["origin", "hour"]).reset_index(drop=True) for n, p in parts.items()}
+
+
+def crossfit_bias(val_frame: pd.DataFrame) -> pd.DataFrame:
+    """R2: bias window chosen on one validation half, its (causal) correction scored on the other."""
+    _assert_validation_only(val_frame, "crossfit_bias")
+    a, b = _halves(val_frame)
+    wa, _ = select_bias_window(a)
+    wb, _ = select_bias_window(b)
+    return pd.concat([_halves(apply_bias_correction(val_frame, wb))[0],
+                      _halves(apply_bias_correction(val_frame, wa))[1]]).sort_values(["origin", "hour"]).reset_index(drop=True)
+
+
 # -- selection -----------------------------------------------------------------------
 def select_served(val_scores: pd.DataFrame) -> dict:
     """Lowest validation MAE over (rung, model). val_scores: columns rung, model, val_mae, n_days."""

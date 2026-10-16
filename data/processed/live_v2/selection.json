@@ -1,16 +1,31 @@
 {
   "served": {
     "rung": "R3",
-    "model": "Ensemble (regime-aware)",
-    "val_mae": 9.690355740661898,
+    "model": "Ensemble (static)",
+    "val_mae": 9.721820835494809,
     "n_val_days": 180
   },
   "served_exante": {
     "rung": "R3x",
     "model": "Ensemble (regime-aware)",
-    "val_mae": 14.3824666803153,
+    "val_mae": 14.57316754724507,
     "n_val_days": 181
   },
+  "best_overall": {
+    "shadow": {
+      "rung": "R3",
+      "model": "Ensemble (static)",
+      "val_mae": 9.721820835494809,
+      "n_val_days": 180
+    },
+    "exante": {
+      "rung": "R5x",
+      "model": "LEAR-LASSO",
+      "val_mae": 14.2426245549539,
+      "n_val_days": 181
+    }
+  },
+  "selection_scores": "cross-fitted for fitted candidates (decision 2026-10-16 j)",
   "bias_windows_R2": {
     "naive": 60,
     "SARIMAX": 60,
@@ -75,252 +90,344 @@
       "rung": "R1b",
       "model": "naive",
       "val_mae": 22.93507291666667,
+      "val_mae_insample": 22.93507291666667,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R1b",
       "model": "SARIMAX",
       "val_mae": 69.48564995196266,
+      "val_mae_insample": 69.48564995196266,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R1b",
       "model": "LEAR-LASSO",
       "val_mae": 31.696889546671514,
+      "val_mae_insample": 31.696889546671514,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R1b",
       "model": "LightGBM",
       "val_mae": 54.78068111857707,
+      "val_mae_insample": 54.78068111857707,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R1b",
       "model": "LSTM",
       "val_mae": 49.835201930652545,
+      "val_mae_insample": 49.835201930652545,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R1b",
       "model": "Ensemble (static)",
       "val_mae": 48.00623151117671,
+      "val_mae_insample": 48.00623151117671,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R1b",
       "model": "Ensemble (regime-aware)",
       "val_mae": 43.3371314800224,
+      "val_mae_insample": 43.3371314800224,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R2",
       "model": "naive",
       "val_mae": 23.204880286662167,
+      "val_mae_insample": 23.204880286662167,
+      "crossfit": true,
       "n_days": 180
     },
     {
       "rung": "R2",
       "model": "SARIMAX",
       "val_mae": 19.19577603862558,
+      "val_mae_insample": 19.19577603862558,
+      "crossfit": true,
       "n_days": 180
     },
     {
       "rung": "R2",
       "model": "LEAR-LASSO",
       "val_mae": 22.05697372573102,
+      "val_mae_insample": 22.05697372573102,
+      "crossfit": true,
       "n_days": 180
     },
     {
       "rung": "R2",
       "model": "LightGBM",
       "val_mae": 23.248522791832173,
+      "val_mae_insample": 23.248522791832173,
+      "crossfit": true,
       "n_days": 180
     },
     {
       "rung": "R2",
       "model": "LSTM",
       "val_mae": 20.445581503257536,
+      "val_mae_insample": 20.445581503257536,
+      "crossfit": true,
       "n_days": 180
     },
     {
       "rung": "R2",
       "model": "Ensemble (static)",
       "val_mae": 18.949303141766933,
+      "val_mae_insample": 18.949303141766933,
+      "crossfit": true,
       "n_days": 180
     },
     {
       "rung": "R2",
       "model": "Ensemble (regime-aware)",
       "val_mae": 18.634092546368784,
+      "val_mae_insample": 18.634092546368784,
+      "crossfit": true,
       "n_days": 180
     },
     {
       "rung": "R3",
       "model": "naive",
       "val_mae": 22.93507291666667,
+      "val_mae_insample": 22.93507291666667,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R3",
       "model": "SARIMAX",
       "val_mae": 12.77187772474765,
+      "val_mae_insample": 12.77187772474765,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R3",
       "model": "LEAR-LASSO",
       "val_mae": 10.380339222694996,
+      "val_mae_insample": 10.380339222694996,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R3",
       "model": "LightGBM",
       "val_mae": 10.567411033936747,
+      "val_mae_insample": 10.567411033936747,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R3",
       "model": "LSTM",
       "val_mae": 12.265973630445975,
+      "val_mae_insample": 12.265973630445975,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R3",
       "model": "Ensemble (mean)",
       "val_mae": 10.032427206710212,
+      "val_mae_insample": 10.032427206710212,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R3",
       "model": "Ensemble (static)",
-      "val_mae": 9.698522717726533,
+      "val_mae": 9.721820835494809,
+      "val_mae_insample": 9.698522717726533,
+      "crossfit": true,
       "n_days": 180
     },
     {
       "rung": "R3",
       "model": "Ensemble (regime-aware)",
-      "val_mae": 9.690355740661898,
+      "val_mae": 9.726579901761022,
+      "val_mae_insample": 9.690355740661898,
+      "crossfit": true,
       "n_days": 180
     },
     {
       "rung": "R4",
       "model": "naive",
       "val_mae": 22.93507291666667,
+      "val_mae_insample": 22.93507291666667,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R4",
       "model": "SARIMAX",
       "val_mae": 12.77187772474765,
+      "val_mae_insample": 12.77187772474765,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R4",
       "model": "LEAR-LASSO",
       "val_mae": 10.380339222694996,
+      "val_mae_insample": 10.380339222694996,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R5",
       "model": "naive",
       "val_mae": 22.93507291666667,
+      "val_mae_insample": 22.93507291666667,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R5",
       "model": "SARIMAX",
       "val_mae": 12.714750076273836,
+      "val_mae_insample": 12.714750076273836,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R5",
       "model": "LSTM",
       "val_mae": 12.151356540609289,
+      "val_mae_insample": 12.151356540609289,
+      "crossfit": false,
       "n_days": 180
     },
     {
       "rung": "R3x",
       "model": "naive",
       "val_mae": 22.919816988950277,
+      "val_mae_insample": 22.919816988950277,
+      "crossfit": false,
       "n_days": 181
     },
     {
       "rung": "R3x",
       "model": "SARIMAX",
       "val_mae": 20.27437351712684,
+      "val_mae_insample": 20.27437351712684,
+      "crossfit": false,
       "n_days": 181
     },
     {
       "rung": "R3x",
       "model": "LEAR-LASSO",
       "val_mae": 14.63271866350264,
+      "val_mae_insample": 14.63271866350264,
+      "crossfit": false,
       "n_days": 181
     },
     {
       "rung": "R3x",
       "model": "LightGBM",
       "val_mae": 16.114768007833316,
+      "val_mae_insample": 16.114768007833316,
+      "crossfit": false,
       "n_days": 181
     },
     {
       "rung": "R3x",
       "model": "LSTM",
       "val_mae": 17.42230769999953,
+      "val_mae_insample": 17.42230769999953,
+      "crossfit": false,
       "n_days": 181
     },
     {
       "rung": "R3x",
       "model": "Ensemble (mean)",
       "val_mae": 15.38889314751459,
+      "val_mae_insample": 15.38889314751459,
+      "crossfit": false,
       "n_days": 181
     },
     {
       "rung": "R3x",
       "model": "Ensemble (static)",
-      "val_mae": 14.418922669634592,
+      "val_mae": 14.608787689363464,
+      "val_mae_insample": 14.418922669634592,
+      "crossfit": true,
       "n_days": 181
     },
     {
       "rung": "R3x",
       "model": "Ensemble (regime-aware)",
-      "val_mae": 14.3824666803153,
+      "val_mae": 14.57316754724507,
+      "val_mae_insample": 14.3824666803153,
+      "crossfit": true,
       "n_days": 181
     },
     {
       "rung": "R4x",
       "model": "naive",
       "val_mae": 22.919816988950277,
+      "val_mae_insample": 22.919816988950277,
+      "crossfit": false,
       "n_days": 181
     },
     {
       "rung": "R4x",
       "model": "SARIMAX",
       "val_mae": 20.27437351712684,
+      "val_mae_insample": 20.27437351712684,
+      "crossfit": false,
       "n_days": 181
     },
     {
       "rung": "R4x",
       "model": "LEAR-LASSO",
       "val_mae": 14.63271866350264,
+      "val_mae_insample": 14.63271866350264,
+      "crossfit": false,
       "n_days": 181
     },
     {
       "rung": "R5x",
       "model": "naive",
       "val_mae": 22.919816988950277,
+      "val_mae_insample": 22.919816988950277,
+      "crossfit": false,
       "n_days": 181
     },
     {
       "rung": "R5x",
       "model": "SARIMAX",
       "val_mae": 19.667762077416427,
+      "val_mae_insample": 19.667762077416427,
+      "crossfit": false,
+      "n_days": 181
+    },
+    {
+      "rung": "R5x",
+      "model": "LEAR-LASSO",
+      "val_mae": 14.2426245549539,
+      "val_mae_insample": 14.2426245549539,
+      "crossfit": false,
       "n_days": 181
     },
     {
       "rung": "R5x",
       "model": "LSTM",
       "val_mae": 16.483638580180752,
+      "val_mae_insample": 16.483638580180752,
+      "crossfit": false,
       "n_days": 181
     }
   ],

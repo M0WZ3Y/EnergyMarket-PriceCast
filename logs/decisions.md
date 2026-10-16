@@ -5083,3 +5083,38 @@ a pristine held-out figure; live coverage from October onward is the clean
 number. F8, input vintage: the snapshot holds the FINAL A65/A69 values, and
 the walk-forward assumes they equal what was available at the origin. This
 belongs under assumption (2), data availability.
+
+## 2026-10-16 (j) — F1 resolved: cross-fitted selection scores; servable vs best-overall selection
+
+**Cross-fit** (author's choice, over disclosing as a limitation). Candidates
+whose parameters are fitted on validation are now ranked by a 2-fold cross-fit
+score inside validation: fit on 2025-07..09, score on 2025-10..12, and swap.
+This covers the static and regime-aware ensembles and R2's bias window. When a
+regime has < 20 days in a half, that half falls back to its static weights.
+Single models and the mean ensemble have no fitted parameters and keep their
+walk-forward validation scores. The served parameters are still fitted on the
+WHOLE validation window. `selection.json` keeps `val_mae_insample` for
+transparency. Tests: `test_crossfit_ensemble_scores_a_half_with_weights_fitted_on_the_other`
+(perturbing Oct–Dec actuals leaves Oct–Dec cross-fitted predictions unchanged)
+and `test_crossfit_bias_window_chosen_on_the_other_half`.
+
+**Effect on validation scores** (common days):
+- Shadow: R3 static 9.722 (in-sample 9.699), R3 regime-aware 9.727 (9.690).
+  The in-sample ranking had them the other way round; the honest gap is 0.005.
+- Ex-ante: R3x regime-aware 14.573 (in-sample 14.382), R3x static 14.609
+  (14.419). Both are still ahead of R3x LEAR at 14.633.
+
+**Servable vs best overall.** R5x LEAR-LASSO (14.243) is now the best ex-ante
+candidate. But R5/R5x cannot be served yet (decision i, F4), and national A65
+publication before noon is unmeasured. `selection.json` therefore splits:
+`served` / `served_exante` hold the best candidate among rungs serving can
+build today (`NOT_YET_SERVABLE = R5, R5x` excluded), and `best_overall` records
+the true best, informational only. Otherwise the weekly refresh would refuse
+the R5x pick every Sunday.
+
+**Selection now:** shadow **R3 / Ensemble (static)** (changed from
+regime-aware); ex-ante **R3x / Ensemble (regime-aware)** (unchanged). Test,
+reported only: served shadow MAE 13.59 / rMAE 0.367 (regime-aware was
+13.62 / 0.368). The deployed shadow model remains regime-aware until it is
+refitted. Whether to refit now or at the weekly Sunday refresh is put to the
+author.
