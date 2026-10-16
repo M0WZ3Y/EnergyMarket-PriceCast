@@ -12,3 +12,4 @@ PyYAML==6.0.3
 epftoolbox @ git+https://github.com/jeslago/epftoolbox.git@47d6e0629f65ebd19d3c12cb5689dbad0c2ea078
 pyarrow==24.0.0
 pytest==9.1.1
+cryptography==44.0.2
