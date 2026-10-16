@@ -4,7 +4,7 @@
 
 **Goal:** The daily PriceCast runs (ex-ante, shadow, scoring, Surge publish) happen on GitHub-hosted runners, so the site keeps updating with the author's PC off.
 
-**Architecture:** A code-only **orphan branch `pricecast-live`** in the existing public repo, built by a local export script from an allow-list (the import closure of the three live entry points + their data). It carries no history from `live/entsoe-v2`, so nothing under `thesis/` can reach GitHub. A scheduled workflow on that branch runs `daily_run.py`, then health, then publishes to Surge, and commits the run's state (write-once forecasts, history, live cache) back to the branch. Everything not meant to be public -- served models (911 MB, mostly one SARIMAX pickle), the v2 walk-forward frames, the ladder table and the ENTSO-E snapshot -- travels as ONE **encrypted bundle** (AES-256-GCM) attached to a GitHub Release. Release assets on a public repo are public; the encryption is what keeps them private. The key exists only on the PC and as the `BUNDLE_KEY` secret. Weekly refits stay local in phase 1.
+**Architecture:** (Amended 2026-10-16: GitHub runs `schedule` only from a repo's DEFAULT branch, so an orphan branch in the thesis repo would never fire. Author decision: a NEW public repo `M0WZ3Y/pricecast-live`, created by the author, whose `main` is the export.) A code-only tree, the **`main` of the separate repo `M0WZ3Y/pricecast-live`**, built by a local export script from an allow-list (the import closure of the three live entry points + their data). It shares no history with the thesis repo, so nothing under `thesis/` can reach GitHub. A scheduled workflow on that branch runs `daily_run.py`, then health, then publishes to Surge, and commits the run's state (write-once forecasts, history, live cache) back to that repo's `main`. Everything not meant to be public -- served models (911 MB, mostly one SARIMAX pickle), the v2 walk-forward frames, the ladder table and the ENTSO-E snapshot -- travels as ONE **encrypted bundle** (AES-256-GCM) attached to a GitHub Release. Release assets on a public repo are public; the encryption is what keeps them private. The key exists only on the PC and as the `BUNDLE_KEY` secret. Weekly refits stay local in phase 1.
 
 **Tech Stack:** GitHub Actions (`windows-latest` runner, for numerical parity with the PC that fitted the pickles), Python 3.11.9, pinned libraries, surge@0.44.4 via `SURGE_LOGIN`/`SURGE_TOKEN`.
 
@@ -320,6 +320,12 @@ jobs:
 ### Task 8: Weekly refresh path (phase 1 = local)
 
 - [ ] **Step 1:** After the Sunday local refresh, `run_daily.ps1 -Refresh` additionally packs the bundle (Task 3) and prints the `gh release create` line for the author. Optional later phase 2: refit on the runner, only if a timed trial on `windows-latest` finishes in < 5 h (6 h job limit).
+
+## Amendment 2026-10-16 (trigger blocker, author chose a new repo)
+
+- `ci/pricecast.yml`: checkout without `ref:` (the default branch is the export); commit state with `git push origin HEAD:main`; publish step fails fast if `vars.SURGE_DOMAIN` is empty.
+- `ci/bundle.py`: default release URL uses `GITHUB_REPOSITORY` when set (Actions sets it), else `M0WZ3Y/pricecast-live`.
+- Task 6: the author creates the empty public repo `M0WZ3Y/pricecast-live` (no README, so the first push is clean); the export worktree gets that repo as its only remote and pushes `HEAD:main` after the author's yes; secrets and the variable go in THAT repo's settings; the release with the bundle is created there. The thesis repo is not touched at all.
 
 ## Known risks
 
