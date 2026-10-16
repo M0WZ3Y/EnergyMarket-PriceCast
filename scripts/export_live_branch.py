@@ -93,20 +93,55 @@ def export_paths() -> list[Path]:
     return out
 
 
+GITIGNORE = "\n".join(["__pycache__/", "*.pyc", ".pytest_cache/", "models/", "data/processed/", "data/raw/",
+                       "data/live_cache/", "reports/", "health.txt", "*.tmp"]) + "\n"
+# written by the cloud runs: a re-export must never clobber or delete them
+CLOUD_STATE = ("app/forecast_site/data/", "state/")
+
+
+def is_cloud_state(p: Path) -> bool:
+    return Path(p).as_posix().startswith(CLOUD_STATE)
+
+
+def check_worktree(wt: Path) -> None:
+    if not (Path(wt) / ".git").exists():
+        raise SystemExit(f"{wt} is not a git repo: run `git init` there first (the export never creates one)")
+
+
+def check_source_clean(root: Path = REPO_ROOT) -> None:
+    """Closure reads the working copy but files ship from HEAD: they must agree."""
+    out = subprocess.run(["git", "status", "--porcelain"], cwd=root, capture_output=True, text=True, check=True).stdout
+    dirty = [ln for ln in out.splitlines() if not ln.startswith("??")]
+    if dirty:
+        raise SystemExit("source tree has uncommitted changes to tracked files; commit or stash first:\n" + "\n".join(dirty))
+
+
+def check_bundle_release(paths) -> None:
+    if Path("ci/BUNDLE_RELEASE") not in {Path(p) for p in paths}:
+        raise SystemExit("ci/BUNDLE_RELEASE is not committed: the cloud run cannot fetch the private bundle without it")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--worktree", required=True, type=Path)
     wt = ap.parse_args().worktree
+    check_worktree(wt)
+    check_source_clean()
     paths = export_paths()
+    check_bundle_release(paths)
     for p in paths:  # from the committed HEAD blob, never the working copy
+        if is_cloud_state(p) and (wt / p).exists():
+            continue  # cloud-written state wins over the seed in HEAD
         blob = subprocess.run(["git", "show", f"HEAD:{p.as_posix()}"], cwd=REPO_ROOT, capture_output=True, check=True).stdout
         (wt / p).parent.mkdir(parents=True, exist_ok=True)
         (wt / p).write_bytes(blob)
     (wt / ".github/workflows").mkdir(parents=True, exist_ok=True)
     shutil.copy(REPO_ROOT / "ci/pricecast.yml", wt / ".github/workflows/pricecast.yml")
-    assert_publishable(Path(p).relative_to(wt) for p in wt.rglob("*") if p.is_file() and ".git" not in p.parts)
-    head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True).stdout.strip()
+    (wt / ".gitignore").write_text(GITIGNORE, encoding="utf-8", newline="\n")
     subprocess.run(["git", "add", "-A"], cwd=wt, check=True)
+    tracked = subprocess.run(["git", "ls-files"], cwd=wt, capture_output=True, text=True, check=True).stdout.splitlines()
+    assert_publishable(Path(t) for t in tracked)  # what is about to be committed, not just what was copied
+    head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=True).stdout.strip()
     subprocess.run(["git", "commit", "-m", f"pricecast-live: code export from {head}"], cwd=wt, check=True)
     print(f"exported {len(paths)} files to {wt}; NOT pushed")
     return 0
