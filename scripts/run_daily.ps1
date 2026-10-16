@@ -5,14 +5,27 @@
 # never written into the task definition, a file or a command line (the token
 # leaked through a command line once already; see logs/decisions.md 2026-09-02).
 #
-#   09:30  ex-ante run: forecasts tomorrow before the 12:00 auction (needs A65)
-#   18:45  shadow run: adds the forecast with tomorrow's wind/solar (A69 ~18:15)
+#   10:15  ex-ante run: forecasts tomorrow before the 12:00 auction. Needs A65,
+#          whose legal deadline is 2 h before gate closure (10:00; EU 543/2013
+#          Art. 6.1b), so earlier runs risk "pending". Retries 10:45 and 11:15.
+#   18:45  shadow run: adds the forecast with tomorrow's wind/solar (A69, due
+#          18:00, Art. 14.1d; seen 18:14-18:30). Retry 19:30.
+# Retries are safe: forecasts are write-once, so a run for a day already issued
+# changes nothing but the scoring and latest.json.
+# Task Scheduler fires on the PC's LOCAL clock. This PC runs Iran time
+# (UTC+3:30, no DST); Berlin is +1:30 behind in summer (CEST) and +2:30 in
+# winter (CET). The Iran times below are the union of both seasons, so no
+# re-registration is needed at a DST switch:
+#   Iran   11:45 12:15 12:45 13:15 13:45 | 20:15 21:00 21:15 22:00
+#   CEST   10:15 10:45 11:15 11:45 12:15 | 18:45 19:30 19:45 20:30
+#   CET     9:15  9:45 10:15 10:45 11:15 | 17:45 18:30 18:45 19:30
+# An early run just reports "pending"; a run after 12:00 Berlin that issues a
+# forecast labels it "shadow" (status is set from the clock, never assumed).
 #
 # Weekly model refresh: pass -Refresh (e.g. a Monday task).
 #
-# Register (run once, from an elevated or normal PowerShell):
-#   schtasks /Create /SC DAILY /ST 09:30 /TN "PriceCast exante" /TR "powershell -NoProfile -ExecutionPolicy Bypass -File \"<repo>\scripts\run_daily.ps1\""
-#   schtasks /Create /SC DAILY /ST 18:45 /TN "PriceCast shadow" /TR "powershell -NoProfile -ExecutionPolicy Bypass -File \"<repo>\scripts\run_daily.ps1\""
+# Register (run once, from a normal PowerShell; <repo> = this repo's path):
+#   foreach ($t in "11:45","12:15","12:45","13:15","13:45","20:15","21:00","21:15","22:00") { schtasks /Create /SC DAILY /ST $t /TN "PriceCast $($t -replace ':','')" /TR "powershell -NoProfile -ExecutionPolicy Bypass -File \"<repo>\scripts\run_daily.ps1\"" }
 param([switch]$Refresh)
 
 $ErrorActionPreference = "Stop"
