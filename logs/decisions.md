@@ -5118,3 +5118,34 @@ reported only: served shadow MAE 13.59 / rMAE 0.367 (regime-aware was
 13.62 / 0.368). The deployed shadow model remains regime-aware until it is
 refitted. Whether to refit now or at the weekly Sunday refresh is put to the
 author.
+
+## 2026-10-16 (k) — R5/R5x (national load + residual load) scored: validation gain, no test gain; not worth a serving path
+
+R5/R5x finished (all members, combine-lear, score). The served picks are
+unchanged: shadow R3 / Ensemble (static) 9.722, ex-ante R3x / Ensemble
+(regime-aware) 14.573 (R5/R5x stay NOT_YET_SERVABLE). `best_overall` now records
+shadow R5 / Ensemble (static) 9.499 and ex-ante R5x / Ensemble (static) 14.081.
+
+Validation MAE (selection scores; ensembles cross-fitted):
+- R5 vs R3: static ensemble 9.499 vs 9.722, LightGBM 9.961 vs 10.567,
+  LEAR 10.256 vs 10.380.
+- R5x vs R3x: static ensemble 14.081 vs 14.609, regime-aware 14.085 vs 14.573,
+  LEAR 14.243 vs 14.633, LightGBM 15.503 vs 16.115.
+
+Test MAE (266 days, reported only, never used to choose), DM R3 -> R5:
+- R5: static 13.63 vs 13.59 (p 0.59), regime-aware 13.53 vs 13.62 (p 0.27),
+  mean 13.12 vs 13.22 (p 0.20), LEAR 14.04 vs 14.06 (p 0.44),
+  LightGBM 15.16 vs 15.75 (**p 0.0004**), SARIMAX 14.58 vs 14.75 (p 0.10).
+- R5x: static 19.66 vs 19.68 (p 0.47), regime-aware 19.74 vs 19.75 (p 0.46),
+  LEAR 20.02 vs 20.10 (p 0.31), LightGBM 21.58 vs 21.63 (p 0.33),
+  SARIMAX 23.73 vs 24.27 (**p 0.0002**).
+
+Reading: the national load and residual-load inputs improve validation by about
+0.2-0.5 EUR/MWh for the ensembles, but the gain does not survive into 2026.
+The only significant test differences are single members (R5 LightGBM, R5x
+SARIMAX) that carry little or no ensemble weight. The validation-to-test gap is
+itself a finding: R5's validation edge is a 2025 effect. **Decision:** no
+serving path for R5/R5x (it would also need a measurement of national A65
+publication before noon). They stay in the ladder table as evidence that more
+ENTSO-E inputs do not move the served models. This closes headroom lever 4.
+The R5/R5x walk-forward frames are committed alongside R3/R3x (7.2 MB each).

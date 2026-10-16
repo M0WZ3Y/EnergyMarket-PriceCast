@@ -13,15 +13,15 @@
   },
   "best_overall": {
     "shadow": {
-      "rung": "R3",
+      "rung": "R5",
       "model": "Ensemble (static)",
-      "val_mae": 9.721820835494809,
+      "val_mae": 9.498743211357207,
       "n_val_days": 180
     },
     "exante": {
       "rung": "R5x",
-      "model": "LEAR-LASSO",
-      "val_mae": 14.2426245549539,
+      "model": "Ensemble (static)",
+      "val_mae": 14.080659396692576,
       "n_val_days": 181
     }
   },
@@ -81,6 +81,54 @@
           "LEAR-LASSO": 0.6136112707586954,
           "LightGBM": 0.09114679837735648,
           "LSTM": 0.2952419308639482
+        }
+      }
+    },
+    "R5": {
+      "k": 2.5,
+      "threshold": 227.77270192367385,
+      "static": {
+        "SARIMAX": 0.010358259126460776,
+        "LEAR-LASSO": 0.3970318329757877,
+        "LightGBM": 0.5926099078977516,
+        "LSTM": 1.722242829569308e-17
+      },
+      "regime": {
+        "calm": {
+          "SARIMAX": 1.1473724837828888e-18,
+          "LEAR-LASSO": 0.39441542114486033,
+          "LightGBM": 0.6055845788551396,
+          "LSTM": 0.0
+        },
+        "stressed": {
+          "SARIMAX": 0.102896178473287,
+          "LEAR-LASSO": 0.39451397320762294,
+          "LightGBM": 0.50258984831909,
+          "LSTM": 4.7574967695230336e-17
+        }
+      }
+    },
+    "R5x": {
+      "k": 2.5,
+      "threshold": 227.77270192367385,
+      "static": {
+        "SARIMAX": 1.6976212264775275e-17,
+        "LEAR-LASSO": 0.6733980404134792,
+        "LightGBM": 0.23590623465997582,
+        "LSTM": 0.09069572492654501
+      },
+      "regime": {
+        "calm": {
+          "SARIMAX": 8.333194609819193e-18,
+          "LEAR-LASSO": 0.63833081590884,
+          "LightGBM": 0.3004533581192066,
+          "LSTM": 0.06121582597195352
+        },
+        "stressed": {
+          "SARIMAX": 1.2767740319035255e-16,
+          "LEAR-LASSO": 0.7428585915101212,
+          "LightGBM": 7.477034523293984e-17,
+          "LSTM": 0.25714140848987865
         }
       }
     }
@@ -304,10 +352,50 @@
     },
     {
       "rung": "R5",
+      "model": "LEAR-LASSO",
+      "val_mae": 10.255809304156001,
+      "val_mae_insample": 10.255809304156001,
+      "crossfit": false,
+      "n_days": 180
+    },
+    {
+      "rung": "R5",
+      "model": "LightGBM",
+      "val_mae": 9.961002296509394,
+      "val_mae_insample": 9.961002296509394,
+      "crossfit": false,
+      "n_days": 180
+    },
+    {
+      "rung": "R5",
       "model": "LSTM",
       "val_mae": 12.151356540609289,
       "val_mae_insample": 12.151356540609289,
       "crossfit": false,
+      "n_days": 180
+    },
+    {
+      "rung": "R5",
+      "model": "Ensemble (mean)",
+      "val_mae": 9.913544602306256,
+      "val_mae_insample": 9.913544602306256,
+      "crossfit": false,
+      "n_days": 180
+    },
+    {
+      "rung": "R5",
+      "model": "Ensemble (static)",
+      "val_mae": 9.498743211357207,
+      "val_mae_insample": 9.448260141886012,
+      "crossfit": true,
+      "n_days": 180
+    },
+    {
+      "rung": "R5",
+      "model": "Ensemble (regime-aware)",
+      "val_mae": 9.507972895882657,
+      "val_mae_insample": 9.439154731194337,
+      "crossfit": true,
       "n_days": 180
     },
     {
@@ -424,10 +512,42 @@
     },
     {
       "rung": "R5x",
+      "model": "LightGBM",
+      "val_mae": 15.502865809193745,
+      "val_mae_insample": 15.502865809193745,
+      "crossfit": false,
+      "n_days": 181
+    },
+    {
+      "rung": "R5x",
       "model": "LSTM",
       "val_mae": 16.483638580180752,
       "val_mae_insample": 16.483638580180752,
       "crossfit": false,
+      "n_days": 181
+    },
+    {
+      "rung": "R5x",
+      "model": "Ensemble (mean)",
+      "val_mae": 14.87641971617521,
+      "val_mae_insample": 14.87641971617521,
+      "crossfit": false,
+      "n_days": 181
+    },
+    {
+      "rung": "R5x",
+      "model": "Ensemble (static)",
+      "val_mae": 14.080659396692576,
+      "val_mae_insample": 14.018333314845169,
+      "crossfit": true,
+      "n_days": 181
+    },
+    {
+      "rung": "R5x",
+      "model": "Ensemble (regime-aware)",
+      "val_mae": 14.084634810426087,
+      "val_mae_insample": 13.961791684483277,
+      "crossfit": true,
       "n_days": 181
     }
   ],
