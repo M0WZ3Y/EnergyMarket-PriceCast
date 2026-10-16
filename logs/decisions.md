@@ -4982,3 +4982,31 @@ Numbers stay LTR-isolated (`.num`) so signs keep their place inside RTL text.
 Not changed: ENTSO-E product codes (A65, A69), the snapshot hash and URLs stay
 Latin, and so does the CSV export, which is machine-readable. **The thesis
 text's own numeral convention is not affected by this decision.**
+
+## 2026-10-16 (g) — Ladder scoring: in-progress files excluded by their tail, fixed core test days, like-for-like selection
+
+**Bug:** with R5/R5x still running, the ladder table's common test days fell
+from 266 to 251, so every published number shifted, including the
+dashboard's accuracy note. The cause was the completeness filter (≥ 95% of
+days). Walk-forward runs are written in date order, so a run that is 96% done
+lacks its last weeks yet passed the filter, and the intersection over all
+frames shrank. (National load's four NaN days are in 2022–24, outside the
+window, and played no part.)
+
+**Fixes** (`scripts/run_live_ladder.py`):
+1. A frame is scored only if it ALSO reaches TEST_END
+   (`test_in_progress_walk_forward_is_not_scored`).
+2. The test table uses a fixed day set: the CORE rungs (R0–R4x) on the days
+   they all cover. R5, R5x and D can never shrink it; each is scored on its
+   overlap with those days (`n_days` per row). DM pairs use each pair's own
+   common days.
+3. Within each information set, selection compares every candidate on the
+   SAME validation days. Before, `select_served` kept only full-coverage rows,
+   so R2 (180 validation days, one used as bias warm-up) was silently never a
+   candidate. It now competes and loses (R2 regime-aware 18.63 vs R3 9.69).
+
+**Effect:** core test days are 266 again, and every core number equals the
+evaluation report. The selection is unchanged (shadow R3 regime-aware, ex-ante
+R3x regime-aware). The shadow's validation MAE reads 9.690 on the common 180
+days, against 9.749 on 181 before. The served model files are identical, so
+nothing was refitted.

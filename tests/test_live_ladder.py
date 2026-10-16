@@ -100,3 +100,20 @@ def test_mean_ensemble_is_unweighted_average():
     spec = {"static": {"A": 1.0, "B": 0.0}, "regime": {"calm": {"A": 1, "B": 0}, "stressed": {"A": 1, "B": 0}}, "threshold": 1e9}
     out = LL.apply_ensembles({"A": a, "B": b}, spec)["Ensemble (mean)"]
     np.testing.assert_allclose(out["y_pred"].to_numpy(), ((a.y_pred + b.y_pred) / 2).to_numpy())
+
+
+def _origins_frame(days):
+    return pd.DataFrame({"origin": np.repeat(days, 24), "hour": np.tile(np.arange(24), len(days)),
+                         "y_true": 1.0, "y_pred": 1.0})
+
+
+def test_in_progress_walk_forward_is_not_scored(monkeypatch):
+    # a run written in date order lacks its TAIL: 96% of days but stops before TEST_END
+    from scripts import run_live_ladder as R
+
+    full = pd.date_range(LL.VAL_START, LL.TEST_END, freq="D")
+    monkeypatch.setattr(R, "FULL_ORIGINS", len(full))
+    assert R._complete(_origins_frame(full), "full")
+    assert not R._complete(_origins_frame(full[: int(len(full) * 0.96)]), "running")
+    # scattered gaps (e.g. 3 missing input days) are still fine
+    assert R._complete(_origins_frame(full.delete([5, 6, 40])), "gappy")

@@ -2,8 +2,8 @@
   "served": {
     "rung": "R3",
     "model": "Ensemble (regime-aware)",
-    "val_mae": 9.749371001938574,
-    "n_val_days": 181
+    "val_mae": 9.690355740661898,
+    "n_val_days": 180
   },
   "served_exante": {
     "rung": "R3x",
@@ -74,44 +74,44 @@
     {
       "rung": "R1b",
       "model": "naive",
-      "val_mae": 22.919816988950277,
-      "n_days": 181
+      "val_mae": 22.93507291666667,
+      "n_days": 180
     },
     {
       "rung": "R1b",
       "model": "SARIMAX",
-      "val_mae": 69.63488700770746,
-      "n_days": 181
+      "val_mae": 69.48564995196266,
+      "n_days": 180
     },
     {
       "rung": "R1b",
       "model": "LEAR-LASSO",
-      "val_mae": 31.815796779097997,
-      "n_days": 181
+      "val_mae": 31.696889546671514,
+      "n_days": 180
     },
     {
       "rung": "R1b",
       "model": "LightGBM",
-      "val_mae": 54.91992618891637,
-      "n_days": 181
+      "val_mae": 54.78068111857707,
+      "n_days": 180
     },
     {
       "rung": "R1b",
       "model": "LSTM",
-      "val_mae": 50.022483567131445,
-      "n_days": 181
+      "val_mae": 49.835201930652545,
+      "n_days": 180
     },
     {
       "rung": "R1b",
       "model": "Ensemble (static)",
-      "val_mae": 48.163917521643036,
-      "n_days": 181
+      "val_mae": 48.00623151117671,
+      "n_days": 180
     },
     {
       "rung": "R1b",
       "model": "Ensemble (regime-aware)",
-      "val_mae": 43.52226125729177,
-      "n_days": 181
+      "val_mae": 43.3371314800224,
+      "n_days": 180
     },
     {
       "rung": "R2",
@@ -158,68 +158,86 @@
     {
       "rung": "R3",
       "model": "naive",
-      "val_mae": 22.919816988950277,
-      "n_days": 181
+      "val_mae": 22.93507291666667,
+      "n_days": 180
     },
     {
       "rung": "R3",
       "model": "SARIMAX",
-      "val_mae": 12.791001429613171,
-      "n_days": 181
+      "val_mae": 12.77187772474765,
+      "n_days": 180
     },
     {
       "rung": "R3",
       "model": "LEAR-LASSO",
-      "val_mae": 10.422473305721983,
-      "n_days": 181
+      "val_mae": 10.380339222694996,
+      "n_days": 180
     },
     {
       "rung": "R3",
       "model": "LightGBM",
-      "val_mae": 10.63896380321207,
-      "n_days": 181
+      "val_mae": 10.567411033936747,
+      "n_days": 180
     },
     {
       "rung": "R3",
       "model": "LSTM",
-      "val_mae": 12.344693362460088,
-      "n_days": 181
+      "val_mae": 12.265973630445975,
+      "n_days": 180
     },
     {
       "rung": "R3",
       "model": "Ensemble (mean)",
-      "val_mae": 10.091314339574858,
-      "n_days": 181
+      "val_mae": 10.032427206710212,
+      "n_days": 180
     },
     {
       "rung": "R3",
       "model": "Ensemble (static)",
-      "val_mae": 9.757597251939996,
-      "n_days": 181
+      "val_mae": 9.698522717726533,
+      "n_days": 180
     },
     {
       "rung": "R3",
       "model": "Ensemble (regime-aware)",
-      "val_mae": 9.749371001938574,
-      "n_days": 181
+      "val_mae": 9.690355740661898,
+      "n_days": 180
     },
     {
       "rung": "R4",
       "model": "naive",
-      "val_mae": 22.919816988950277,
-      "n_days": 181
+      "val_mae": 22.93507291666667,
+      "n_days": 180
     },
     {
       "rung": "R4",
       "model": "SARIMAX",
-      "val_mae": 12.791001429613171,
-      "n_days": 181
+      "val_mae": 12.77187772474765,
+      "n_days": 180
     },
     {
       "rung": "R4",
       "model": "LEAR-LASSO",
-      "val_mae": 10.422473305721983,
-      "n_days": 181
+      "val_mae": 10.380339222694996,
+      "n_days": 180
+    },
+    {
+      "rung": "R5",
+      "model": "naive",
+      "val_mae": 22.93507291666667,
+      "n_days": 180
+    },
+    {
+      "rung": "R5",
+      "model": "SARIMAX",
+      "val_mae": 12.714750076273836,
+      "n_days": 180
+    },
+    {
+      "rung": "R5",
+      "model": "LSTM",
+      "val_mae": 12.151356540609289,
+      "n_days": 180
     },
     {
       "rung": "R3x",
@@ -288,27 +306,15 @@
       "n_days": 181
     },
     {
-      "rung": "R5",
+      "rung": "R5x",
       "model": "naive",
       "val_mae": 22.919816988950277,
-      "n_days": 181
-    },
-    {
-      "rung": "R5",
-      "model": "SARIMAX",
-      "val_mae": 12.745930921455521,
-      "n_days": 181
-    },
-    {
-      "rung": "R5",
-      "model": "LSTM",
-      "val_mae": 12.247581192387692,
       "n_days": 181
     },
     {
       "rung": "R5x",
-      "model": "naive",
-      "val_mae": 22.919816988950277,
+      "model": "SARIMAX",
+      "val_mae": 19.667762077416427,
       "n_days": 181
     },
     {

@@ -286,8 +286,12 @@ def _rung_frames(rung: str) -> dict[str, pd.DataFrame]:
 
 
 # A walk-forward still running leaves a partial CSV; scoring it would shrink
-# every common-day intersection (and the test table) to its few days.
+# every common-day intersection (and the test table) to its few days. Runs are
+# written in date order, so an in-progress file always lacks its TAIL: the
+# day-share test alone let a 96%-done file through (2026-10-16 g).
 FULL_ORIGINS = None
+# rungs whose inputs can leave days uncovered; never allowed to shrink the core day set
+EXTRA_RUNGS = ("R5", "R5x", "D")
 
 
 def _complete(frame: pd.DataFrame, label: str, share: float = 0.95) -> bool:
@@ -295,8 +299,9 @@ def _complete(frame: pd.DataFrame, label: str, share: float = 0.95) -> bool:
     if FULL_ORIGINS is None:
         FULL_ORIGINS = len(LL.common_days([_read("R3", "naive")])) if _read("R3", "naive") is not None else 0
     n = frame["origin"].nunique()
-    if FULL_ORIGINS and n < share * FULL_ORIGINS:
-        print(f"  [{label}] partial ({n}/{FULL_ORIGINS} days), excluded from scoring")
+    last = LL.origins(frame).max()
+    if (FULL_ORIGINS and n < share * FULL_ORIGINS) or last < LL.TEST_END:
+        print(f"  [{label}] partial ({n}/{FULL_ORIGINS} days, last {last.date()}), excluded from scoring")
         return False
     return True
 
@@ -361,15 +366,22 @@ def cmd_score(args) -> None:
         _write(rung, {n: frames[n] for n in LL.ENSEMBLES if n in frames})
 
     # ---- SELECTION: validation only, written before any test metric exists
-    rows = []
-    for rung in ("R1b", "R2", "R3", "R4", "R3x", "R4x", "R5", "R5x"):  # D is never a candidate
-        for name, f in ladder.get(rung, {}).items():
-            v = LL.validation(f)
-            rows.append({"rung": rung, "model": name, "val_mae": LL.mae_of(v), "n_days": v["origin"].nunique()})
-    val_scores = pd.DataFrame(rows)
+    # Within each information set every candidate is scored on the SAME validation
+    # days (those all candidates cover), so a rung that misses a day neither gains
+    # nor is silently dropped by select_served's full-coverage filter.
+    def val_table(rungs: list[str]) -> pd.DataFrame:
+        cands = {(r, n): LL.validation(f) for r in rungs for n, f in ladder.get(r, {}).items()}
+        if not cands:
+            return pd.DataFrame(columns=["rung", "model", "val_mae", "n_days"])
+        vdays = LL.common_days(list(cands.values()))
+        return pd.DataFrame([{"rung": r, "model": n, "val_mae": LL.mae_of(LL.restrict(v, vdays)), "n_days": len(vdays)}
+                             for (r, n), v in cands.items()])
+
+    shadow_scores = val_table(["R1b", "R2", "R3", "R4", "R5"])  # D is never a candidate
+    exante_scores = val_table(["R3x", "R4x", "R5x"])
+    val_scores = pd.concat([shadow_scores, exante_scores], ignore_index=True)
     # two information sets, each selected on validation only
-    served = LL.select_served(val_scores[val_scores.rung.isin(["R1b", "R2", "R3", "R4", "R5"])])
-    exante_scores = val_scores[val_scores.rung.isin(["R3x", "R4x", "R5x"])]
+    served = LL.select_served(shadow_scores)
     served_exante = LL.select_served(exante_scores) if len(exante_scores) else None
     selection = {
         "served": served,
@@ -386,12 +398,15 @@ def cmd_score(args) -> None:
     if served_exante:
         print(f"SELECTED ex-ante (validation MAE {served_exante['val_mae']:.3f}): {served_exante['rung']} / {served_exante['model']}")
 
-    # ---- TEST: scored once, on days every rung covers
+    # ---- TEST: scored once. CORE rungs on the days they all cover; an extra rung
+    # (R5, R5x, D) is scored on its overlap with those days (n_days per row) and can
+    # never shrink the core set; DM pairs use each pair's own common days.
     test_frames = {(r, n): LL.test_window(f) for r, fr in ladder.items() for n, f in fr.items()}
-    days = LL.common_days(list(test_frames.values()))
+    days = LL.common_days([f for (r, _), f in test_frames.items() if r not in EXTRA_RUNGS])
     table = []
     for (rung, name), f in test_frames.items():
-        table.append({"rung": rung, "model": name, "n_days": len(days), **_metrics(LL.restrict(f, days))})
+        d = days if rung not in EXTRA_RUNGS else LL.common_days([LL.restrict(f, days)])
+        table.append({"rung": rung, "model": name, "n_days": len(d), **_metrics(LL.restrict(f, d))})
     table = pd.DataFrame(table)
     order = {r: i for i, r in enumerate(["R0", "R1a", "R1b", "R2", "R3", "R4", "R5", "R3x", "R4x", "R5x", "D"])}
     table = table.sort_values(["model", "rung"], key=lambda s: s.map(order) if s.name == "rung" else s)
@@ -400,7 +415,8 @@ def cmd_score(args) -> None:
     pivot = table.pivot(index="model", columns="rung", values="rMAE")[[r for r in order if r in set(table.rung)]]
     pivot.to_latex(TABLES / "live_ladder.tex", float_format="%.3f",
                    caption=f"v2 live ladder, rMAE on {len(days)} test days "
-                           f"({days.min().date()} to {days.max().date()}). Lower is better; < 1 beats weekly naive.",
+                           f"({days.min().date()} to {days.max().date()}); R5, R5x and D on their overlap with "
+                           f"those days (see n\_days). Lower is better; < 1 beats weekly naive.",
                    label="tab:live_ladder")
     with pd.option_context("display.width", 200):
         print(pivot.round(3).to_string())
@@ -413,7 +429,8 @@ def cmd_score(args) -> None:
     for name in LL.ALL_MODELS + LL.ENSEMBLES:
         for a, b in pairs:
             if (a, name) in test_frames and (b, name) in test_frames:
-                fa, fb = LL.restrict(test_frames[(a, name)], days), LL.restrict(test_frames[(b, name)], days)
+                pd_ = LL.common_days([LL.restrict(test_frames[(a, name)], days), test_frames[(b, name)]])
+                fa, fb = LL.restrict(test_frames[(a, name)], pd_), LL.restrict(test_frames[(b, name)], pd_)
                 real = fa["y_true"].to_numpy().reshape(-1, 24)
                 p = diebold_mariano_hac(real, fa["y_pred"].to_numpy().reshape(-1, 24),
                                         fb["y_pred"].to_numpy().reshape(-1, 24))
