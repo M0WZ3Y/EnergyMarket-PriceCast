@@ -4971,3 +4971,14 @@ headroom test (single models within 0.39 MAE), this places the remaining
 error in information that is not in the load/renewables inputs.
 Candidates are fuel and CO2 prices, which are unbuildable by the data rules.
 R5/R5x (Task 4) is still running.
+
+## 2026-10-16 (f) — Site numerals: Persian digits for every number in Farsi mode (author's request)
+
+The PriceCast site (dashboard and guide) followed the thesis numeral convention:
+integers in Persian digits, decimals in Latin. At the author's request, the
+SITE now uses Persian digits for every number in Farsi mode: «٫» as the decimal
+mark, «٪» for percent, a true minus sign, and timestamps in Persian digits.
+Numbers stay LTR-isolated (`.num`) so signs keep their place inside RTL text.
+Not changed: ENTSO-E product codes (A65, A69), the snapshot hash and URLs stay
+Latin, and so does the CSV export, which is machine-readable. **The thesis
+text's own numeral convention is not affected by this decision.**

@@ -1,17 +1,16 @@
 "use strict";
 // Shared by index.html and guide.html. Expects the page to define `lang` and `t(key)`.
 const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
-// Thesis numeral convention: integers in Persian digits, decimals Latin and LTR-isolated.
+// Site numerals (2026-10-16, the author's choice for the site; the thesis text keeps its
+// own convention): in fa EVERY number uses Persian digits, «٫» decimal mark, «٪», true minus.
+// Numbers are LTR-isolated (.num) so a sign never jumps sides in RTL text.
+// The CSV export stays Latin: it is for machines.
+const faNum = s => lang === "fa" ? String(s).replace(/\d/g, d => FA_DIGITS[d]).replace(/\./g, "٫").replace(/-/g, "−").replace(/%/g, "٪") : String(s);
 const int = n => lang === "fa" ? String(n).replace(/\d/g, d => FA_DIGITS[d]) : String(n);
-const dec = (n, d = 2) => {
-  if (n == null || isNaN(n)) return "–";
-  // whole numbers follow the integer rule (Persian digits in fa); decimals stay Latin, LTR-isolated
-  if (d === 0 && lang === "fa") { const r = Math.round(n); return `<span class="num">${r < 0 ? "−" : ""}${int(Math.abs(r))}</span>`; }
-  return `<span class="num">${Number(n).toFixed(d)}</span>`;
-};
-// axis integers: Persian digits in fa (the integer rule), true minus sign
+const dec = (n, d = 2) => (n == null || isNaN(n)) ? "–" : `<span class="num">${faNum(Number(n).toFixed(d))}</span>`;
+// axis labels: same digits, true minus sign
 const axisInt = v => { const r = Math.round(v); return (r < 0 ? "−" : "") + int(Math.abs(r)); };
-const pct = (n, d = 1) => `<span class="num">${Number(n).toFixed(d)}%</span>`;
+const pct = (n, d = 1) => `<span class="num">${faNum(Number(n).toFixed(d) + "%")}</span>`;
 const hh = h => lang === "fa" ? int(String(h).padStart(2, "0")) + ":۰۰" : String(h).padStart(2, "0") + ":00";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function dayLabel(iso) {

@@ -106,7 +106,7 @@ function snapshotHtml(d) {
     <div class="big">${dec(cur.price)}<small>${esc(t("eur"))}</small></div>
     <div class="gauge" role="img" aria-label="${esc(t("low"))} ${lo} – ${esc(t("high"))} ${hi}"><span style="inset-inline-start:${pos.toFixed(1)}%"></span></div>
     <div class="gauge-ends"><span>${esc(t("low"))} ${dec(lo, 0)}</span><span>${esc(t("high"))} ${dec(hi, 0)}</span></div>
-    <div class="s">${t("vs24", { p: `<span class="num">${dev >= 0 ? "+" : ""}${dev.toFixed(0)}%</span>` })}</div></div>`;
+    <div class="s">${t("vs24", { p: `<span class="num">${dev >= 0 ? "+" : ""}${faNum(dev.toFixed(0) + "%")}</span>` })}</div></div>`;
 }
 
 function render() {
@@ -126,7 +126,7 @@ function render() {
     ...(tl.other ? [["", "var(--series-3)", t("fcSh")]] : []), ...(tl.band ? [["band", "", t("band")]] : [])];
   let html = `<section class="dash">
     <div class="card">
-      <div class="card-head"><div><h2>${esc(t("mainTitle"))}</h2><p class="sub">${esc(t("updated"))} <span class="num">${esc(d.generated_at)}</span></p></div>
+      <div class="card-head"><div><h2>${esc(t("mainTitle"))}</h2><p class="sub">${esc(t("updated"))} <span class="num">${esc(int(d.generated_at))}</span></p></div>
         <div class="seg" role="group">
           <button type="button" data-view="chart" class="${VIEW === "chart" ? "on" : ""}">${esc(t("viewChart"))}</button>
           <button type="button" data-view="table" class="${VIEW === "table" ? "on" : ""}">${esc(t("viewTable"))}</button>
@@ -173,7 +173,7 @@ function render() {
   const m = fc && fc.model;
   html += `<p class="note" style="margin-top:16px">${m ? `${esc(t("model"))}: ${esc(m.rung)} / ${esc(m.name)}, ${esc(t("fitted"))} ${esc(m.fit_end)} (${int(d.model_age_days)} ${esc(t("ageDays"))}). ` : ""}${d.accuracy ? t("accuracy", { n: int(d.accuracy.n_days), r: dec(d.accuracy.rmae, 3), m: dec(d.accuracy.mae, 2) }) + " " : ""}${esc(t("howRead"))}</p>`;
   document.getElementById("app").innerHTML = html;
-  document.getElementById("foot").innerHTML = `<bdi>${esc(d.attribution)}</bdi> · ${esc(t("generated"))} <bdi>${esc(d.generated_at)}</bdi>`;
+  document.getElementById("foot").innerHTML = `<bdi>${esc(d.attribution)}</bdi> · ${esc(t("generated"))} <bdi>${esc(int(d.generated_at))}</bdi>`;
 
   drawView(tl);
   document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { VIEW = b.dataset.view; render(); });
