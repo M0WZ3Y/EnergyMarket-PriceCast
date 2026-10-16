@@ -185,7 +185,7 @@ function render() {
       </div>${legend([["", "var(--series-1)", t("fc")], ["", "var(--series-2)", t("actual")]])}<div class="chart" id="c-track"></div></section>`;
   }
   const m = fc && fc.model;
-  html += `<p class="note" style="margin-top:16px">${m ? `${esc(t("model"))}: ${esc(m.rung)} / ${esc(m.name)}, ${esc(t("fitted"))} ${esc(m.fit_end)} (${int(d.model_age_days)} ${esc(t("ageDays"))}). ` : ""}${d.accuracy ? t("accuracy", { n: int(d.accuracy.n_days), r: dec(d.accuracy.rmae, 3), m: dec(d.accuracy.mae, 2) }) + " " : ""}${esc(t("howRead"))}</p>`;
+  html += `<p class="note" style="margin-top:16px">${m ? `${esc(t("model"))}: <bdi>${esc(m.rung)} / ${esc(m.name)}</bdi>, ${esc(t("fitted"))} <bdi>${esc(int(m.fit_end))}</bdi> (${int(d.model_age_days)} ${esc(t("ageDays"))}). ` : ""}${d.accuracy ? t("accuracy", { n: int(d.accuracy.n_days), r: dec(d.accuracy.rmae, 3), m: dec(d.accuracy.mae, 2) }) + " " : ""}${esc(t("howRead"))}</p>`;
   document.getElementById("app").innerHTML = html;
   document.getElementById("foot").innerHTML = `${statusLine()}<bdi>${esc(d.attribution)}</bdi> · ${esc(t("generated"))} <bdi>${esc(int(d.generated_at))}</bdi>`;
 
