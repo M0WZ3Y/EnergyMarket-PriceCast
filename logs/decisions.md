@@ -5010,3 +5010,34 @@ evaluation report. The selection is unchanged (shadow R3 regime-aware, ex-ante
 R3x regime-aware). The shadow's validation MAE reads 9.690 on the common 180
 days, against 9.749 on 181 before. The served model files are identical, so
 nothing was refitted.
+
+## 2026-10-16 (h) — CORRECTION to (e): plan Task 5 reinstated; only Task 6 stays dropped
+
+Entry (e) dropped plan Tasks 5 and 6 together on the test-D rule. That was
+wrong for Task 5. Test D asks whether REALIZED inputs beat the forecasts, and
+answers no: the auction clears on forecasts. Task 6 (outages A80, lagged
+neighbour prices) was explicitly conditional on D showing input headroom, so
+it stays dropped. Task 5 asks something different. Can the D+1
+wind/solar FORECAST, the very input the market uses, be obtained BEFORE the
+12:00 auction for the ex-ante product? D says nothing about that. The gap
+Task 5 targets is the largest one left: ex-ante MAE 19.75 vs shadow 13.62 on
+266 test days. Almost all of it is the D+1 wind/solar forecast, and ENTSO-E
+cannot supply that before noon (A69 is due 18:00 D-1; seen 18:14–18:30).
+
+**Task 5, measurement step (started 2026-10-16, about 07:45 Berlin; no model
+change yet):**
+- Source: Energy-Charts `/v2/public_power_forecast`, `forecast_type=day-ahead`,
+  solar + wind_onshore + wind_offshore, DE. It is keyless and already a
+  sanctioned thesis source (2026-08-28), licensed CC BY 4.0. The endpoint was
+  checked against the published openapi.json, not guessed. At about 07:44
+  Berlin on D-1 the 10-17 forecast returned 404 ("no content available").
+- (1) Publication time: a poller records when the D+1 series is first
+  complete, for 10-17 and 10-18.
+- (2) Agreement with A69: every 7th day from 2025-07 to 2026-09, compared with
+  the pinned A69 series the models are trained on.
+- Decision rule (set now, before the results): adopt as the ex-ante wind/solar
+  input only if it is complete by about 10:00 Berlin on D-1 AND tracks A69 closely
+  enough that R3-trained weights transfer (target: r ≥ 0.98 and relative MAE
+  ≤ 5%). Otherwise the ex-ante model would need retraining on Energy-Charts
+  history, which is a separate decision. Any adoption first pins an Energy-Charts
+  snapshot with sha256 provenance, per the reproducibility rule.
