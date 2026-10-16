@@ -42,6 +42,12 @@ def test_deleted_forecast_is_reported(repo):
     assert cwo.check(repo) == [FORECAST]
 
 
+def test_staged_rename_reports_old_path(repo):
+    new = "app/forecast_site/data/forecasts/2026-10-17-renamed.exante.json"
+    _git(repo, "mv", FORECAST, new)
+    assert cwo.check(repo) == [FORECAST]
+
+
 def test_new_untracked_forecast_is_allowed(repo):
     new = "app/forecast_site/data/forecasts/2026-10-18.exante.json"
     (repo / new).write_text('{"issued": "2026-10-18"}\n')
