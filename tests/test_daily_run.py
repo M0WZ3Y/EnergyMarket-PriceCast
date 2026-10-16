@@ -91,3 +91,21 @@ def test_model_never_forecasts_a_day_it_was_trained_on():
     df = pd.DataFrame({"price": 100.0, "exog_1": 1.0, "exog_2": 1.0}, index=idx)
     trained_through_target = ServedModel(rung="R3x", model="X", kind="single", members={}, fit_end="2026-10-16", variant="exante")
     assert DR.issue_forecast(df, trained_through_target, pd.Timestamp("2026-10-16"), provisional=True) is None
+
+
+def test_forecast_refused_when_fit_end_unknown():
+    from types import SimpleNamespace
+
+    served = SimpleNamespace(fit_end="", variant="exante", rung="R3x", model="LEAR-LASSO")
+    idx = pd.date_range("2026-10-10", "2026-10-17 23:00", freq="h")
+    df = pd.DataFrame({"price": 100.0, "exog_1": 1.0, "exog_2": 1.0}, index=idx)
+    assert DR.issue_forecast(df, served, pd.Timestamp("2026-10-17"), False) is None
+
+
+def test_refresh_refuses_r5_until_it_has_a_serving_path():
+    from scripts import refresh_live_model as RM
+
+    sel = {"served": {"rung": "R5", "model": "SARIMAX"}, "served_exante": {"rung": "R5x", "model": "LSTM"}}
+    for v in ("shadow", "exante"):
+        with pytest.raises(SystemExit, match="no serving path"):
+            RM.plan(sel, v)

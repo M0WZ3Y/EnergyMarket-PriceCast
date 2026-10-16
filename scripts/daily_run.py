@@ -164,7 +164,7 @@ def write_once(path: Path, payload: dict) -> bool:
 def issue_forecast(df: pd.DataFrame, served, target: pd.Timestamp, provisional: bool) -> dict | None:
     """None until the variant's inputs exist: ex-ante needs only D+1 load (A65);
     shadow also needs D+1 wind+solar (A69, published around 18:15 on D-1)."""
-    if served.fit_end and pd.Timestamp(served.fit_end) >= pd.Timestamp(target).normalize():
+    if not served.fit_end or pd.Timestamp(served.fit_end) >= pd.Timestamp(target).normalize():
         # LEAKAGE GUARD: a model trained on the target day's prices cannot forecast it.
         print(f"  refusing {served.variant}: model fitted through {served.fit_end}, target {pd.Timestamp(target).date()}")
         return None

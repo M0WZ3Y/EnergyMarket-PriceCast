@@ -147,6 +147,9 @@ def select_band(val: pd.DataFrame, nominal: float = 0.80, candidates=BAND_CANDID
     Every candidate is scored on the same validation days (those the longest
     window can cover), so the comparison is like for like.
     """
+    from src.evaluation.live_ladder import _assert_validation_only
+
+    _assert_validation_only(val, "select_band")  # leakage review 2026-10-16, F7
     bands = {c: rolling_band(val, *c) for c in candidates}
     common = set.intersection(*(set(b["origin"]) for b in bands.values()))
     scores = {c: band_score(val, b[b["origin"].isin(common)]) for c, b in bands.items()}

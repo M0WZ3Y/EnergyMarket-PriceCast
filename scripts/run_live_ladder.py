@@ -292,6 +292,10 @@ def _rung_frames(rung: str) -> dict[str, pd.DataFrame]:
 FULL_ORIGINS = None
 # rungs whose inputs can leave days uncovered; never allowed to shrink the core day set
 EXTRA_RUNGS = ("R5", "R5x", "D")
+# selection candidates per information set. D (realized inputs) is NEVER one:
+# tests/test_ladder_inputs.py checks these lists, which cmd_score uses directly.
+SHADOW_CANDIDATES = ("R1b", "R2", "R3", "R4", "R5")
+EXANTE_CANDIDATES = ("R3x", "R4x", "R5x")
 
 
 def _complete(frame: pd.DataFrame, label: str, share: float = 0.95) -> bool:
@@ -377,8 +381,8 @@ def cmd_score(args) -> None:
         return pd.DataFrame([{"rung": r, "model": n, "val_mae": LL.mae_of(LL.restrict(v, vdays)), "n_days": len(vdays)}
                              for (r, n), v in cands.items()])
 
-    shadow_scores = val_table(["R1b", "R2", "R3", "R4", "R5"])  # D is never a candidate
-    exante_scores = val_table(["R3x", "R4x", "R5x"])
+    shadow_scores = val_table(list(SHADOW_CANDIDATES))
+    exante_scores = val_table(list(EXANTE_CANDIDATES))
     val_scores = pd.concat([shadow_scores, exante_scores], ignore_index=True)
     # two information sets, each selected on validation only
     served = LL.select_served(shadow_scores)

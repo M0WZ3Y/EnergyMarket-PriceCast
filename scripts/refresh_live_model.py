@@ -41,6 +41,14 @@ def plan(selection: dict, variant: str = "shadow") -> dict:
     """What to fit: members, windows, weights, threshold, bias window."""
     served = selection["served_exante" if variant == "exante" else "served"]
     rung, model = served["rung"], served["model"]
+    if rung.rstrip("x") == "R5":
+        # leakage review 2026-10-16, F4: R5/R5x were evaluated on NATIONAL load +
+        # residual load, but serving builds the default features on Amprion load.
+        # A single R5 SARIMAX would silently run on the wrong scale (D2 again).
+        raise SystemExit(
+            f"served rung {rung} has no serving path yet (national-load inputs, live A65 DE-LU fetch); "
+            "refusing to fit it on the default Amprion-load features."
+        )
     if rung in ("R1b", "R2"):
         raise SystemExit(
             f"served rung {rung} uses the FROZEN benchmark-era models; there is nothing to refit. "

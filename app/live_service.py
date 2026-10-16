@@ -161,22 +161,13 @@ def forecast_day(df: pd.DataFrame, target_day: pd.Timestamp, served: ServedModel
         df = df.copy()
         day_rows = df.index.normalize() == pd.Timestamp(target_day).normalize()
         df.loc[day_rows, "exog_2"] = df.loc[day_rows, "exog_2"].fillna(0.0)
-    result = forecast_for_day(df, target_day, served)
-    if not served.bias_window:
-        return result
-    # correction = mean signed error over the previous `bias_window` days with
-    # known prices -- strictly before the target day, as recalibrate() does
-    errs = []
-    for k in range(1, served.bias_window + 1):
-        day = pd.Timestamp(target_day) - pd.Timedelta(days=k)
-        try:
-            past = forecast_for_day(df, day, served)
-        except Exception:  # noqa: BLE001 -- a missing past day just shrinks the window
-            continue
-        if past.actual is not None:
-            errs.append(float((past.actual - past.forecast).mean()))
-    corr = float(np.mean(errs)) if errs else 0.0
-    return ForecastResult(target_day=result.target_day, forecast=result.forecast + corr, actual=result.actual)
+    if served.bias_window:
+        # leakage review 2026-10-16, F5: re-forecasting past days with a model
+        # trained THROUGH them gives in-sample errors, not the out-of-sample
+        # correction R2 evaluated. The path was unreachable (refresh never writes
+        # bias_window; plan() refuses R1b/R2) and is now refused outright.
+        raise ValueError("bias-corrected serving is not supported: its errors would be in-sample")
+    return forecast_for_day(df, target_day, served)
 
 
 LADDER_TABLE = REPO_ROOT / "reports" / "tables" / "live_ladder.csv"

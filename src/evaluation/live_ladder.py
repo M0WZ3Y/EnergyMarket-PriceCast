@@ -32,14 +32,18 @@ LEAR_WINDOWS = (364, 728, 1092, 1456)
 # Ex-ante information set (decision 2026-10-15 e): D+1 wind+solar is published
 # about six hours after the auction, so the ex-ante variant drops it. Everything
 # else in the feature set is known by 11:00 on D-1.
-# resload_D0 = load - wind/solar for D+1, so it carries D+1 renewables too.
-EXANTE_DROP_PREFIXES = ("exog_2_D0_", "resload_D0_")
+# ALLOW-list, not a block-list (leakage review 2026-10-16, F3): the only
+# target-day (D0) input known before the auction is the D+1 load forecast. Every
+# other D0 column -- exog_2_D0, resload_D0 and every physical block derived from
+# D+1 wind/solar (resload_grad/ramp, merit_pos, res_share, tightness_proxy) -- is
+# dropped, so enabling a new block can never smuggle D+1 renewables in.
+EXANTE_SAFE_D0 = ("exog_1_D0_",)
 EXANTE_SARIMAX_EXOG = ("exog_1_D0", "exog_2_D-1")
 
 
 def exante(X: pd.DataFrame) -> pd.DataFrame:
     """Feature matrix restricted to what is known before the D-1 noon auction."""
-    return X.drop(columns=[c for c in X.columns if c.startswith(EXANTE_DROP_PREFIXES)])
+    return X.drop(columns=[c for c in X.columns if "_D0" in c and not c.startswith(EXANTE_SAFE_D0)])
 
 
 def origins(frame: pd.DataFrame) -> pd.Series:

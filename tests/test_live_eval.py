@@ -80,5 +80,12 @@ def test_rolling_band_tracks_growing_errors():
 def test_select_band_is_a_candidate():
     rng = np.random.default_rng(4)
     y = rng.normal(100, 10, 24 * 150)
-    f = _frame(y, y + rng.normal(0, 5, y.size))
+    f = _frame(y, y + rng.normal(0, 5, y.size), start="2025-07-01")  # validation window
     assert E.select_band(f) in E.BAND_CANDIDATES
+
+
+def test_select_band_refuses_test_window_frames():
+    rng = np.random.default_rng(5)
+    y = rng.normal(100, 10, 24 * 150)
+    with pytest.raises((AssertionError, ValueError)):
+        E.select_band(_frame(y, y + rng.normal(0, 5, y.size), start="2026-01-01"))

@@ -37,7 +37,34 @@ def test_rung_R5_uses_national_load_and_residual_load(monkeypatch):
 
 
 def test_D_is_never_a_selection_candidate():
+    # the lists cmd_score actually passes to val_table (leakage review T1)
+    assert "D" not in RL.SHADOW_CANDIDATES and "D" not in RL.EXANTE_CANDIDATES
     src = open(RL.__file__, encoding="utf-8").read()
-    for line in src.splitlines():
-        if "select_served(" in line or "exante_scores = " in line:
-            assert '"D"' not in line
+    assert "val_table(list(SHADOW_CANDIDATES))" in src and "val_table(list(EXANTE_CANDIDATES))" in src
+
+
+def test_exante_is_unchanged_by_target_day_wind_solar_with_every_block_on():
+    # leakage review T2: perturbation, not names. Every physical block on; only the
+    # TARGET day's wind/solar changes; the ex-ante features must not move at all.
+    import copy
+
+    import numpy as np
+    import pandas as pd
+
+    from src.features.pipeline import build_features, load_feature_config
+
+    cfg = copy.deepcopy(load_feature_config())
+    cfg["physical_blocks"] = {k: True for k in (cfg.get("physical_blocks") or {})}
+    idx = pd.date_range("2022-01-01", "2024-03-31 23:00", freq="h")  # merit/scarcity blocks need ~1 y of history
+    rng = np.random.default_rng(0)
+    df = pd.DataFrame({"price": rng.normal(80, 20, len(idx)), "exog_1": rng.normal(15000, 2000, len(idx)),
+                       "exog_2": rng.normal(20000, 5000, len(idx))}, index=idx)
+    target = pd.Timestamp("2024-03-20")
+    X0, _ = build_features(df, cfg=cfg)
+    hit = df.copy()
+    hit.loc[hit.index.normalize() == target, "exog_2"] = -999.0
+    X1, _ = build_features(hit, cfg=cfg)
+    assert len(X0) > 100 and target in X0.index  # the matrix is real, not empty
+    a, b = LL.exante(X0).loc[target], LL.exante(X1).loc[target]
+    pd.testing.assert_series_equal(a, b)
+    assert (X0.loc[target] != X1.loc[target]).any()  # the full set DOES see it: the test can fail

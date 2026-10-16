@@ -5041,3 +5041,45 @@ change yet):**
   ≤ 5%). Otherwise the ex-ante model would need retraining on Energy-Charts
   history, which is a separate decision. Any adoption first pins an Energy-Charts
   snapshot with sha256 provenance, per the reproducibility rule.
+
+## 2026-10-16 (i) — Leakage review of the v2 live code (spec §8): no leakage; latent risks fixed; F1 open
+
+The leakage-reviewer agent read the v2 evaluation, serving and loader code in
+full. **No information crosses the forecast origin and no test-window data
+feeds a choice.** The v2 test numbers are clean in the strict sense.
+
+**Fixed now (latent; none affected a reported number):**
+- **F3**, `LL.exante` is now an ALLOW-list (only `exog_1_D0_*` is kept at D0).
+  The old block-list missed 8 physical-block families derived from D+1
+  wind/solar (merit_pos, res_share, resload_grad/ramp, tightness_proxy). All are
+  off in every current rung. A perturbation test (all blocks on, target-day
+  exog_2 set to −999) now pins it; run against the old function, it finds the
+  8 leaking families.
+- **F4**, `refresh_live_model.plan()` refuses R5/R5x. They were evaluated on
+  national load plus residual load, but serving builds Amprion-load features;
+  a single R5 SARIMAX would have run silently on the wrong scale. A serving
+  path, plus a measurement of national A65 publication before noon, is needed
+  before R5/R5x can be served.
+- **F5**, the unreachable bias-corrected serving path (in-sample errors) now
+  raises.
+- **F6**, `issue_forecast` refuses an empty `fit_end`.
+- **F7**, `select_band` asserts validation-only input.
+- **T1**, the selection candidate lists are module constants that `cmd_score`
+  uses; the test checks those lists, not grep'd lines.
+
+**Open: F1, selection bias (methodological).** Fitted candidates are scored
+IN-SAMPLE on the validation window and compared with single models whose
+validation forecasts are out-of-sample walk-forward. That covers the ensembles
+(weights fitted on validation), R2 (bias window chosen there) and R4 (Optuna
+objective on validation). This favours the more flexible candidates. The
+regime-aware ensemble won both selections, yet on test the static one was
+level or better (R3x 0.531 vs 0.533). The cure is cross-fitting inside
+validation (fit Jul–Sep and score Oct–Dec, and the reverse), which could
+change the served pick. This is decided separately with the author.
+
+**To disclose in the thesis (no code change):** F2: the band method (static
+to rolling) was revised after a test diagnostic, so the 2026 coverage is not
+a pristine held-out figure; live coverage from October onward is the clean
+number. F8, input vintage: the snapshot holds the FINAL A65/A69 values, and
+the walk-forward assumes they equal what was available at the origin. This
+belongs under assumption (2), data availability.
