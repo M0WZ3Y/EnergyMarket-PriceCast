@@ -9,6 +9,8 @@ const dec = (n, d = 2) => {
   if (d === 0 && lang === "fa") { const r = Math.round(n); return `<span class="num">${r < 0 ? "−" : ""}${int(Math.abs(r))}</span>`; }
   return `<span class="num">${Number(n).toFixed(d)}</span>`;
 };
+// axis integers: Persian digits in fa (the integer rule), true minus sign
+const axisInt = v => { const r = Math.round(v); return (r < 0 ? "−" : "") + int(Math.abs(r)); };
 const pct = (n, d = 1) => `<span class="num">${Number(n).toFixed(d)}%</span>`;
 const hh = h => lang === "fa" ? int(String(h).padStart(2, "0")) + ":۰۰" : String(h).padStart(2, "0") + ":00";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -20,7 +22,7 @@ function dayLabel(iso) {
 // ---- SVG line / step chart with crosshair tooltip ------------------------------------
 // step: each value occupies [i, i+1) -- an hourly price is constant within its hour.
 // divider: {at: index, label} draws a vertical boundary (e.g. where tomorrow starts).
-function lineChart(el, { x, series, band, yFmt = v => v.toFixed(0), xFmt = v => v, height = 300, xTicks, yDomain, width = 760, step = false, divider }) {
+function lineChart(el, { x, series, band, yFmt = axisInt, xFmt = v => v, height = 300, xTicks, yDomain, width = 760, step = false, divider }) {
   // draw at the container's real pixel width so text stays 11px on a phone
   // (a fixed viewBox scaled to 390px shrank the labels to ~5px); hidden -> fallback
   const W = el.clientWidth > 0 ? el.clientWidth : width, H = height, m = { l: 48, r: 14, t: divider ? 22 : 10, b: 28 };
@@ -37,7 +39,7 @@ function lineChart(el, { x, series, band, yFmt = v => v.toFixed(0), xFmt = v => 
     : r.map((i, k) => `${k ? "L" : "M"}${X(i).toFixed(1)},${Y(vs[i]).toFixed(1)}`).join("")).join("");
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
   for (const v of niceTicks(lo, hi, 5)) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/>` +
-    `<text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--text-muted)">${esc(yFmt(v))}</text>`;
+    `<text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" direction="ltr" font-size="11" fill="var(--text-muted)">${esc(yFmt(v))}</text>`;
   if (lo < 0 && hi > 0) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--axis)"/>`;
   const xt0 = xTicks || x.map((_, i) => i).filter(i => i % Math.ceil(n / 8) === 0);
   // keep a tick only if the previous label (est. 6.5px/char at 11px) has room; no collisions
