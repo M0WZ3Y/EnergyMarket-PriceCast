@@ -21,7 +21,9 @@ function dayLabel(iso) {
 // step: each value occupies [i, i+1) -- an hourly price is constant within its hour.
 // divider: {at: index, label} draws a vertical boundary (e.g. where tomorrow starts).
 function lineChart(el, { x, series, band, yFmt = v => v.toFixed(0), xFmt = v => v, height = 300, xTicks, yDomain, width = 760, step = false, divider }) {
-  const W = width, H = height, m = { l: 48, r: 14, t: divider ? 22 : 10, b: 28 };
+  // draw at the container's real pixel width so text stays 11px on a phone
+  // (a fixed viewBox scaled to 390px shrank the labels to ~5px); hidden -> fallback
+  const W = el.clientWidth > 0 ? el.clientWidth : width, H = height, m = { l: 48, r: 14, t: divider ? 22 : 10, b: 28 };
   const n = x.length, span = step ? n : Math.max(1, n - 1);
   const vals = series.flatMap(s => s.values.filter(v => v != null));
   if (band) vals.push(...band.lo.filter(v => v != null), ...band.hi.filter(v => v != null));
@@ -37,7 +39,9 @@ function lineChart(el, { x, series, band, yFmt = v => v.toFixed(0), xFmt = v => 
   for (const v of niceTicks(lo, hi, 5)) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/>` +
     `<text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--text-muted)">${esc(yFmt(v))}</text>`;
   if (lo < 0 && hi > 0) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--axis)"/>`;
-  const xt = xTicks || x.map((_, i) => i).filter(i => i % Math.ceil(n / 8) === 0);
+  const xt0 = xTicks || x.map((_, i) => i).filter(i => i % Math.ceil(n / 8) === 0);
+  // keep a tick only if the previous label (est. 6.5px/char at 11px) has room; no collisions
+  const xt = []; for (const i of xt0) if (!xt.length || X(i) - X(xt[xt.length - 1]) >= String(xFmt(x[xt[xt.length - 1]])).length * 6.5 + 12) xt.push(i);
   for (const i of xt) svg += `<text x="${X(i)}" y="${H - 8}" text-anchor="${step ? "start" : "middle"}" font-size="11" fill="var(--text-muted)">${esc(xFmt(x[i]))}</text>`;
   if (band) for (const r of runs(band.lo)) {
     const pts = (arr, rev) => (rev ? [...r].reverse() : r).flatMap(i => step ? (rev ? [[X(i + 1), arr[i]], [X(i), arr[i]]] : [[X(i), arr[i]], [X(i + 1), arr[i]]]) : [[X(i), arr[i]]]);

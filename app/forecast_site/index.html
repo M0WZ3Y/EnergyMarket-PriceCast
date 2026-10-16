@@ -72,6 +72,10 @@ function berlinNow() {
     .formatToParts(new Date()).map(x => [x.type, x.value]));
   return { day: `${p.year}-${p.month}-${p.day}`, hour: +p.hour, minute: p.minute };
 }
+function axisTs(ts) {  // midnight ticks show the day only; the table keeps shortTs
+  if (!ts.endsWith("00:00")) return hh(+ts.slice(11, 13));
+  return new Date(ts.slice(0, 10) + "T12:00:00").toLocaleDateString(lang === "fa" ? "fa-IR-u-ca-gregory" : "en-GB", { weekday: "short", day: "numeric" });
+}
 function shortTs(ts) {
   const d = new Date(ts.slice(0, 10) + "T12:00:00");
   return d.toLocaleDateString(lang === "fa" ? "fa-IR-u-ca-gregory" : "en-GB", { weekday: "short", day: "numeric" }) + " " + hh(+ts.slice(11, 13));
@@ -169,7 +173,7 @@ function render() {
   const m = fc && fc.model;
   html += `<p class="note" style="margin-top:16px">${m ? `${esc(t("model"))}: ${esc(m.rung)} / ${esc(m.name)}, ${esc(t("fitted"))} ${esc(m.fit_end)} (${int(d.model_age_days)} ${esc(t("ageDays"))}). ` : ""}${d.accuracy ? t("accuracy", { n: int(d.accuracy.n_days), r: dec(d.accuracy.rmae, 3), m: dec(d.accuracy.mae, 2) }) + " " : ""}${esc(t("howRead"))}</p>`;
   document.getElementById("app").innerHTML = html;
-  document.getElementById("foot").textContent = `${d.attribution} · ${t("generated")} ${d.generated_at}`;
+  document.getElementById("foot").innerHTML = `<bdi>${esc(d.attribution)}</bdi> · ${esc(t("generated"))} <bdi>${esc(d.generated_at)}</bdi>`;
 
   drawView(tl);
   document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { VIEW = b.dataset.view; render(); });
@@ -210,7 +214,7 @@ function drawView(tl) {
   if (tl.other) series.push({ name: t("fcSh"), values: tl.other, color: "var(--series-3)" });
   // Persian weekday names are longer: tick at midnight only so labels never collide
   const ticks = tl.ts.map((ts, i) => ts.endsWith("00:00") || (lang !== "fa" && ts.endsWith("12:00")) ? i : -1).filter(i => i >= 0);
-  lineChart(el, { x: tl.ts, series, band: tl.band, step: true, height: 320, xTicks: ticks, xFmt: shortTs,
+  lineChart(el, { x: tl.ts, series, band: tl.band, step: true, height: 320, xTicks: ticks, xFmt: axisTs,
     divider: { at: tl.at, label: t("tomorrow") } });
 }
 
@@ -226,6 +230,8 @@ document.getElementById("theme").onclick = () => {
 };
 try { const th = localStorage.getItem("pc-theme"); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
 tick(); setInterval(tick, 30000);
+let resizeT; let lastW = innerWidth;
+addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeT); resizeT = setTimeout(() => { if (DATA) render(); }, 150); });
 fetch("data/latest.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(j => { DATA = j; render(); })
   .catch(e => { document.getElementById("app").innerHTML = `<div class="card empty">No forecast data yet (data/latest.json: ${esc(e.message)}). Run scripts/daily_run.py.</div>`; });
