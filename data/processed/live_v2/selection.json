@@ -7,8 +7,8 @@
   },
   "served_exante": {
     "rung": "R3x",
-    "model": "LEAR-LASSO",
-    "val_mae": 14.63271866350264,
+    "model": "Ensemble (regime-aware)",
+    "val_mae": 14.3824666803153,
     "n_val_days": 181
   },
   "bias_windows_R2": {
@@ -42,6 +42,30 @@
           "LEAR-LASSO": 0.34061138931855045,
           "LightGBM": 0.5348617892906006,
           "LSTM": 0.0
+        }
+      }
+    },
+    "R3x": {
+      "k": 2.5,
+      "threshold": 227.77270192367385,
+      "static": {
+        "SARIMAX": 3.2077301159283238e-18,
+        "LEAR-LASSO": 0.7181047930533568,
+        "LightGBM": 0.23047713328702182,
+        "LSTM": 0.05141807365962132
+      },
+      "regime": {
+        "calm": {
+          "SARIMAX": 0.005700427881362105,
+          "LEAR-LASSO": 0.7196760303658818,
+          "LightGBM": 0.25109002377062484,
+          "LSTM": 0.023533517982131196
+        },
+        "stressed": {
+          "SARIMAX": 5.633339649721028e-18,
+          "LEAR-LASSO": 0.6136112707586954,
+          "LightGBM": 0.09114679837735648,
+          "LSTM": 0.2952419308639482
         }
       }
     }
@@ -217,8 +241,32 @@
     },
     {
       "rung": "R3x",
+      "model": "LightGBM",
+      "val_mae": 16.114768007833316,
+      "n_days": 181
+    },
+    {
+      "rung": "R3x",
       "model": "LSTM",
       "val_mae": 17.42230769999953,
+      "n_days": 181
+    },
+    {
+      "rung": "R3x",
+      "model": "Ensemble (mean)",
+      "val_mae": 15.38889314751459,
+      "n_days": 181
+    },
+    {
+      "rung": "R3x",
+      "model": "Ensemble (static)",
+      "val_mae": 14.418922669634592,
+      "n_days": 181
+    },
+    {
+      "rung": "R3x",
+      "model": "Ensemble (regime-aware)",
+      "val_mae": 14.3824666803153,
       "n_days": 181
     },
     {

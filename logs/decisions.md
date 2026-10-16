@@ -4899,3 +4899,16 @@ Cause: the realized wind/solar download (A75 B16+B18+B19 DE-LU) averages
 R3/R3x model is correct (165→233 TWh/yr, 2023 = 198 TWh). Suspected cause:
 the "finest resolution wins" dedupe keeps a partial 15-min sub-series. D will
 be re-fetched after the A75 parse is fixed and verified.
+
+## 2026-10-16 (c) — Ex-ante selection re-scored with R3x LightGBM: regime-aware ensemble
+
+R3x LightGBM finished all 454 origins, which completes the ex-ante member set
+(LEAR-LASSO, SARIMAX, LightGBM, LSTM, naive), so the R3x ensembles now exist.
+Re-scoring (validation only) selects **R3x / Ensemble (regime-aware)** for the
+ex-ante product, with validation MAE 14.382 (LEAR-LASSO alone: 14.633). The
+shadow selection does not change (R3 regime-aware, val MAE 9.749).
+Test, reported only and not used for selection (266 common days): ex-ante MAE 19.75,
+rMAE 0.533, bias -1.66 (LEAR alone: 20.10 / 0.542). Band coverage is 64% against
+the nominal 80%, the same overconfidence as the shadow product. On test, R3x static
+(0.531) beats regime-aware (0.533) by a margin within noise, and it is not
+re-selected.

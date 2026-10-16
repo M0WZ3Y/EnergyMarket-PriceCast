@@ -28,16 +28,20 @@ LightGBM,R0,R1a,1.0
 LightGBM,R1a,R1b,1.0
 LightGBM,R1b,R2,0.0
 LightGBM,R2,R3,0.0
+LightGBM,R3,R3x,1.0
 LSTM,R0,R1a,5.1514348342607263e-14
 LSTM,R1a,R1b,1.0
 LSTM,R1b,R2,0.0
 LSTM,R2,R3,0.0
 LSTM,R3,R3x,1.0
+Ensemble (mean),R3,R3x,1.0
 Ensemble (static),R0,R1a,0.9999992563592134
 Ensemble (static),R1a,R1b,1.0
 Ensemble (static),R1b,R2,0.0
 Ensemble (static),R2,R3,0.0
+Ensemble (static),R3,R3x,1.0
 Ensemble (regime-aware),R0,R1a,0.9999906509926779
 Ensemble (regime-aware),R1a,R1b,1.0
 Ensemble (regime-aware),R1b,R2,0.0
 Ensemble (regime-aware),R2,R3,0.0
+Ensemble (regime-aware),R3,R3x,1.0
