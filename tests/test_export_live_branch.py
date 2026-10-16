@@ -67,8 +67,8 @@ def test_constraints_file_ships():
 
 
 def test_generated_gitignore_content():
-    assert X.GITIGNORE.splitlines() == ["__pycache__/", "*.pyc", ".pytest_cache/", "models/", "data/processed/",
-                                        "data/raw/", "data/live_cache/", "reports/", "health.txt", "*.tmp"]
+    assert X.GITIGNORE.splitlines() == ["__pycache__/", "*.pyc", ".pytest_cache/", "/models/", "data/processed/",
+                                        "data/raw/", "data/live_cache/", "/reports/", "health.txt", "*.tmp"]
 
 
 def test_refuses_worktree_that_is_not_a_git_repo(tmp_path):
@@ -100,3 +100,14 @@ def test_cloud_state_is_never_overwritten_from_head():
     assert X.is_cloud_state(Path("app/forecast_site/data/forecasts/2026-10-17.exante.json"))
     assert X.is_cloud_state(Path("state/entsoe_recent.csv.enc"))
     assert not X.is_cloud_state(Path("app/forecast_site/index.html"))
+
+
+def test_gitignore_does_not_swallow_exported_code(tmp_path):
+    # root-level private dirs are ignored; src/models (exported code) must not be
+    _git(tmp_path, "init", "-q")
+    (tmp_path / ".gitignore").write_text(X.GITIGNORE)
+    for rel in ["src/models/naive.py", "models/live/m.bin", "reports/t.csv", "data/processed/x.csv"]:
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text("x")
+    _git(tmp_path, "add", "-A")
+    assert _git(tmp_path, "ls-files", "--", "src", "models", "reports", "data").split() == ["src/models/naive.py"]
