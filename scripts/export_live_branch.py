@@ -20,16 +20,20 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ENTRY_POINTS = [Path("scripts/daily_run.py"), Path("scripts/run_health.py"), Path("scripts/refresh_live_model.py")]
-DATA = [Path("configs"), Path("app/forecast_site"), Path("requirements-live.txt"), Path("ci")]
+DATA = [Path("configs"), Path("app/forecast_site"), Path("requirements-live.txt"), Path("ci"),
+        Path("pytest.ini")]  # markers resolve under --strict-markers
 # private: shipped only inside the encrypted bundle (ci/bundle.py), never in the branch
 BUNDLED = ("data/processed/live_v2/", "data/raw/live_v2/", "reports/tables/live_ladder.csv", "models/")
+# Excluded on purpose (cloud runs only tests needing neither thesis-era data nor the network):
+#   test_shap.py, test_run_shap.py: need shap (thesis interpretability), not part of the live run
+#   test_regime_threshold.py: needs committed thesis validation predictions (data/processed/validation_preds)
+#   test_loaders.py: its network tests download the benchmark and write data/raw/DE.csv
 TESTS = [Path("tests/test_no_network_in_features.py"), Path("tests/test_run_health.py"),
          # leakage tests (grep -li leakage tests/*.py), listed explicitly, no globbing
          Path("tests/conftest.py"), Path("tests/test_ensemble.py"), Path("tests/test_evaluation.py"),
          Path("tests/test_features.py"), Path("tests/test_ladder_inputs.py"), Path("tests/test_leakage_guard.py"),
-         Path("tests/test_loaders.py"), Path("tests/test_models.py"), Path("tests/test_physical_exog.py"),
-         Path("tests/test_physical_features.py"), Path("tests/test_regime_threshold.py"),
-         Path("tests/test_run_shap.py"), Path("tests/test_shap.py"), Path("tests/test_suite_integrity.py")]
+         Path("tests/test_models.py"), Path("tests/test_physical_exog.py"),
+         Path("tests/test_physical_features.py"), Path("tests/test_suite_integrity.py")]
 GENERATED = ".github/"
 DENY = ("thesis/", "Thesis_wiring/", "defense/", "docs/", "logs/", "Thesis References/",
         "CHECKLIST.md", "NEXT_SESSION.md", "WRITING_HANDOFF.md", "APPROVALS.md", "THESIS-BRIEF.md")
