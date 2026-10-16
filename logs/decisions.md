@@ -4912,3 +4912,36 @@ rMAE 0.533, bias -1.66 (LEAR alone: 20.10 / 0.542). Band coverage is 64% against
 the nominal 80%, the same overconfidence as the shadow product. On test, R3x static
 (0.531) beats regime-aware (0.533) by a margin within noise, and it is not
 re-selected.
+
+## 2026-10-16 (d) — Rolling 80% band replaces the static validation band; A75 parse defect found and fixed
+
+**Band.** The static band (per-hour 10%/90% quantiles of 2025-H2 validation
+errors) covered only 64% of 2026 test hours against the nominal 80%, because
+2026 errors are larger. It is replaced by a ROLLING band: quantiles of the
+served model's errors over the trailing W days strictly before the target
+day. Those days' prices are all published by forecast time, so the band uses
+no future information (tested: `test_band_uses_only_days_before_the_target`,
+`test_rolling_band_uses_only_earlier_origins`). The candidates are
+W ∈ {28, 56, 91}, with per-hour or pooled-over-hours quantiles. The choice is
+made on VALIDATION only (`live_eval.select_band`: coverage closest to 80%,
+then narrowest, all candidates scored on the same last 90 validation days).
+Chosen: shadow W=28 pooled (validation 79.6%), ex-ante W=56 per-hour
+(validation 79.9%). Test, reported only: shadow coverage 78.2% (width
+37.7 €/MWh, was 28.6), ex-ante 74.4% (width 55.6, was 42.8). The remaining
+ex-ante shortfall reflects errors that kept growing through 2026. No
+candidate was added or re-chosen after the test numbers were seen. In
+`daily_run`, the trailing errors come from the walk-forward frame plus scored
+live forecasts of the same variant. Each forecast file records the band's
+window and date span.
+
+**A75 root cause** (test D, 2026-10-16 b). For each psrType, A75 returns a
+generation TimeSeries (inBiddingZone) and a CONSUMPTION TimeSeries
+(outBiddingZone) that holds a single A03 point of 0. The A03 forward-fill
+expands that point into a full period of zeros. Both series share psr and
+timestamps, so `_dedupe` (keep first) kept whichever came first in the
+document. For 2021–2025 B19 that was the zeros: wind onshore read 0, hence
+2.8–15.6 GW totals. Fix: `parse_timeseries(generation_only=True)` for A75
+skips consumption-direction series. Regression tests cover both orders, plus
+the unfixed path reproducing the defect. A65/A69 parsing and every snapshot
+feeding R3/R3x are untouched. The extra snapshot is being re-pinned (new
+sha256); test D is re-run on it.

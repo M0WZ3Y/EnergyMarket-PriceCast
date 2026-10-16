@@ -68,6 +68,10 @@ def main() -> int:
         val = LL.validation(f)
         if len(val):
             row.update({f"band_{k}": v for k, v in E.band_coverage(val, t).items()})
+            w, pooled = E.select_band(val)  # rolling band, configuration chosen on validation
+            rb = E.band_score(t, E.rolling_band(f, w, pooled))
+            row.update({"rband_window": w, "rband_pooled": pooled,
+                        "rband_coverage": rb["coverage"], "rband_mean_width": rb["mean_width"]})
         for k in (2, 4):
             w = E.window_value(t, k)
             row.update({f"w{k}_cheap_hit": w["cheapest_hit_rate"], f"w{k}_dear_hit": w["dearest_hit_rate"],
@@ -83,7 +87,7 @@ def main() -> int:
     pd.DataFrame(rolling).to_csv(TABLES / "live_eval_rolling.csv")
 
     show = ["row", "MAE", "RMSE", "rMAE", "bias", "baseload_MAE", "calm_MAE", "stressed_MAE", "weekend_MAE",
-            "neg_detected_share", "band_coverage", "band_mean_width", "w2_cheap_hit", "w2_value_capture", "w4_value_capture"]
+            "neg_detected_share", "band_coverage", "rband_coverage", "rband_mean_width", "w2_cheap_hit", "w2_value_capture", "w4_value_capture"]
     show = [c for c in show if c in S]
     fence = "`" * 3
     table = f"{fence}\n{S[show].round(3).to_string(index=False)}\n{fence}"  # no tabulate dependency

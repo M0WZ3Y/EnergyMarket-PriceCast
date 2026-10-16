@@ -31,19 +31,27 @@ def test_summary_peak_offpeak_and_negative_hours():
     assert s["min_hour"] == 0 and s["max_hour"] == 23
 
 
-def test_band_uses_validation_window_only(tmp_path, monkeypatch):
-    days = pd.date_range("2025-12-20", "2026-01-10", freq="D")
+def test_band_uses_only_days_before_the_target(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    target = pd.Timestamp("2026-01-15")
+    days = pd.date_range("2025-07-01", "2026-01-31", freq="D")
+    rng = np.random.default_rng(0)
     rows = []
     for d in days:
-        err = 1.0 if d < pd.Timestamp("2026-01-01") else 1000.0  # test-window errors are huge
+        big = d >= target  # errors on/after the target are huge: they must never enter
         for h in range(24):
-            rows.append({"origin": d, "hour": h, "y_true": 50 + err, "y_pred": 50.0, "model": "LightGBM"})
+            e = 1000.0 if big else float(rng.normal(0, 1))
+            rows.append({"origin": d, "hour": h, "y_true": 50 + e, "y_pred": 50.0, "model": "LightGBM"})
     d = tmp_path / "data" / "processed" / "live_v2" / "R3"
     d.mkdir(parents=True)
     pd.DataFrame(rows).to_csv(d / "lightgbm.csv", index=False)
     monkeypatch.setattr(DR, "REPO_ROOT", tmp_path)
-    lo, hi = DR.band_quantiles("R3", "LightGBM")
-    assert max(hi) == pytest.approx(1.0)  # the 2026 errors never entered
+    monkeypatch.setattr(DR, "FORECASTS", tmp_path / "forecasts")
+    served = SimpleNamespace(rung="R3", model="LightGBM", variant="shadow")
+    lo, hi, meta = DR.band_quantiles(served, pd.DataFrame(columns=["price"]), target)
+    assert max(hi) < 5 and min(lo) > -5
+    assert pd.Timestamp(meta["through"]) == target - pd.Timedelta(days=1)
 
 
 def test_score_row_requires_complete_published_day():

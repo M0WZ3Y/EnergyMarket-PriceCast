@@ -104,3 +104,50 @@ def window_value(frame: pd.DataFrame, k: int = 2) -> dict:
     return {"k": k, "days": n, "cheapest_hit_rate": hits_c / n, "dearest_hit_rate": hits_d / n,
             "value_capture": earned / ideal if ideal else float("nan"),
             "earned_per_day": earned / n, "ideal_per_day": ideal / n}
+
+
+BAND_CANDIDATES = [(w, pooled) for w in (28, 56, 91) for pooled in (False, True)]
+
+
+def rolling_band(frame: pd.DataFrame, window: int, pooled: bool = False,
+                 lo_q: float = 0.10, hi_q: float = 0.90) -> pd.DataFrame:
+    """Per-origin band offsets from the errors of the `window` origins strictly BEFORE it.
+
+    Day D is forecast on D-1, when every earlier day's prices (hence errors) are
+    already published, so only origins < D are used. pooled=False: per-hour
+    quantiles; pooled=True: one quantile pair over all 24 hours of the window.
+    Returns [origin, hour, lo, hi] (offsets to add to y_pred); origins with
+    fewer than `window` earlier days are omitted.
+    """
+    err = frame.assign(e=frame["y_true"] - frame["y_pred"]).pivot(index="origin", columns="hour", values="e").sort_index()
+    out = []
+    for i in range(window, len(err)):
+        past = err.iloc[i - window:i]
+        if pooled:
+            v = past.to_numpy().ravel()
+            lo, hi = np.full(24, np.nanquantile(v, lo_q)), np.full(24, np.nanquantile(v, hi_q))
+        else:
+            lo, hi = past.quantile(lo_q).to_numpy(), past.quantile(hi_q).to_numpy()
+        out.append(pd.DataFrame({"origin": err.index[i], "hour": err.columns, "lo": lo, "hi": hi}))
+    return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=["origin", "hour", "lo", "hi"])
+
+
+def band_score(frame: pd.DataFrame, band: pd.DataFrame) -> dict:
+    """Coverage and mean width of a [origin, hour, lo, hi] band on the frame's rows that it covers."""
+    m = frame.merge(band, on=["origin", "hour"])
+    inside = (m["y_true"] >= m["y_pred"] + m["lo"]) & (m["y_true"] <= m["y_pred"] + m["hi"])
+    return {"coverage": float(inside.mean()) if len(m) else float("nan"),
+            "mean_width": float((m["hi"] - m["lo"]).mean()) if len(m) else float("nan"),
+            "days": int(m["origin"].nunique())}
+
+
+def select_band(val: pd.DataFrame, nominal: float = 0.80, candidates=BAND_CANDIDATES) -> tuple[int, bool]:
+    """Pick (window, pooled) on VALIDATION only: coverage closest to nominal, then narrowest.
+
+    Every candidate is scored on the same validation days (those the longest
+    window can cover), so the comparison is like for like.
+    """
+    bands = {c: rolling_band(val, *c) for c in candidates}
+    common = set.intersection(*(set(b["origin"]) for b in bands.values()))
+    scores = {c: band_score(val, b[b["origin"].isin(common)]) for c, b in bands.items()}
+    return min(scores, key=lambda c: (round(abs(scores[c]["coverage"] - nominal), 3), scores[c]["mean_width"]))

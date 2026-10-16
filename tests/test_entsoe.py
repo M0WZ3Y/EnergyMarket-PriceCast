@@ -246,3 +246,32 @@ def test_actuals_use_realized_process_type():
     assert {k["processType"] for k in c.calls} == {"A16"}
     assert {k["psrType"] for k in c.calls if k["documentType"] == "A75"} == {"B16", "B18", "B19"}
     assert s.iloc[3] == pytest.approx(9.0)
+
+
+def _a75(order: str) -> str:
+    """A75 shape: generation (inBiddingZone) + a consumption (outBiddingZone) A03 single zero point."""
+    gen = (f"<TimeSeries><inBiddingZone_Domain.mRID>{DE_LU}</inBiddingZone_Domain.mRID><curveType>A03</curveType>"
+           "<MktPSRType><psrType>B19</psrType></MktPSRType><Period><timeInterval><start>2023-06-04T22:00Z</start>"
+           "<end>2023-06-04T23:00Z</end></timeInterval><resolution>PT15M</resolution>"
+           + "".join(f"<Point><position>{i}</position><quantity>{100 * i}</quantity></Point>" for i in range(1, 5))
+           + "</Period></TimeSeries>")
+    con = (f"<TimeSeries><outBiddingZone_Domain.mRID>{DE_LU}</outBiddingZone_Domain.mRID><curveType>A03</curveType>"
+           "<MktPSRType><psrType>B19</psrType></MktPSRType><Period><timeInterval><start>2023-06-04T22:00Z</start>"
+           "<end>2023-06-04T23:00Z</end></timeInterval><resolution>PT15M</resolution>"
+           "<Point><position>1</position><quantity>0</quantity></Point></Period></TimeSeries>")
+    body = con + gen if order == "consumption_first" else gen + con
+    return f'<?xml version="1.0" encoding="UTF-8"?><GL_MarketDocument xmlns="{NS}">{body}</GL_MarketDocument>'
+
+
+@pytest.mark.parametrize("order", ["consumption_first", "generation_first"])
+def test_a75_consumption_series_is_dropped_regardless_of_order(order):
+    long = parse_timeseries(_a75(order), generation_only=True)
+    assert long["value"].tolist() == [100.0, 200.0, 300.0, 400.0]
+    s = utc_to_local_hourly(long, fill="interpolate")
+    assert s.iloc[0] == pytest.approx(250.0)
+
+
+def test_a75_bug_reproduces_without_the_filter():
+    # the defect: consumption zeros listed first win the dedupe
+    s = utc_to_local_hourly(parse_timeseries(_a75("consumption_first")), fill="interpolate")
+    assert s.iloc[0] == pytest.approx(0.0)

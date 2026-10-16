@@ -18,8 +18,12 @@ STATUS of a forecast (shown on the page, never inferred later):
   shadow   generated after the auction: honest as a model test, but the
            prices already existed (A69 wind/solar is only due by 18:00 D-1)
 
-The 80% band is per-hour empirical quantiles (10%, 90%) of the served
-model's VALIDATION-window errors (2025-07..12). It is never fitted on test.
+The 80% band is a ROLLING band: 10%/90% quantiles of the served model's errors
+over the trailing W days strictly before the target day (all published by
+forecast time), from its walk-forward frame plus scored live forecasts. W and
+per-hour vs pooled are chosen on the validation window only
+(live_eval.select_band; logs/decisions.md 2026-10-16 d). A static band fitted
+on validation under-covered 2026 (64% against 80%) because errors grew.
 
     ./.venv/Scripts/python.exe scripts/daily_run.py [--target YYYY-MM-DD] [--offline] [--backfill]
 """
@@ -48,6 +52,7 @@ from app.live_service import (  # noqa: E402
     staleness_days,
     v2_context,
 )
+from src.evaluation import live_eval as E  # noqa: E402
 from src.evaluation import live_ladder as LL  # noqa: E402
 
 SITE = REPO_ROOT / "app" / "forecast_site"
@@ -65,16 +70,44 @@ def forecast_status(generated_local: pd.Timestamp, target_day: pd.Timestamp) -> 
     return "ex-ante" if generated_local < auction else "shadow"
 
 
-def band_quantiles(rung: str, model: str) -> tuple[list[float], list[float]] | None:
-    """Per-hour 10%/90% quantiles of validation errors (y_true - y_pred)."""
-    p = REPO_ROOT / "data" / "processed" / "live_v2" / rung / f"{LL.slug(model)}.csv"
+def error_history(served, df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame] | None:
+    """(walk-forward frame, frame + scored live forecasts) as [origin, hour, y_true, y_pred]."""
+    p = REPO_ROOT / "data" / "processed" / "live_v2" / served.rung / f"{LL.slug(served.model)}.csv"
     if not p.exists():
         return None
-    f = LL.validation(LL.read_frame(p))
-    if f.empty:
+    f = LL.read_frame(p)[["origin", "hour", "y_true", "y_pred"]]
+    live = []
+    for fp in sorted(FORECASTS.glob(f"*.{served.variant}.json")):
+        fc = json.loads(fp.read_text())
+        day = pd.Timestamp(fc["target_day"])
+        actual = _day(df, day)["price"]
+        if day in set(f["origin"]) or len(actual) < 24 or actual.isna().any():
+            continue
+        live.append(pd.DataFrame({"origin": day, "hour": range(24), "y_true": actual.to_numpy(dtype=float),
+                                  "y_pred": [h["forecast"] for h in fc["hourly"]]}))
+    return f, pd.concat([f, *live], ignore_index=True).sort_values(["origin", "hour"])
+
+
+def band_quantiles(served, df: pd.DataFrame, target: pd.Timestamp) -> tuple[list[float], list[float], dict] | None:
+    """Rolling 10%/90% error quantiles over the last W scored days before `target`."""
+    h = error_history(served, df)
+    if h is None:
         return None
-    err = (f["y_true"] - f["y_pred"]).groupby(f["hour"])
-    return err.quantile(0.10).tolist(), err.quantile(0.90).tolist()
+    frame, errs = h
+    window, pooled = E.select_band(LL.validation(frame))
+    errs = errs[errs["origin"] < pd.Timestamp(target).normalize()]
+    days = errs["origin"].drop_duplicates().sort_values().iloc[-window:]
+    if len(days) < window:
+        return None
+    e = errs[errs["origin"].isin(days)].pivot(index="origin", columns="hour", values="y_true")         - errs[errs["origin"].isin(days)].pivot(index="origin", columns="hour", values="y_pred")
+    if pooled:
+        v = e.to_numpy().ravel()
+        lo, hi = [float(np.quantile(v, 0.10))] * 24, [float(np.quantile(v, 0.90))] * 24
+    else:
+        lo, hi = e.quantile(0.10).tolist(), e.quantile(0.90).tolist()
+    meta = {"method": "rolling", "window_days": window, "pooled": pooled,
+            "from": str(days.iloc[0].date()), "through": str(days.iloc[-1].date())}
+    return lo, hi, meta
 
 
 def summarise(values: np.ndarray) -> dict:
@@ -141,7 +174,7 @@ def issue_forecast(df: pd.DataFrame, served, target: pd.Timestamp, provisional: 
         return None
     result = forecast_day(df, target, served)
     fc = result.forecast.to_numpy(dtype=float)
-    q = band_quantiles(served.rung, served.model)
+    q = band_quantiles(served, df, target)
     generated = now_local()
     return {
         "target_day": str(target.date()),
@@ -150,6 +183,7 @@ def issue_forecast(df: pd.DataFrame, served, target: pd.Timestamp, provisional: 
         "provisional": provisional,
         "variant": served.variant,
         "model": {"rung": served.rung, "name": served.model, "fit_end": served.fit_end},
+        "band": q[2] if q else None,
         "hourly": [
             {"hour": h, "forecast": round(float(fc[h]), 2),
              "lo": round(float(fc[h] + q[0][h]), 2) if q else None,

@@ -95,7 +95,7 @@ def _empty_long() -> pd.DataFrame:
     )
 
 
-def parse_timeseries(xml: str) -> pd.DataFrame:
+def parse_timeseries(xml: str, generation_only: bool = False) -> pd.DataFrame:
     """Transparency Platform XML -> long frame [psr, res_minutes, timestamp, value].
 
     `timestamp` is the UTC start of each interval. An acknowledgement saying
@@ -103,6 +103,13 @@ def parse_timeseries(xml: str) -> pd.DataFrame:
     acknowledgement is an error. Curve type A03 omits positions whose value
     repeats the previous one, so skipped positions are forward-filled up to
     the period end.
+
+    generation_only (A75 actual generation per type): skip TimeSeries that carry
+    only an outBiddingZone_Domain, i.e. the CONSUMPTION direction. For wind and
+    solar that series is a single A03 point of 0 which the forward-fill expands
+    into a full period of zeros; left in, it collides with the real generation
+    and wins the dedupe whenever it comes first in the document (it did for
+    2021-2025 B19; logs/decisions.md 2026-10-16 d).
     """
     root = ET.fromstring(xml)
     tag = root.tag.split("}")[-1]
@@ -122,6 +129,8 @@ def parse_timeseries(xml: str) -> pd.DataFrame:
 
     rows = []
     for ts in findall(root, "n:TimeSeries"):
+        if generation_only and find(ts, "n:inBiddingZone_Domain.mRID") is None                 and find(ts, "n:outBiddingZone_Domain.mRID") is not None:
+            continue
         psr_el = find(ts, "n:MktPSRType/n:psrType")
         psr = psr_el.text if psr_el is not None else "-"
         curve_el = find(ts, "n:curveType")
@@ -259,7 +268,7 @@ class EntsoeLoader:
             msg = redact(f"{type(exc).__name__}: {text}", token=token)
             raise EntsoeFetchError(f"ENTSO-E request failed ({params.get('documentType')}): {msg[:400]}") from None
 
-    def _fetch_long(self, base: dict, start: str, end: str) -> pd.DataFrame:
+    def _fetch_long(self, base: dict, start: str, end: str, generation_only: bool = False) -> pd.DataFrame:
         """Chunked fetch covering local dates [start, end] inclusive, padded a day each side."""
         lo = pd.Timestamp(start) - pd.Timedelta(days=1)
         hi = pd.Timestamp(end) + pd.Timedelta(days=2)
@@ -268,7 +277,7 @@ class EntsoeLoader:
         while cur < hi:
             nxt = min(cur + pd.Timedelta(days=self.chunk_days), hi)
             xml = self._query({**base, "periodStart": _utc_param(cur), "periodEnd": _utc_param(nxt)})
-            parts.append(parse_timeseries(xml))
+            parts.append(parse_timeseries(xml, generation_only=generation_only))
             cur = nxt
         parts = [p for p in parts if not p.empty]
         return pd.concat(parts, ignore_index=True) if parts else _empty_long()
@@ -321,7 +330,8 @@ class EntsoeLoader:
         per_psr = {}
         for psr in WIND_SOLAR_PSR:
             long = self._fetch_long(
-                {"documentType": "A75", "processType": "A16", "in_Domain": domain, "psrType": psr}, start, end
+                {"documentType": "A75", "processType": "A16", "in_Domain": domain, "psrType": psr}, start, end,
+                generation_only=True,
             )
             if not long.empty:
                 per_psr[psr] = self._trim(utc_to_local_hourly(long, fill="interpolate"), start, end)
