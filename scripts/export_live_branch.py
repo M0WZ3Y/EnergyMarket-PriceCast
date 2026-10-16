@@ -19,8 +19,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-ENTRY_POINTS = [Path("scripts/daily_run.py"), Path("scripts/run_health.py"), Path("scripts/refresh_live_model.py"),
-                Path("src/evaluation/live_eval.py")]  # from src.evaluation import live_eval: AST sees only the package
+ENTRY_POINTS = [Path("scripts/daily_run.py"), Path("scripts/run_health.py"), Path("scripts/refresh_live_model.py")]
 DATA = [Path("configs"), Path("app/forecast_site"), Path("requirements-live.txt"), Path("ci")]
 # private: shipped only inside the encrypted bundle (ci/bundle.py), never in the branch
 BUNDLED = ("data/processed/live_v2/", "data/raw/live_v2/", "reports/tables/live_ladder.csv", "models/")
@@ -48,28 +47,33 @@ def assert_publishable(paths) -> None:
             raise ValueError(f"refusing to export {s}: thesis/documentation is never pushed")
 
 
-def _module_file(mod: str) -> Path | None:
+def _module_file(mod: str, root: Path = REPO_ROOT) -> Path | None:
     rel = Path(*mod.split("."))
     for cand in (rel.with_suffix(".py"), rel / "__init__.py"):
-        if (REPO_ROOT / cand).exists():
+        if (root / cand).exists():
             return cand
     return None
 
 
-def closure(entry_points) -> set[Path]:
+def closure(entry_points, root: Path = REPO_ROOT) -> set[Path]:
     seen, todo = set(), list(entry_points)
     while todo:
         f = Path(todo.pop())
         if f in seen:
             continue
         seen.add(f)
-        for node in ast.walk(ast.parse((REPO_ROOT / f).read_text(encoding="utf-8"))):
-            names = [a.name for a in node.names] if isinstance(node, ast.Import) else \
-                    [node.module] if isinstance(node, ast.ImportFrom) and node.module and node.level == 0 else []
+        for node in ast.walk(ast.parse((root / f).read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+                # `from pkg import sub` may name a submodule: resolve pkg.sub too (non-modules yield None)
+                names = [node.module] + [f"{node.module}.{a.name}" for a in node.names]
+            else:
+                names = []
             for n in names:
                 parts = n.split(".")
                 for i in range(1, len(parts) + 1):  # package __init__ files too
-                    m = _module_file(".".join(parts[:i]))
+                    m = _module_file(".".join(parts[:i]), root)
                     if m and m not in seen:
                         todo.append(m)
     return seen

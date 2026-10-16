@@ -33,3 +33,13 @@ def test_private_results_are_never_exported():
                 "data/raw/live_v2/entsoe_de_2019_2026.csv", "models/live/shadow/served.json"]:
         with pytest.raises(ValueError, match="refusing"):
             X.assert_publishable([Path(bad)])
+
+
+def test_closure_follows_from_package_import_of_a_submodule(tmp_path):
+    # `from pkg import sub` names a submodule: the AST sees only `pkg`, so the walk must resolve `pkg.sub` too
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "__init__.py").write_text("", encoding="utf-8")
+    (tmp_path / "pkg" / "sub.py").write_text("X = 1\n", encoding="utf-8")
+    (tmp_path / "entry.py").write_text("from pkg import sub\n", encoding="utf-8")
+    c = {p.as_posix() for p in X.closure([Path("entry.py")], root=tmp_path)}
+    assert "pkg/sub.py" in c
