@@ -20,7 +20,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ENTRY_POINTS = [Path("scripts/daily_run.py"), Path("scripts/run_health.py"), Path("scripts/refresh_live_model.py")]
-DATA = [Path("configs"), Path("app/forecast_site"), Path("requirements-live.txt"), Path("ci"),
+DATA = [Path("configs"), Path("app/forecast_site"), Path("requirements-live.txt"), Path("constraints-live.txt"), Path("ci"),
         Path("pytest.ini")]  # markers resolve under --strict-markers
 # private: shipped only inside the encrypted bundle (ci/bundle.py), never in the branch
 BUNDLED = ("data/processed/live_v2/", "data/raw/live_v2/", "reports/tables/live_ladder.csv", "models/")
