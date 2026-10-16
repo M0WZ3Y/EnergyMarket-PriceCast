@@ -27,13 +27,14 @@ BUNDLED = ("data/processed/live_v2/", "data/raw/live_v2/", "reports/tables/live_
 # Excluded on purpose (cloud runs only tests needing neither thesis-era data nor the network):
 #   test_shap.py, test_run_shap.py: need shap (thesis interpretability), not part of the live run
 #   test_regime_threshold.py: needs committed thesis validation predictions (data/processed/validation_preds)
+#   test_suite_integrity.py: runs tests/test_regime_threshold.py in a subprocess (absent here)
 #   test_loaders.py: its network tests download the benchmark and write data/raw/DE.csv
 TESTS = [Path("tests/test_no_network_in_features.py"), Path("tests/test_run_health.py"),
          # leakage tests (grep -li leakage tests/*.py), listed explicitly, no globbing
          Path("tests/conftest.py"), Path("tests/test_ensemble.py"), Path("tests/test_evaluation.py"),
          Path("tests/test_features.py"), Path("tests/test_ladder_inputs.py"), Path("tests/test_leakage_guard.py"),
          Path("tests/test_models.py"), Path("tests/test_physical_exog.py"),
-         Path("tests/test_physical_features.py"), Path("tests/test_suite_integrity.py")]
+         Path("tests/test_physical_features.py")]
 GENERATED = ".github/"
 DENY = ("thesis/", "Thesis_wiring/", "defense/", "docs/", "logs/", "Thesis References/",
         "CHECKLIST.md", "NEXT_SESSION.md", "WRITING_HANDOFF.md", "APPROVALS.md", "THESIS-BRIEF.md")
