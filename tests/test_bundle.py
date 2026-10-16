@@ -119,3 +119,76 @@ def test_release_url_falls_back_to_default_repo(monkeypatch):
     assert bundle.DEFAULT_REPO == "M0WZ3Y/pricecast-live"
     assert bundle.release_url("v9") == (
         "https://github.com/M0WZ3Y/pricecast-live/releases/download/v9/pricecast_bundle.bin")
+
+
+def test_seal_unseal_round_trip(tmp_path):
+    src = tmp_path / "c.csv"
+    src.write_bytes(b"ts,load\n1,2\n")
+    enc = tmp_path / "c.csv.enc"
+    bundle.seal(src, enc, KEY)
+    assert b"load" not in enc.read_bytes()
+    out = tmp_path / "back.csv"
+    bundle.unseal(enc, out, KEY)
+    assert out.read_bytes() == src.read_bytes()
+
+
+def test_sealed_tamper_fails_authentication(tmp_path):
+    src = tmp_path / "c.csv"
+    src.write_bytes(b"abc")
+    enc = tmp_path / "c.enc"
+    bundle.seal(src, enc, KEY)
+    blob = bytearray(enc.read_bytes())
+    blob[-1] ^= 1
+    enc.write_bytes(bytes(blob))
+    with pytest.raises(ValueError, match="authentication failed"):
+        bundle.unseal(enc, tmp_path / "o.csv", KEY)
+    assert not (tmp_path / "o.csv").exists()
+
+
+def test_unseal_cache_without_enc_is_a_noop(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(bundle, "REPO_ROOT", tmp_path)
+    monkeypatch.setenv("BUNDLE_KEY", base64.b64encode(KEY).decode())
+    bundle.main(["unseal-cache"])
+    assert "no sealed cache yet" in capsys.readouterr().out
+    assert not (tmp_path / "data/live_cache/entsoe_recent.csv").exists()
+
+
+def test_seal_cache_cli_round_trip(tmp_path, monkeypatch):
+    monkeypatch.setattr(bundle, "REPO_ROOT", tmp_path)
+    monkeypatch.setenv("BUNDLE_KEY", base64.b64encode(KEY).decode())
+    csv = tmp_path / "data/live_cache/entsoe_recent.csv"
+    csv.parent.mkdir(parents=True)
+    csv.write_bytes(b"x,y\n1,2\n")
+    bundle.main(["seal-cache"])
+    assert (tmp_path / "state/entsoe_recent.csv.enc").exists()
+    csv.unlink()
+    bundle.main(["unseal-cache"])
+    assert csv.read_bytes() == b"x,y\n1,2\n"
+
+
+def test_pack_exclude_and_root(tmp_path):
+    src = tmp_path / "src"
+    _tree(src)
+    (src / "data/processed/live_v2/R5").mkdir()
+    (src / "data/processed/live_v2/R5/r.csv").write_text("z\n")
+    out = tmp_path / "b.bin"
+    man = bundle.pack([src / "data/processed/live_v2"], out, KEY, root=src,
+                      exclude=["data/processed/live_v2/R5/*"])
+    assert set(man) == {"data/processed/live_v2/x.csv"}
+
+
+def test_pack_cli_root_and_exclude(tmp_path, monkeypatch):
+    src = tmp_path / "main"
+    _tree(src)
+    (src / "data/processed/live_v2/R5").mkdir()
+    (src / "data/processed/live_v2/R5/r.csv").write_text("z\n")
+    (src / "data/raw/live_v2").mkdir(parents=True)
+    (src / "data/raw/live_v2/e.csv").write_text("q\n")
+    monkeypatch.setenv("BUNDLE_KEY", base64.b64encode(KEY).decode())
+    out = tmp_path / "b.bin"
+    bundle.main(["pack", "--out", str(out), "--root", str(src),
+                 "--exclude", "data/processed/live_v2/R5/*"])
+    dest = tmp_path / "d"
+    bundle.fetch(str(out), KEY, dest)
+    assert (dest / "data/processed/live_v2/x.csv").exists()
+    assert not (dest / "data/processed/live_v2/R5/r.csv").exists()

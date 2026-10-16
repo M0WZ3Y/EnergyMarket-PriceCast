@@ -39,7 +39,7 @@ def issued_forecasts(forecasts_dir: Path = FORECASTS) -> set[str]:
 def alerts(now_local: pd.Timestamp, exit_code: int, issued: set[str], refresh_failed: list[str]) -> list[str]:
     out = []
     if exit_code != 0:
-        out.append(f"Daily run failed (exit {exit_code}). The page keeps showing the last good data; see data/live_cache/daily_run.log.")
+        out.append(f"Daily run failed (exit {exit_code}). The page keeps showing the last good data; see the run log (daily_run.log on the PC, the Actions job log in the cloud).")
     for v in refresh_failed:
         out.append(f"Weekly refresh of the {v} model failed; still serving the previous model.")
     tomorrow = (now_local.normalize() + pd.Timedelta(days=1)).date()
