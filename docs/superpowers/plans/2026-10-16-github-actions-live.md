@@ -4,7 +4,7 @@
 
 **Goal:** The daily PriceCast runs (ex-ante, shadow, scoring, Surge publish) happen on GitHub-hosted runners, so the site keeps updating with the author's PC off.
 
-**Architecture:** A code-only **orphan branch `pricecast-live`** in the existing public repo, built by a local export script from an allow-list (the import closure of the three live entry points + their data). It carries no history from `live/entsoe-v2`, so nothing under `thesis/` can reach GitHub. A scheduled workflow on that branch runs `daily_run.py`, then health, then publishes to Surge, and commits the run's state (write-once forecasts, history, live cache) back to the branch. Served models (911 MB, mostly one SARIMAX pickle) travel as a GitHub Release asset uploaded from the PC after each refit; weekly refits stay local in phase 1.
+**Architecture:** A code-only **orphan branch `pricecast-live`** in the existing public repo, built by a local export script from an allow-list (the import closure of the three live entry points + their data). It carries no history from `live/entsoe-v2`, so nothing under `thesis/` can reach GitHub. A scheduled workflow on that branch runs `daily_run.py`, then health, then publishes to Surge, and commits the run's state (write-once forecasts, history, live cache) back to the branch. Everything not meant to be public -- served models (911 MB, mostly one SARIMAX pickle), the v2 walk-forward frames, the ladder table and the ENTSO-E snapshot -- travels as ONE **encrypted bundle** (AES-256-GCM) attached to a GitHub Release. Release assets on a public repo are public; the encryption is what keeps them private. The key exists only on the PC and as the `BUNDLE_KEY` secret. Weekly refits stay local in phase 1.
 
 **Tech Stack:** GitHub Actions (`windows-latest` runner, for numerical parity with the PC that fitted the pickles), Python 3.11.9, pinned libraries, surge@0.44.4 via `SURGE_LOGIN`/`SURGE_TOKEN`.
 
@@ -17,13 +17,14 @@
 - Forecast status stays clock-derived (`forecast_status`): a runner delayed past 12:00 Berlin labels the forecast shadow, honestly. No code change to that rule.
 - No change to models, features, selection, or results. Leakage tests and `tests/test_no_network_in_features.py` keep passing and run in CI before every forecast.
 - Pinned versions = the PC's venv today: pandas==3.0.3, numpy==2.4.6, scipy==1.17.1, scikit-learn==1.9.0, statsmodels==0.14.6, lightgbm==4.6.0, tensorflow==2.21.0, keras==3.15.0, holidays==0.99, requests==2.34.2, PyYAML==6.0.3, epftoolbox @ git+https://github.com/jeslago/epftoolbox.git@47d6e0629f65ebd19d3c12cb5689dbad0c2ea078.
+- **Private by encryption, not by location:** `data/processed/live_v2/`, `reports/tables/live_ladder.csv`, `data/raw/live_v2/` and `models/live/` never appear in the branch in plaintext (author decision 2026-10-16: option c). Only the bundle's ciphertext is uploaded. Forecast state (`app/forecast_site/data/`) is committed in plaintext: the site already publishes it.
 - Third-party actions pinned to a release >= 2 weeks old (same rule as surge@0.44.4).
 
-## Decision gates (author, before Task 6)
+## Decision gates
 
-1. **Publishing results early.** The export includes `data/processed/live_v2/` (walk-forward frames, 31 MB) and `reports/tables/live_ladder.csv`: the daily run needs them for the rolling band and the model note. That publishes the v2 ladder results before the defense. The site already shows the served model's test rMAE, but not the full frames. Alternatives: (a) push them, (b) export only the served rungs' frames (R3, R3x), (c) ship them inside the private release asset instead of the branch. Recommendation: (c) if the author wants results kept private, otherwise (b).
-2. **ENTSO-E data redistribution.** `data/raw/live_v2/` (10.8 MB snapshot) would become public. Check ENTSO-E Transparency terms of use for redistribution with attribution before export; if unclear, ship it in the release asset instead.
-3. **Token rotation** done by the author on the ENTSO-E portal.
+1. **Results stay private** -- RESOLVED 2026-10-16, author: option (c), implemented as the encrypted bundle (a plain release asset would be public).
+2. **ENTSO-E redistribution** -- RESOLVED by (1): the snapshot ships only inside the encrypted bundle, so nothing raw is republished.
+3. **Token rotation** -- OPEN, author, before Task 6.
 
 ## File Structure
 
@@ -34,8 +35,7 @@
 | `requirements-live.txt` (create, exported) | Exact pins above, nothing else (no jupyter/streamlit/playwright). |
 | `ci/pricecast.yml` (create; exported to `.github/workflows/pricecast.yml`) | Schedule, run, health, write-once check, state commit, Surge publish. |
 | `ci/check_write_once.py` (create, exported) | Fails if a committed forecast file changed. |
-| `ci/fetch_models.py` (create, exported) | Download + sha256-verify the model release asset into `models/live/`. |
-| `scripts/upload_models.py` (create, local only) | Pack `models/live/` + sha256 manifest into one archive for the release. |
+| `ci/bundle.py` (create, exported) | `pack` (local) and `fetch` (runner): zip + sha256 manifest, AES-256-GCM with `BUNDLE_KEY`; restores files to their repo paths. |
 | `scripts/run_daily.ps1` (modify) | Add a `-NoDeploy` switch for the parallel-run phase; later the local tasks are disabled. |
 
 ---
@@ -80,6 +80,13 @@ def test_closure_covers_the_live_entry_points():
                  "scripts/run_ood_recalibration.py"]:
         assert need in c
     assert not any(p.startswith("scripts/defense/") for p in c)
+
+
+def test_private_results_are_never_exported():
+    for bad in ["data/processed/live_v2/R3/lightgbm.csv", "reports/tables/live_ladder.csv",
+                "data/raw/live_v2/entsoe_de_2019_2026.csv", "models/live/shadow/served.json"]:
+        with pytest.raises(ValueError, match="refusing"):
+            X.assert_publishable([Path(bad)])
 ```
 
 - [ ] **Step 2: Run, expect FAIL** (`ModuleNotFoundError: scripts.export_live_branch`)
@@ -111,8 +118,9 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ENTRY_POINTS = [Path("scripts/daily_run.py"), Path("scripts/run_health.py"), Path("scripts/refresh_live_model.py")]
-DATA = [Path("configs"), Path("data/raw/live_v2"), Path("data/processed/live_v2"),
-        Path("reports/tables/live_ladder.csv"), Path("app/forecast_site"), Path("requirements-live.txt"), Path("ci")]
+DATA = [Path("configs"), Path("app/forecast_site"), Path("requirements-live.txt"), Path("ci")]
+# private: shipped only inside the encrypted bundle (ci/bundle.py), never in the branch
+BUNDLED = ("data/processed/live_v2/", "data/raw/live_v2/", "reports/tables/live_ladder.csv", "models/")
 TESTS = [Path("tests/test_no_network_in_features.py"), Path("tests/test_run_health.py")]  # + leakage tests, Task 1 step 5
 GENERATED = ".github/"
 DENY = ("thesis/", "Thesis_wiring/", "defense/", "docs/", "logs/", "Thesis References/",
@@ -127,7 +135,7 @@ def tracked_files() -> list[Path]:
 def assert_publishable(paths) -> None:
     for p in paths:
         s = Path(p).as_posix()
-        if s.startswith(DENY) or s in DENY:
+        if s.startswith(DENY) or s in DENY or s.startswith(BUNDLED):
             raise ValueError(f"refusing to export {s}: thesis/documentation is never pushed")
 
 
@@ -201,16 +209,20 @@ if __name__ == "__main__":
 - [ ] **Step 2:** In a fresh venv (`python -m venv %TEMP%\plv`), `pip install -r requirements-live.txt`, then from a scratch export (Task 1 CLI into a temp worktree) run `python -m pytest tests -q` and `python scripts/daily_run.py --offline --target 2026-10-17`. Expected: tests pass; the offline run refuses to overwrite the existing write-once forecast and exits 0.
 - [ ] **Step 3:** Commit.
 
-### Task 3: Model release asset (pack, verify, fetch)
+### Task 3: Encrypted private bundle (pack, verify, fetch)
 
-**Files:** Create `scripts/upload_models.py` (local), `ci/fetch_models.py` (exported), test `tests/test_models_archive.py`.
+**Files:** Create `ci/bundle.py` (exported; `pack` runs on the PC, `fetch` on the runner), test `tests/test_bundle.py`. Add `cryptography` to `requirements-live.txt` and the local venv, pinned to a release >= 2 weeks old (e.g. `cryptography==44.0.2`; confirm a py3.11 Windows wheel exists).
 
-**Interfaces:** `pack(src=models/live, out: Path) -> dict[str, str]` writes `models_live.zip` + `models_live.sha256.json` ({relative path: sha256}); `fetch(url, dest=models/live, manifest) -> None` raises on any hash mismatch.
+**Interfaces:**
+- `pack(paths: list[Path], out: Path, key: bytes) -> dict[str, str]`: zip (ZIP_DEFLATED) of the files under `paths` with a `manifest.json` {repo-relative path: sha256}; encrypt with AES-256-GCM (12-byte random nonce prepended); returns the manifest.
+- `fetch(src: str, key: bytes, dest_root: Path) -> None`: `src` is a URL or local path; decrypt (GCM tag failure -> `ValueError("bundle authentication failed")`), verify every sha256 (`ValueError("sha256 mismatch: <path>")`), refuse any member path that is absolute or contains `..`, write files under `dest_root`.
+- Key: 32 random bytes, base64 in env `BUNDLE_KEY`. On the PC it lives at Windows User scope like the ENTSO-E token; never printed, never on a command line, never committed.
+- `PRIVATE = ["models/live", "data/processed/live_v2", "data/raw/live_v2", "reports/tables/live_ladder.csv"]` -- the same set as `BUNDLED` in Task 1 (a test asserts they agree).
 
-- [ ] **Step 1: Failing test** — pack a tmp tree, unpack with `fetch` from a `file://` URL, assert identical bytes; corrupt one byte, assert `ValueError("sha256 mismatch")`.
-- [ ] **Step 2:** Implement with `zipfile` (ZIP_DEFLATED) and `hashlib`; `fetch` uses `urllib.request` (the runner, not feature code: the no-network test does not cover `ci/`).
-- [ ] **Step 3:** Measure: zip size of today's `models/live` (expect < 2 GiB, the release-asset limit). Optional saving, **only if predictions are bit-identical**: re-save SARIMAX with `remove_data=True` and compare `predict` on 10 fixed days; if not identical, leave it.
-- [ ] **Step 4:** Commit. Upload is manual by the author: `gh release create models-<fit_end> models_live.zip models_live.sha256.json` (gh is not installed here; the author installs it or uses the web UI). The workflow reads the release tag from `models/RELEASE` in the branch.
+- [ ] **Step 1: Failing tests** -- round trip on a tmp tree is byte-identical; flipping one ciphertext byte -> "authentication failed"; wrong key -> same; a crafted member `../x` -> ValueError; `PRIVATE` matches `export_live_branch.BUNDLED`.
+- [ ] **Step 2:** Implement with `cryptography.hazmat.primitives.ciphers.aead.AESGCM`, `zipfile`, `hashlib`, `urllib.request` (runner side; `ci/` is not feature code).
+- [ ] **Step 3:** Measure today's bundle size; must be < 2 GiB (release-asset limit). Optional saving, **only if predictions are bit-identical**: re-save SARIMAX with `remove_data=True` and compare `predict` on 10 fixed days; otherwise leave it.
+- [ ] **Step 4:** Commit. Upload is by the author, after Task 6 approval: `gh release create bundle-<fit_end> pricecast_bundle.bin` (gh not installed here; or the web UI). The workflow reads the tag from `ci/BUNDLE_RELEASE` in the branch.
 
 ### Task 4: Write-once guard
 
@@ -255,8 +267,9 @@ jobs:
       - uses: actions/setup-python@v5      # same
         with: { python-version: "3.11.9", cache: pip, cache-dependency-path: requirements-live.txt }
       - run: pip install -r requirements-live.txt
-      - name: models
-        run: python ci/fetch_models.py
+      - name: private bundle
+        env: { BUNDLE_KEY: "${{ secrets.BUNDLE_KEY }}" }
+        run: python ci/bundle.py fetch
       - name: guard tests
         run: python -m pytest -q tests
       - name: daily run
@@ -294,7 +307,7 @@ jobs:
 - [ ] **Step 1:** Seed state: copy today's `app/forecast_site/data/` and `data/live_cache/` into the export worktree (force-added; they are gitignored on the working branch, so they never touch its history).
 - [ ] **Step 2:** Show the author `git -C <wt> ls-files` and the size; **ask before pushing**. On yes: `git -C <wt> push origin pricecast-live`.
 - [ ] **Step 3:** Author adds secrets in repo Settings: `ENTSOE_API_TOKEN` (rotated), `SURGE_LOGIN`, `SURGE_TOKEN` (from `npx surge@0.44.4 token`, run by the author). Variable `SURGE_DOMAIN=pricecast-de-ci.surge.sh` (a second domain for the parallel phase).
-- [ ] **Step 4:** Upload the model release (Task 3 step 4).
+- [ ] **Step 4:** Author adds secret `BUNDLE_KEY` and uploads the bundle release (Task 3 step 4).
 - [ ] **Step 5:** `workflow_dispatch` once. Expected: green job, no forecast file modified, site live at pricecast-de-ci.surge.sh.
 
 ### Task 7: Parallel run, then cutover
@@ -306,7 +319,7 @@ jobs:
 
 ### Task 8: Weekly refresh path (phase 1 = local)
 
-- [ ] **Step 1:** After the Sunday local refresh, `run_daily.ps1 -Refresh` additionally packs models (Task 3) and prints the `gh release create` line for the author. Optional later phase 2: refit on the runner, only if a timed trial on `windows-latest` finishes in < 5 h (6 h job limit).
+- [ ] **Step 1:** After the Sunday local refresh, `run_daily.ps1 -Refresh` additionally packs the bundle (Task 3) and prints the `gh release create` line for the author. Optional later phase 2: refit on the runner, only if a timed trial on `windows-latest` finishes in < 5 h (6 h job limit).
 
 ## Known risks
 
