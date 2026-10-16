@@ -85,4 +85,20 @@ $health = cmd /c "`"$py`" scripts\run_health.py --exit-code $rc $failedArg $next
 foreach ($line in $health) {
     if ($line -like "ALERT: *") { $line | Out-File -Append -Encoding utf8 $log; Show-Toast $line.Substring(7) }
 }
+
+# Publish the static site (Surge, free static hosting). Only app/forecast_site goes
+# out: HTML/CSS/JS and the forecast JSON, never the repo. Needs the author's one-time
+# `npx surge login` (credentials in ~/.netrc); without it the step is skipped, since
+# an unattended run would hang at the login prompt. A failed deploy raises a toast
+# but never fails the run. surge pinned to a release >= 2 weeks old.
+$domain = "pricecast-de.surge.sh"
+$netrc = Join-Path $env:USERPROFILE ".netrc"
+if ((Test-Path $netrc) -and (Select-String -Path $netrc -Pattern "surge" -Quiet)) {
+    $site = Join-Path $repo "app\forecast_site"
+    cmd /c "npx --yes surge@0.44.4 `"$site`" $domain >> `"$log`" 2>&1"
+    if ($LASTEXITCODE -ne 0) {
+        "surge deploy failed (exit $LASTEXITCODE)" | Out-File -Append -Encoding utf8 $log
+        Show-Toast "Publishing to $domain failed; the online page is stale. See daily_run.log."
+    }
+} else { "surge: not logged in, site not published (run: npx surge login)" | Out-File -Append -Encoding utf8 $log }
 exit $rc
