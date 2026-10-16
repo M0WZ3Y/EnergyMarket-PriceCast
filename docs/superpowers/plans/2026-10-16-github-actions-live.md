@@ -304,7 +304,8 @@ jobs:
 
 ### Task 6: First push and dry run (author approval required, decision gates closed)
 
-- [ ] **Step 1:** Seed state: copy today's `app/forecast_site/data/` and `data/live_cache/` into the export worktree (force-added; they are gitignored on the working branch, so they never touch its history).
+- [ ] **Step 0 (after the R5x run finishes):** pack the bundle from the main checkout: `python ci/bundle.py pack --root <main checkout> --out pricecast_bundle.bin --exclude 'data/processed/live_v2/R5/*' --exclude 'data/processed/live_v2/R5x/*'`; author uploads it as release `bundle-<fit_end>` in M0WZ3Y/pricecast-live; commit `ci/BUNDLE_RELEASE` (that tag) on ci/actions-live.
+- [ ] **Step 1:** Seed state in the export worktree: copy `app/forecast_site/data/` (published anyway) and seal the live cache to `state/entsoe_recent.csv.enc` with `ci/bundle.py seal-cache`. Never copy `data/live_cache/` itself (raw ENTSO-E exog + the PC log with local paths).
 - [ ] **Step 2:** Show the author `git -C <wt> ls-files` and the size; **ask before pushing**. On yes: `git -C <wt> push origin pricecast-live`.
 - [ ] **Step 3:** Author adds secrets in repo Settings: `ENTSOE_API_TOKEN` (rotated), `SURGE_LOGIN`, `SURGE_TOKEN` (from `npx surge@0.44.4 token`, run by the author). Variable `SURGE_DOMAIN=pricecast-de-ci.surge.sh` (a second domain for the parallel phase).
 - [ ] **Step 4:** Author adds secret `BUNDLE_KEY` and uploads the bundle release (Task 3 step 4).
