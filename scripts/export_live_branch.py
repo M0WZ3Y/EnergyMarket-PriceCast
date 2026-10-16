@@ -24,16 +24,17 @@ DATA = [Path("configs"), Path("app/forecast_site"), Path("requirements-live.txt"
         Path("pytest.ini")]  # markers resolve under --strict-markers
 # private: shipped only inside the encrypted bundle (ci/bundle.py), never in the branch
 BUNDLED = ("data/processed/live_v2/", "data/raw/live_v2/", "reports/tables/live_ladder.csv", "models/")
-# Excluded on purpose (cloud runs only tests needing neither thesis-era data nor the network):
+# The cloud runs `pytest -m "not network"` (test_loaders' benchmark download is the only network-marked test).
+# The live pipeline's leakage coverage is the test files still listed in TESTS below.
+# Excluded on purpose (they need thesis-era data or shap, neither of which ships to the cloud):
 #   test_shap.py, test_run_shap.py: need shap (thesis interpretability), not part of the live run
 #   test_regime_threshold.py: needs committed thesis validation predictions (data/processed/validation_preds)
 #   test_suite_integrity.py: runs tests/test_regime_threshold.py in a subprocess (absent here)
-#   test_loaders.py: its network tests download the benchmark and write data/raw/DE.csv
 TESTS = [Path("tests/test_no_network_in_features.py"), Path("tests/test_run_health.py"),
          # leakage tests (grep -li leakage tests/*.py), listed explicitly, no globbing
          Path("tests/conftest.py"), Path("tests/test_ensemble.py"), Path("tests/test_evaluation.py"),
          Path("tests/test_features.py"), Path("tests/test_ladder_inputs.py"), Path("tests/test_leakage_guard.py"),
-         Path("tests/test_models.py"), Path("tests/test_physical_exog.py"),
+         Path("tests/test_loaders.py"), Path("tests/test_models.py"), Path("tests/test_physical_exog.py"),
          Path("tests/test_physical_features.py")]
 GENERATED = ".github/"
 DENY = ("thesis/", "Thesis_wiring/", "defense/", "docs/", "logs/", "Thesis References/",
