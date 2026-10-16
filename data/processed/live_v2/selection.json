@@ -294,9 +294,27 @@
       "n_days": 181
     },
     {
+      "rung": "R5",
+      "model": "SARIMAX",
+      "val_mae": 12.745930921455521,
+      "n_days": 181
+    },
+    {
+      "rung": "R5",
+      "model": "LSTM",
+      "val_mae": 12.247581192387692,
+      "n_days": 181
+    },
+    {
       "rung": "R5x",
       "model": "naive",
       "val_mae": 22.919816988950277,
+      "n_days": 181
+    },
+    {
+      "rung": "R5x",
+      "model": "LSTM",
+      "val_mae": 16.483638580180752,
       "n_days": 181
     }
   ],

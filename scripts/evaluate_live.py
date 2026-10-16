@@ -45,9 +45,9 @@ def main() -> int:
     if sel.get("served_exante"):
         rows.append(("served ex-ante", sel["served_exante"]["rung"], sel["served_exante"]["model"]))
     rows += [("naive", "R3", "naive"), ("v1 as served", "R0", "LightGBM"),
-             ("R3 mean ensemble", "R3", "Ensemble (mean)")]
-    # Test D is withheld: its realized wind/solar input (A75) is broken for
-    # 2021-25 (3-15 GW vs ~20 GW actual; logs/decisions.md 2026-10-16 b).
+             ("R3 mean ensemble", "R3", "Ensemble (mean)"),
+             ("test D (realized inputs, diagnostic)", "D", "LEAR-LASSO")]
+    # D was withheld until the A75 parse fix (logs/decisions.md 2026-10-16 b, d, e).
     frames = {label: (r, m, _frame(r, m)) for label, r, m in rows}
     frames = {k: v for k, v in frames.items() if v[2] is not None}
     days = LL.common_days([LL.test_window(f) for _, _, f in frames.values()])

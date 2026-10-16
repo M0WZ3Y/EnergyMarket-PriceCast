@@ -4945,3 +4945,29 @@ skips consumption-direction series. Regression tests cover both orders, plus
 the unfixed path reproducing the defect. A65/A69 parsing and every snapshot
 feeding R3/R3x are untouched. The extra snapshot is being re-pinned (new
 sha256); test D is re-run on it.
+
+## 2026-10-16 (e) — Test D (perfect-input ceiling) on corrected data: no input headroom; plan Tasks 5–6 dropped
+
+The extra snapshot was re-pinned with the fixed A75 parse:
+`entsoe_extra_2019_2026`, sha256 46162365c277…, which supersedes 1dba55715bf0.
+Only `ws_act` changed. Realized wind+solar now averages 18.3–26.8 GW in every
+year 2019–2026. It correlates with the A69 forecast at r = 0.986–0.989 (mean
+gap about 7%); realized Amprion load correlates with its forecast at
+r = 0.94–0.98. The first rerun only re-scored the old files, because
+`run_one` resumes from existing output. The stale D frames were moved aside
+and D was rerun from zero on all 454 origins.
+
+Result (LEAR-LASSO, four windows, R3 protocol, 273 common test days): D MAE
+**14.75** against R3 LEAR **14.13** (served R3 ensemble 13.70, naive 29.33). DM test,
+D better than R3: p = 0.996. In other words D is significantly WORSE.
+**Reading:** the day-ahead price is set at the D-1 auction from the
+participants' FORECASTS of load and renewables, not from what is later
+realized. Realized values therefore carry information the market did not
+have. They do not help explain the clearing price; they add noise. By the
+plan's rule (D MAE ≥ about 12.5 means input-quality work has little value; stop at
+Task 4), **plan Tasks 5 and 6 are dropped**: earlier renewables measurement,
+and outages (A80) plus lagged neighbour prices. Together with the 2026-10-15
+headroom test (single models within 0.39 MAE), this places the remaining
+error in information that is not in the load/renewables inputs.
+Candidates are fuel and CO2 prices, which are unbuildable by the data rules.
+R5/R5x (Task 4) is still running.
