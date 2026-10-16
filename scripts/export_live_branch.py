@@ -95,6 +95,7 @@ def export_paths() -> list[Path]:
 
 GITIGNORE = "\n".join(["__pycache__/", "*.pyc", ".pytest_cache/", "/models/", "data/processed/", "data/raw/",
                        "data/live_cache/", "/reports/", "health.txt", "*.tmp"]) + "\n"
+GITATTRIBUTES = "*.enc binary\n"  # sealed state must never be line-ending converted
 # written by the cloud runs: a re-export must never clobber or delete them
 CLOUD_STATE = ("app/forecast_site/data/", "state/")
 
@@ -138,6 +139,7 @@ def main() -> int:
     (wt / ".github/workflows").mkdir(parents=True, exist_ok=True)
     shutil.copy(REPO_ROOT / "ci/pricecast.yml", wt / ".github/workflows/pricecast.yml")
     (wt / ".gitignore").write_text(GITIGNORE, encoding="utf-8", newline="\n")
+    (wt / ".gitattributes").write_text(GITATTRIBUTES, encoding="utf-8", newline="\n")
     subprocess.run(["git", "add", "-A"], cwd=wt, check=True)
     tracked = subprocess.run(["git", "ls-files"], cwd=wt, capture_output=True, text=True, check=True).stdout.splitlines()
     assert_publishable(Path(t) for t in tracked)  # what is about to be committed, not just what was copied
@@ -145,6 +147,9 @@ def main() -> int:
     if lost:  # .gitignore must never swallow code (an unanchored `models/` once dropped src/models)
         raise SystemExit("export paths missing from the commit (ignored?): " + ", ".join(lost))
     head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=wt).returncode == 0:
+        print(f"nothing changed since the last export of {head}; NOT pushed")
+        return 0
     subprocess.run(["git", "commit", "-m", f"pricecast-live: code export from {head}"], cwd=wt, check=True)
     print(f"exported {len(paths)} files to {wt}; NOT pushed")
     return 0

@@ -111,3 +111,7 @@ def test_gitignore_does_not_swallow_exported_code(tmp_path):
         (tmp_path / rel).write_text("x")
     _git(tmp_path, "add", "-A")
     assert _git(tmp_path, "ls-files", "--", "src", "models", "reports", "data").split() == ["src/models/naive.py"]
+
+
+def test_sealed_files_are_binary_for_git():
+    assert "*.enc binary" in X.GITATTRIBUTES
