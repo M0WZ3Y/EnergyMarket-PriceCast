@@ -83,6 +83,8 @@ th { color: var(--text-muted); font-weight: 600; font-size: 12px; }
 details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .track-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
 footer { margin-top: 24px; font-size: 12px; color: var(--text-muted); }
+.runs { margin-bottom: 6px; }
+.runs.bad { color: var(--warn); font-weight: 600; }
 .num { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
 .empty { padding: 40px 0; text-align: center; color: var(--text-muted); }
 

@@ -37,7 +37,7 @@ const T = {
     negative: "Negative prices forecast at", load: "Amprion load forecast (GW)", ws: "Wind + solar forecast, DE-LU (GW)", wsPending: "Not published yet: ENTSO-E posts tomorrow's wind/solar forecast around 18:15 Berlin, after the auction. The ex-ante model does not use it; the shadow forecast does.",
     track: "Track record", trackSub: "Daily baseload: forecast vs published. Backtest = 2026 test window; live = issued by this dashboard.",
     mae: "Model MAE", naive: "Same-hour-last-week MAE", skill: "Error vs naive", days: "days", better: "below 1 = better than naive", needDays: "needs at least 7 scored days",
-    hour: "Hour", lo: "Low", hi: "High", model: "Model", fitted: "fitted through", ageDays: "days old", generated: "Generated",
+    hour: "Hour", lo: "Low", hi: "High", model: "Model", fitted: "fitted through", ageDays: "days old", generated: "Generated", runs: "Scheduled runs", lastRun: "last", nextRun: "next", runOk: "OK", runFail: "failed", runAlerts: "{n} alert(s)", runStale: "no scheduled run since {t}: is the PC asleep or the scheduler off?",
     accuracy: "On the {n}-day 2026 test window this model scored rMAE {r} (MAE {m} EUR/MWh).",
     howRead: "Ex-ante forecasts are made before the 12:00 CET auction; shadow forecasts after it (the official wind/solar input is only due by 18:00), so they test the model but could not have been traded on.",
     errors: "Data problem", backtest: "backtest", live: "live",
@@ -56,13 +56,13 @@ const T = {
     negative: "قیمت منفی پیش‌بینی‌شده در", load: "پیش‌بینی بار آمپریون (گیگاوات)", ws: "پیش‌بینی باد + خورشید، DE-LU (گیگاوات)", wsPending: "هنوز منتشر نشده است: ENTSO-E پیش‌بینی باد و خورشید فردا را حدود ساعت ۱۸:۱۵ به وقت برلین، بعد از حراج، منتشر می‌کند. مدل پیش از حراج از آن استفاده نمی‌کند؛ پیش‌بینی سایه از آن استفاده می‌کند.",
     track: "سابقه عملکرد", trackSub: "بار پایه روزانه: پیش‌بینی در برابر منتشرشده. بک‌تست = پنجره آزمون ۲۰۲۶؛ زنده = صادرشده توسط همین داشبورد.",
     mae: "MAE مدل", naive: "MAE ساعت مشابه هفته قبل", skill: "خطا نسبت به ساده", days: "روز", better: "کمتر از ۱ یعنی بهتر از ساده", needDays: "دست‌کم ۷ روز امتیازدهی‌شده لازم است",
-    hour: "ساعت", lo: "پایین", hi: "بالا", model: "مدل", fitted: "آموزش‌دیده تا", ageDays: "روز عمر", generated: "تولید",
+    hour: "ساعت", lo: "پایین", hi: "بالا", model: "مدل", fitted: "آموزش‌دیده تا", ageDays: "روز عمر", generated: "تولید", runs: "اجراهای زمان‌بندی‌شده", lastRun: "آخرین", nextRun: "بعدی", runOk: "موفق", runFail: "ناموفق", runAlerts: "{n} هشدار", runStale: "از {t} هیچ اجرای زمان‌بندی‌شده‌ای انجام نشده است؛ رایانه خاموش است یا زمان‌بند غیرفعال شده؟",
     accuracy: "این مدل در پنجره آزمون ۲۰۲۶ ({n} روز) rMAE برابر {r} (MAE {m} یورو/مگاوات‌ساعت) داشت.",
     howRead: "پیش‌بینی پیشینی پیش از حراج ساعت ۱۲ به وقت اروپای مرکزی ساخته می‌شود؛ پیش‌بینی سایه پس از آن (ورودی رسمی باد/خورشید تا ساعت ۱۸ منتشر می‌شود)، پس مدل را می‌آزماید ولی امکان معامله با آن نبود.",
     errors: "مشکل داده", backtest: "بک‌تست", live: "زنده",
   },
 };
-let lang = "en", DATA = null, VIEW = "chart";
+let lang = "en", DATA = null, VIEW = "chart", STATUS = null;
 try { lang = localStorage.getItem("pc-lang") || (new URLSearchParams(location.search).get("lang") === "fa" ? "fa" : "en"); } catch (e) {}
 const t = (k, vars) => { let s = (T[lang][k] ?? T.en[k] ?? k); for (const [a, b] of Object.entries(vars || {})) s = s.replace(`{${a}}`, b); return s; };
 const span = (a, b) => `${hh(a)}–${hh(b % 24)}`;
@@ -107,6 +107,20 @@ function snapshotHtml(d) {
     <div class="gauge" role="img" aria-label="${esc(t("low"))} ${lo} – ${esc(t("high"))} ${hi}"><span style="inset-inline-start:${pos.toFixed(1)}%"></span></div>
     <div class="gauge-ends"><span>${esc(t("low"))} ${dec(lo, 0)}</span><span>${esc(t("high"))} ${dec(hi, 0)}</span></div>
     <div class="s">${t("vs24", { p: `<span class="num">${dev >= 0 ? "+" : ""}${faNum(dev.toFixed(0) + "%")}</span>` })}</div></div>`;
+}
+
+// health of the scheduled runs (data/status.json, written by scripts/run_health.py)
+function statusLine() {
+  const s = STATUS;
+  if (!s) return "";
+  const stamp = v => `<bdi>${esc(int(v))}</bdi>`;
+  const ageH = (Date.now() - Date.parse(s.last_run.replace(" ", "T") + ":00+02:00")) / 3.6e6;  // CEST/CET +-1h is irrelevant at 26h
+  const bad = s.last_exit !== 0 || (s.alerts || []).length || ageH > 26;
+  let msg = `${esc(t("runs"))}: ${esc(t("lastRun"))} ${stamp(s.last_run.slice(11))} ${esc(s.last_exit === 0 ? t("runOk") : t("runFail"))}`;
+  if (s.next_run) msg += ` · ${esc(t("nextRun"))} ${stamp(s.next_run.slice(11))}`;
+  if ((s.alerts || []).length) msg += ` · <span title="${esc(s.alerts.join(" | "))}">${esc(t("runAlerts", { n: int(s.alerts.length) }))}</span>`;
+  if (ageH > 26) msg += ` · ${esc(t("runStale", { t: int(s.last_run) }))}`;
+  return `<div class="runs${bad ? " bad" : ""}">${msg}</div>`;
 }
 
 function render() {
@@ -173,7 +187,7 @@ function render() {
   const m = fc && fc.model;
   html += `<p class="note" style="margin-top:16px">${m ? `${esc(t("model"))}: ${esc(m.rung)} / ${esc(m.name)}, ${esc(t("fitted"))} ${esc(m.fit_end)} (${int(d.model_age_days)} ${esc(t("ageDays"))}). ` : ""}${d.accuracy ? t("accuracy", { n: int(d.accuracy.n_days), r: dec(d.accuracy.rmae, 3), m: dec(d.accuracy.mae, 2) }) + " " : ""}${esc(t("howRead"))}</p>`;
   document.getElementById("app").innerHTML = html;
-  document.getElementById("foot").innerHTML = `<bdi>${esc(d.attribution)}</bdi> · ${esc(t("generated"))} <bdi>${esc(int(d.generated_at))}</bdi>`;
+  document.getElementById("foot").innerHTML = `${statusLine()}<bdi>${esc(d.attribution)}</bdi> · ${esc(t("generated"))} <bdi>${esc(int(d.generated_at))}</bdi>`;
 
   drawView(tl);
   document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { VIEW = b.dataset.view; render(); });
@@ -233,6 +247,7 @@ try { const th = localStorage.getItem("pc-theme"); if (th) document.documentElem
 tick(); setInterval(tick, 30000);
 let resizeT; let lastW = innerWidth;
 addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeT); resizeT = setTimeout(() => { if (DATA) render(); }, 150); });
+fetch("data/status.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null).then(s => { STATUS = s; if (DATA) render(); });
 fetch("data/latest.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(j => { DATA = j; render(); })
   .catch(e => { document.getElementById("app").innerHTML = `<div class="card empty">No forecast data yet (data/latest.json: ${esc(e.message)}). Run scripts/daily_run.py.</div>`; });

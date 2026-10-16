@@ -35,7 +35,7 @@ $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
 Set-Location $repo
 $env:ENTSOE_API_TOKEN = [Environment]::GetEnvironmentVariable('ENTSOE_API_TOKEN', 'User')
-if (-not $env:ENTSOE_API_TOKEN) { throw "ENTSOE_API_TOKEN is not set at Windows User scope" }
+$tokenMissing = -not $env:ENTSOE_API_TOKEN  # reported through health (exit 97), not thrown
 
 $log = Join-Path $repo "data\live_cache\daily_run.log"
 New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
@@ -49,10 +49,40 @@ function Invoke-Logged([string]$cmdArgs) {
     cmd /c "`"$py`" $cmdArgs >> `"$log`" 2>&1"
     return $LASTEXITCODE
 }
-if ($Refresh) {
+# Windows toast for health alerts (built-in WinRT API; no module needed). A toast
+# that fails to show is logged, never fatal: the status line on the page still has it.
+function Show-Toast([string]$msg) {
+    try {
+        [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
+        $xml = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02)
+        $texts = $xml.GetElementsByTagName("text")
+        $texts.Item(0).AppendChild($xml.CreateTextNode("PriceCast")) | Out-Null
+        $texts.Item(1).AppendChild($xml.CreateTextNode($msg)) | Out-Null
+        $app = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
+        [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($app).Show([Windows.UI.Notifications.ToastNotification]::new($xml))
+    } catch { "toast failed: $($_.Exception.Message)" | Out-File -Append -Encoding utf8 $log }
+}
+
+$refreshFailed = @()
+if ($tokenMissing) { "ENTSOE_API_TOKEN is not set at Windows User scope" | Out-File -Append -Encoding utf8 $log }
+if ($Refresh -and -not $tokenMissing) {
     foreach ($v in @("exante", "shadow")) {
         $rc = Invoke-Logged "scripts\refresh_live_model.py --variant $v"
-        if ($rc -ne 0) { "refresh $v failed (exit $rc); serving the previous model" | Out-File -Append -Encoding utf8 $log }
+        if ($rc -ne 0) {
+            "refresh $v failed (exit $rc); serving the previous model" | Out-File -Append -Encoding utf8 $log
+            $refreshFailed += $v
+        }
     }
 }
-exit (Invoke-Logged "scripts\daily_run.py")
+$rc = if ($tokenMissing) { 97 } else { Invoke-Logged "scripts\daily_run.py" }
+
+# health: runs after every run, success or not; writes data/status.json, prints ALERT lines
+$next = Get-ScheduledTask -TaskName "PriceCast*" -ErrorAction SilentlyContinue | Get-ScheduledTaskInfo |
+    Where-Object { $_.NextRunTime } | Sort-Object NextRunTime | Select-Object -First 1
+$nextArg = if ($next) { "--next-run-utc " + $next.NextRunTime.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ") } else { "" }
+$failedArg = if ($refreshFailed.Count) { "--refresh-failed " + ($refreshFailed -join ",") } else { "" }
+$health = cmd /c "`"$py`" scripts\run_health.py --exit-code $rc $failedArg $nextArg 2>> `"$log`""
+foreach ($line in $health) {
+    if ($line -like "ALERT: *") { $line | Out-File -Append -Encoding utf8 $log; Show-Toast $line.Substring(7) }
+}
+exit $rc
