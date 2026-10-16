@@ -81,7 +81,7 @@ def closure(entry_points, root: Path = REPO_ROOT) -> set[Path]:
 
 def export_paths() -> list[Path]:
     tracked = tracked_files()
-    keep = closure(ENTRY_POINTS) | set(TESTS)
+    keep = closure(ENTRY_POINTS + TESTS)  # TESTS are walked too: their imports must ship with them
     out = sorted(p for p in tracked if p in keep or any(p == d or d in p.parents for d in DATA))
     assert_publishable(out)
     return out

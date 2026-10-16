@@ -43,3 +43,13 @@ def test_closure_follows_from_package_import_of_a_submodule(tmp_path):
     (tmp_path / "entry.py").write_text("from pkg import sub\n", encoding="utf-8")
     c = {p.as_posix() for p in X.closure([Path("entry.py")], root=tmp_path)}
     assert "pkg/sub.py" in c
+
+
+def test_every_exported_module_has_its_imports_exported():
+    # the export is the closure of ENTRY_POINTS + TESTS: any module a shipped file imports must also ship
+    exported = X.export_paths()
+    shipped = set(exported)
+    for p in exported:
+        if p.suffix == ".py":
+            missing = X.closure([p]) - shipped
+            assert not missing, f"{p.as_posix()} imports unexported {sorted(m.as_posix() for m in missing)}"
