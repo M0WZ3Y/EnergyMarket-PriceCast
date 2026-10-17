@@ -51,7 +51,7 @@ MODEL_CFG_KEY = {"naive": "naive", "SARIMAX": "sarimax", "LEAR-LASSO": "lear_las
 
 # -- data ---------------------------------------------------------------------------
 def load_entsoe() -> pd.DataFrame:
-    rec = verify_snapshot("entsoe_de_2019_2026", snapshot_dir=LIVE_V2_RAW)
+    rec = verify_snapshot("entsoe_de_2019_2026_sdac", snapshot_dir=LIVE_V2_RAW)
     return pd.read_csv(LIVE_V2_RAW / rec.filename, index_col=0, parse_dates=True)
 
 
