@@ -36,10 +36,20 @@ def issued_forecasts(forecasts_dir: Path = FORECASTS) -> set[str]:
     return {p.stem for p in forecasts_dir.glob("????-??-??.*.json")} if forecasts_dir.exists() else set()
 
 
-def alerts(now_local: pd.Timestamp, exit_code: int, issued: set[str], refresh_failed: list[str]) -> list[str]:
+def run_errors(path: Path = DATA / "latest.json") -> list[str]:
+    """The `errors` daily_run wrote into latest.json this run (already token-redacted)."""
+    return list(json.loads(path.read_text(encoding="utf-8")).get("errors") or []) if path.exists() else []
+
+
+def alerts(now_local: pd.Timestamp, exit_code: int, issued: set[str], refresh_failed: list[str],
+           errors: list[str] = ()) -> list[str]:
     out = []
     if exit_code != 0:
         out.append(f"Daily run failed (exit {exit_code}). The page keeps showing the last good data; see data/live_cache/daily_run.log.")
+    # a fetch failure does not fail the run (it still re-serves cached data), so
+    # it must alert on its own: a revoked token once ran silently "green" (2026-10-17)
+    for e in errors:
+        out.append(f"Run finished but {e[:300]}")
     for v in refresh_failed:
         out.append(f"Weekly refresh of the {v} model failed; still serving the previous model.")
     tomorrow = (now_local.normalize() + pd.Timedelta(days=1)).date()
@@ -78,7 +88,8 @@ def main() -> int:
     ap.add_argument("--next-run-utc", default=None)
     args = ap.parse_args()
     now = pd.Timestamp.now(tz="UTC").tz_convert(LOCAL_TZ)
-    found = alerts(now, args.exit_code, issued_forecasts(), [v for v in args.refresh_failed.split(",") if v])
+    found = alerts(now, args.exit_code, issued_forecasts(), [v for v in args.refresh_failed.split(",") if v],
+                   run_errors())
     write_status(now, args.exit_code, found, args.next_run_utc)
     for a in found:
         print(f"ALERT: {a}")
