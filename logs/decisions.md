@@ -5190,3 +5190,33 @@ renewables) is closed with this source.
 Side finding the same day: a 401 from a revoked token was logged in
 latest.json `errors` but the run exited 0 and run_health raised no alert;
 health should alert on a fetch failure (to fix).
+
+## 2026-10-17 (c) — CONFIRMED (supersedes the OPEN status of (a)): the ENTSO-E price is classification sequence 2, not the SDAC price
+
+Raw A44 for DE-LU, 10-16..10-18 (new token; probe through the redacting loader):
+each day has TWO TimeSeries, both auction.type A01 and contract A01 at PT15M,
+differing only in `classificationSequence_AttributeInstanceComponent.position`.
+The sequence-2 series is listed FIRST, and `_dedupe` keeps the first, so the
+loader stores sequence 2. Against Energy-Charts (SMARD, the SDAC DE-LU price):
+
+    day     seq 1 vs EC   seq 2 vs EC   cache vs seq 2
+    10-16       0.00         10.46           0.00
+    10-17       0.00         10.89           0.00
+    10-18       0.00         11.39           0.00
+
+Sequence 1 is the SDAC day-ahead price; sequence 2 is another price that is
+published earlier (it existed for 10-18 at 08:48 on 10-17, before the 12:00
+auction). The pinned snapshot entsoe_de_2019_2026.csv is sequence 2 throughout
+(weekly samples vs EC: 2019-01 MAE 4.90, 2020-07 3.17, 2021-07 2.97, 2025-01 7.75,
+2026-01 8.72, 0% exact hours; 2025-10 0.54 / 86% exact is the only near-match).
+
+**Scope.** Unaffected: every v1/thesis benchmark result (epftoolbox), and rung R0
+plus the OOD stress test, which read Energy-Charts (the SDAC price). Affected:
+every rung R1b-R5x (lagged-price features AND the scored target were sequence 2),
+the served-model selection (2026-10-16 (j)), the live scores in history.json, and
+the backtest track record on the site. The R-ladder conclusions in 2026-10-15/16
+entries stand only as statements about sequence-2 prices until re-run.
+**Not decided yet (author):** fix the loader to keep sequence 1 explicitly, pin a
+new snapshot with sha256 provenance, then re-run the ladder and refit the served
+models. Until then the live site keeps running unchanged, and its scores are
+labelled as against the wrong series in this log.
