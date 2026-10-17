@@ -16,7 +16,8 @@ def test_export_is_publishable_and_tracked_only():
     paths = X.export_paths()
     X.assert_publishable(paths)
     tracked = set(X.tracked_files())
-    assert all(p in tracked or p.as_posix().startswith(X.GENERATED) for p in paths)
+    assert all(p in tracked for p in paths)
+    assert not any(p.as_posix().startswith(".github/") for p in paths)  # the workflow lives on main only
 
 
 def test_closure_covers_the_live_entry_points():

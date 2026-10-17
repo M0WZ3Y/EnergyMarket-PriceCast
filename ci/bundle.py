@@ -32,7 +32,7 @@ PRIVATE = ["models/live", "data/processed/live_v2", "data/raw/live_v2",
            "reports/tables/live_ladder.csv"]
 MANIFEST = "manifest.json"
 MAX_PLAINTEXT = 2**31 - 1
-DEFAULT_REPO = "M0WZ3Y/pricecast-live"
+DEFAULT_REPO = "M0WZ3Y/EnergyMarket-PriceCast"
 RELEASE_ASSET = "pricecast_bundle.bin"
 CACHE_PLAIN = "data/live_cache/entsoe_recent.csv"
 CACHE_SEALED = "state/entsoe_recent.csv.enc"

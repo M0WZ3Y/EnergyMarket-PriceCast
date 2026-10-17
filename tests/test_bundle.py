@@ -116,9 +116,9 @@ def test_release_url_uses_github_repository(monkeypatch):
 
 def test_release_url_falls_back_to_default_repo(monkeypatch):
     monkeypatch.delenv("GITHUB_REPOSITORY", raising=False)
-    assert bundle.DEFAULT_REPO == "M0WZ3Y/pricecast-live"
+    assert bundle.DEFAULT_REPO == "M0WZ3Y/EnergyMarket-PriceCast"
     assert bundle.release_url("v9") == (
-        "https://github.com/M0WZ3Y/pricecast-live/releases/download/v9/pricecast_bundle.bin")
+        "https://github.com/M0WZ3Y/EnergyMarket-PriceCast/releases/download/v9/pricecast_bundle.bin")
 
 
 def test_seal_unseal_round_trip(tmp_path):

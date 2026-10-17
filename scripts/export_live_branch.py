@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 import ast
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -36,7 +35,6 @@ TESTS = [Path("tests/test_no_network_in_features.py"), Path("tests/test_run_heal
          Path("tests/test_features.py"), Path("tests/test_ladder_inputs.py"), Path("tests/test_leakage_guard.py"),
          Path("tests/test_loaders.py"), Path("tests/test_models.py"), Path("tests/test_physical_exog.py"),
          Path("tests/test_physical_features.py")]
-GENERATED = ".github/"
 DENY = ("thesis/", "Thesis_wiring/", "defense/", "docs/", "logs/", "Thesis References/",
         "CHECKLIST.md", "NEXT_SESSION.md", "WRITING_HANDOFF.md", "APPROVALS.md", "THESIS-BRIEF.md")
 
@@ -136,8 +134,7 @@ def main() -> int:
         blob = subprocess.run(["git", "show", f"HEAD:{p.as_posix()}"], cwd=REPO_ROOT, capture_output=True, check=True).stdout
         (wt / p).parent.mkdir(parents=True, exist_ok=True)
         (wt / p).write_bytes(blob)
-    (wt / ".github/workflows").mkdir(parents=True, exist_ok=True)
-    shutil.copy(REPO_ROOT / "ci/pricecast.yml", wt / ".github/workflows/pricecast.yml")
+    # no .github/ here: the workflow runs from the default branch (main) and checks this branch out
     (wt / ".gitignore").write_text(GITIGNORE, encoding="utf-8", newline="\n")
     (wt / ".gitattributes").write_text(GITATTRIBUTES, encoding="utf-8", newline="\n")
     subprocess.run(["git", "add", "-A"], cwd=wt, check=True)

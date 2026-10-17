@@ -334,3 +334,13 @@ jobs:
 - **Scheduled runs are delayed** (often 5–30 min, worse at peak). The status rule keeps a late forecast honest; the five ex-ante crons give margin.
 - **Two writers** to the forecast store during the parallel phase: avoided by separate domains and by the PC staying the source of truth until cutover.
 - The repo's `main` already carries 14 `thesis/` files from before the 2026-08-30 rule; this plan does not touch `main`.
+
+## Amendment 2026-10-17 (author: use the existing repo, not a new one)
+
+Supersedes the 2026-10-16 new-repo amendment. Repo: **M0WZ3Y/EnergyMarket-PriceCast** (the existing public thesis repo).
+
+- The export is an orphan branch **`pricecast-live`** in that repo (no shared history; built by `scripts/export_live_branch.py` in a separately `git init`ed scratch directory whose only remote is that repo). The export no longer writes `.github/`.
+- The workflow is ONE file on the repo's default branch `main`: `.github/workflows/pricecast.yml`, a byte copy of `ci/pricecast.yml`. It checks out `ref: pricecast-live` and pushes state with `git push origin HEAD:pricecast-live`. A run never writes `main`.
+- `ci/bundle.py`: `DEFAULT_REPO = "M0WZ3Y/EnergyMarket-PriceCast"` (Actions sets `GITHUB_REPOSITORY` anyway).
+- Task 6 changes: (a) no repo to create; (b) bundle release `bundle-<fit_end>` is created in EnergyMarket-PriceCast with `--target pricecast-live`; (c) secrets + `SURGE_DOMAIN` go in EnergyMarket-PriceCast's settings; (d) TWO pushes, each shown and asked first: the export to `pricecast-live`, then a single commit on top of `origin/main` adding only `.github/workflows/pricecast.yml` (made in a throwaway worktree of `origin/main`; nothing from `live/entsoe-v2` reaches `main`).
+- Known risk: GitHub disables schedules in a public repo after 60 days without repository activity. Whether bot pushes to a non-default branch count is unverified; if the schedule is disabled, re-enable it from the Actions tab (or any push to `main` resets it). Check at Task 7.
