@@ -187,10 +187,15 @@ def parse_timeseries(xml: str, generation_only: bool = False, price_sequence: in
 
 # -- time ----------------------------------------------------------------------
 def _dedupe(long: pd.DataFrame) -> pd.DataFrame:
-    """Overlapping TimeSeries for one psr: finest resolution wins, then first."""
+    """Overlapping TimeSeries for one psr: finest resolution wins, then first.
+
+    "Finest" is decided per HOUR, not over the whole span: a series that moved
+    from PT60M to PT15M (SDAC on 2025-10-01) keeps its hourly values before the
+    switch. Span-wide, every pre-switch hour was dropped (2026-10-17 c).
+    """
     if long.empty:
         return long
-    finest = long.groupby("psr")["res_minutes"].transform("min")
+    finest = long.groupby([long["psr"], long["timestamp"].dt.floor("h")])["res_minutes"].transform("min")
     long = long[long["res_minutes"] == finest]
     return long.drop_duplicates(subset=["psr", "timestamp"], keep="first")
 

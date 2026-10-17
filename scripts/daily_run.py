@@ -65,6 +65,11 @@ def now_local() -> pd.Timestamp:
     return pd.Timestamp.now(tz="UTC").tz_convert(LOCAL_TZ)
 
 
+def prices_published(day: pd.Timestamp, now: pd.Timestamp) -> bool:
+    """SDAC results for `day` publish ~12:45 Berlin on D-1; never score a day before 13:00 D-1."""
+    return now >= (pd.Timestamp(day).normalize() - pd.Timedelta(days=1) + pd.Timedelta(hours=13)).tz_localize(LOCAL_TZ)
+
+
 def forecast_status(generated_local: pd.Timestamp, target_day: pd.Timestamp) -> str:
     auction = (pd.Timestamp(target_day).normalize() - pd.Timedelta(days=1) + pd.Timedelta(hours=12)).tz_localize(LOCAL_TZ)
     return "ex-ante" if generated_local < auction else "shadow"
@@ -301,6 +306,8 @@ def main() -> int:
         k = hkey(fc["target_day"], fc.get("variant", "shadow"))
         if rows.get(k, {}).get("source") == "live":
             continue
+        if not prices_published(pd.Timestamp(fc["target_day"]), now_local()):
+            continue  # a value there now is not the auction price (2026-10-17 c)
         r = score_row(fc, df, "live")
         if r:
             rows[k] = r

@@ -109,3 +109,12 @@ def test_refresh_refuses_r5_until_it_has_a_serving_path():
     for v in ("shadow", "exante"):
         with pytest.raises(SystemExit, match="no serving path"):
             RM.plan(sel, v)
+
+
+def test_prices_published_only_after_the_auction():
+    # SDAC results publish ~12:45 Berlin on D-1; a 10-18 "actual" at 08:48 on 10-17 was a wrong series (2026-10-17 c)
+    day = pd.Timestamp("2026-10-18")
+    assert not DR.prices_published(day, pd.Timestamp("2026-10-17 08:48", tz="Europe/Berlin"))
+    assert not DR.prices_published(day, pd.Timestamp("2026-10-17 12:59", tz="Europe/Berlin"))
+    assert DR.prices_published(day, pd.Timestamp("2026-10-17 13:00", tz="Europe/Berlin"))
+    assert DR.prices_published(pd.Timestamp("2026-10-16"), pd.Timestamp("2026-10-17 08:48", tz="Europe/Berlin"))

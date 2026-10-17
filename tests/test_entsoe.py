@@ -326,3 +326,22 @@ def test_fetch_prices_requests_sequence_1():
 
     s = EntsoeLoader(client=_C()).fetch_prices("2026-10-17", "2026-10-17")
     assert s.loc["2026-10-17 00:00"] == pytest.approx(102.5)
+
+
+def test_dedupe_finest_resolution_is_per_hour_not_per_span():
+    # sequence 1 (SDAC) was PT60M until 2025-09-30 and PT15M after: a span-wide
+    # "finest wins" dropped every hourly value before the switch (2026-10-17 c)
+    hourly = _a44_res("PT60M", "2025-09-30T21:00Z", "2025-09-30T22:00Z", [(1, 50.0)])
+    quarter = _a44_res("PT15M", "2025-09-30T22:00Z", "2025-09-30T23:00Z", [(1, 10.0), (2, 20.0), (3, 30.0), (4, 40.0)])
+    long = pd.concat([parse_timeseries(hourly, price_sequence=1), parse_timeseries(quarter, price_sequence=1)])
+    s = utc_to_local_hourly(long, fill="interpolate")
+    assert s.loc["2025-09-30 23:00"] == pytest.approx(50.0)
+    assert s.loc["2025-10-01 00:00"] == pytest.approx(25.0)
+
+
+def _a44_res(res, start, end, points):
+    pts = "".join(f"<Point><position>{p}</position><price.amount>{v}</price.amount></Point>" for p, v in points)
+    return (f'<?xml version="1.0" encoding="UTF-8"?><Publication_MarketDocument xmlns="{NS}"><TimeSeries>'
+            "<classificationSequence_AttributeInstanceComponent.position>1</classificationSequence_AttributeInstanceComponent.position>"
+            f"<curveType>A03</curveType><Period><timeInterval><start>{start}</start><end>{end}</end></timeInterval>"
+            f"<resolution>{res}</resolution>{pts}</Period></TimeSeries></Publication_MarketDocument>")
