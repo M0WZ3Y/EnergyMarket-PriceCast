@@ -6,6 +6,13 @@ file in data/raw/live_v2/provenance.json:
   entsoe_de_2019_2026      price / exog_1 (Amprion A65) / exog_2 (DE-LU A69),
                            local dates 2019-01-01 .. 2026-09-30. Training
                            history, validation and test for every v2 rung.
+                           SUPERSEDED for `price` by the file below: its A44
+                           price is classification sequence 2, not SDAC
+                           (logs/decisions.md 2026-10-17 c). Kept as the record.
+  entsoe_de_2019_2026_sdac the same rows, exog_1/exog_2 copied byte-for-byte from
+                           the file above (verified against its sha256 first),
+                           price re-fetched as A44 sequence 1 (SDAC). Only the
+                           price changes, so a re-run isolates the price fix.
   entsoe_check_2015_2017   the same series over the benchmark era, with exog_2
                            fetched for three candidate domains, for gate V1
                            (scripts/check_entsoe_definitions.py).
@@ -51,6 +58,7 @@ MAIN = ("entsoe_de_2019_2026", "2019-01-01", "2026-09-30")
 CHECK = ("entsoe_check_2015_2017", "2015-01-01", "2017-12-31")
 EC_EXT = ("ec_as_served_ext", "2026-06-20", "2026-10-01")
 EXTRA = ("entsoe_extra_2019_2026", "2019-01-01", "2026-09-30")
+SDAC = ("entsoe_de_2019_2026_sdac", "2019-01-01", "2026-09-30")
 
 ENTSOE_URL = "https://web-api.tp.entsoe.eu/api"
 ENTSOE_LICENCE = "ENTSO-E Transparency Platform terms of use (attribution required)"
@@ -135,6 +143,33 @@ def fetch_extra(force: bool) -> None:
          f"A75/A16 B16+B18+B19 {DE_LU} are REALIZED values: diagnostic (test D) only.", force)
 
 
+def with_price(old: pd.DataFrame, price: pd.Series) -> pd.DataFrame:
+    """`old` with only its price column replaced; same index, exog untouched."""
+    price = price.reindex(old.index)
+    if price.isna().sum() > old["price"].isna().sum():
+        raise SystemExit(f"re-fetched price has {int(price.isna().sum())} NaN vs {int(old['price'].isna().sum())} before")
+    out = old.copy()
+    out["price"] = price.to_numpy()
+    return out
+
+
+def fetch_sdac(force: bool) -> None:
+    key, start, end = SDAC
+    print(f"[{key}] {start} .. {end}")
+    from src.data.sources.provenance import verify_snapshot
+
+    verify_snapshot(MAIN[0], manifest=load_manifest(MANIFEST), snapshot_dir=LIVE_V2_DIR)  # copy only verified bytes
+    old = pd.read_csv(LIVE_V2_DIR / f"{MAIN[0]}.csv", index_col=0, parse_dates=True)
+    df = with_price(old, EntsoeLoader().fetch_prices(start, end))
+    d = (df["price"] - old["price"]).abs()
+    print(f"    price change vs {MAIN[0]}: MAE {d.mean():.3f}, max {d.max():.2f}, unchanged hours {(d < 0.005).mean():.1%}")
+    _report(df)
+    _pin(key, df, "ENTSO-E Transparency Platform", ENTSOE_URL, ENTSOE_LICENCE,
+         f"price: A44 {DE_LU}, classification sequence 1 (SDAC) only, re-fetched 2026-10-17. "
+         f"exog_1/exog_2: copied unchanged from {MAIN[0]} (sha256 verified before copying). "
+         "Supersedes the price of that file (logs/decisions.md 2026-10-17 c).", force)
+
+
 def fetch_ec_ext(force: bool) -> None:
     key, start, end = EC_EXT
     print(f"[{key}] {start} .. {end}")
@@ -158,10 +193,11 @@ def fetch_ec_ext(force: bool) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", choices=[MAIN[0], CHECK[0], EC_EXT[0], EXTRA[0]])
+    ap.add_argument("--only", choices=[MAIN[0], CHECK[0], EC_EXT[0], EXTRA[0], SDAC[0]])
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
-    jobs = {MAIN[0]: fetch_main, CHECK[0]: fetch_check, EC_EXT[0]: fetch_ec_ext, EXTRA[0]: fetch_extra}
+    jobs = {MAIN[0]: fetch_main, CHECK[0]: fetch_check, EC_EXT[0]: fetch_ec_ext, EXTRA[0]: fetch_extra,
+            SDAC[0]: fetch_sdac}
     for key, job in jobs.items():
         if args.only and key != args.only:
             continue
