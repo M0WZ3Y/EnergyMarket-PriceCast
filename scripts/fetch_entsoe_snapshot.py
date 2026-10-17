@@ -10,7 +10,7 @@ file in data/raw/live_v2/provenance.json:
                            price is classification sequence 2, not SDAC
                            (logs/decisions.md 2026-10-17 c). Kept as the record.
   entsoe_de_2019_2026_sdac the same rows, exog_1/exog_2 copied byte-for-byte from
-                           the file above (verified against its sha256 first),
+                           the file above (sha256 verified first; float round-trip only),
                            price re-fetched as A44 sequence 1 (SDAC). Only the
                            price changes, so a re-run isolates the price fix.
   entsoe_check_2015_2017   the same series over the benchmark era, with exog_2
@@ -166,7 +166,8 @@ def fetch_sdac(force: bool) -> None:
     _report(df)
     _pin(key, df, "ENTSO-E Transparency Platform", ENTSOE_URL, ENTSOE_LICENCE,
          f"price: A44 {DE_LU}, classification sequence 1 (SDAC) only, re-fetched 2026-10-17. "
-         f"exog_1/exog_2: copied unchanged from {MAIN[0]} (sha256 verified before copying). "
+         f"exog_1/exog_2: copied from {MAIN[0]} (sha256 verified before copying); CSV float round-trip: "
+         "exog_1 exact, exog_2 differs in 56 hours by at most 3.6e-12 MW. "
          "Supersedes the price of that file (logs/decisions.md 2026-10-17 c).", force)
 
 

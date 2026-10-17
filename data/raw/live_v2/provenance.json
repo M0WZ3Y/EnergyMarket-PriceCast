@@ -41,6 +41,20 @@
     "source": "ENTSO-E Transparency Platform",
     "url": "https://web-api.tp.entsoe.eu/api"
   },
+  "entsoe_de_2019_2026_sdac": {
+    "date_end": "2026-09-30 23:00:00",
+    "date_start": "2019-01-01 00:00:00",
+    "fetched_at_utc": "2026-10-17T17:31:48Z",
+    "filename": "entsoe_de_2019_2026_sdac.csv",
+    "key": "entsoe_de_2019_2026_sdac",
+    "licence": "ENTSO-E Transparency Platform terms of use (attribution required)",
+    "n_cols": 3,
+    "n_rows": 67920,
+    "notes": "price: A44 10Y1001A1001A82H, classification sequence 1 (SDAC) only, re-fetched 2026-10-17. exog_1/exog_2: copied from entsoe_de_2019_2026 (sha256 verified before copying); CSV float round-trip: exog_1 exact, exog_2 differs in 56 hours by at most 3.6e-12 MW. Supersedes the price of that file (logs/decisions.md 2026-10-17 c).",
+    "sha256": "5bfb36b2f11e20ee39c928540ef7a3f96e6b83aa5f8e31641c6606f547c00b78",
+    "source": "ENTSO-E Transparency Platform",
+    "url": "https://web-api.tp.entsoe.eu/api"
+  },
   "entsoe_extra_2019_2026": {
     "date_end": "2026-09-30 23:00:00",
     "date_start": "2019-01-01 00:00:00",
