@@ -5174,3 +5174,19 @@ TimeSeries' contract type / classification sequence.
 If confirmed, every v2 live-ladder number (R0-R5x), the served-model choice and
 every live score were computed against the wrong target and need re-running.
 Nothing is changed until it is confirmed.
+
+## 2026-10-17 (b) — Task 5 closed: Energy-Charts D+1 wind/solar is not available before the auction; not adopted
+
+Poller result (scratchpad log, 10-16 07:45 to 10-17 19:02 Berlin, every 10 min):
+the day-ahead solar, wind_onshore and wind_offshore series for 10-17 were first
+complete at 18:45-18:46 Berlin on 10-16, and for 10-18 at 18:52 on 10-17. Both
+are about nine hours after the ~10:00 D-1 bar in the rule set in (h) before the
+results, and after the 12:00 auction. The publication-time condition fails, so
+the agreement-with-A69 check is moot and was not needed. **Decision:** not
+adopted. Energy-Charts publishes this series about when A69 arrives (18:03-18:18)
+or later, so it gives the ex-ante model nothing A69 does not. The ex-ante/shadow
+gap stays a property of the information set. Headroom lever 1 (earlier
+renewables) is closed with this source.
+Side finding the same day: a 401 from a revoked token was logged in
+latest.json `errors` but the run exited 0 and run_health raised no alert;
+health should alert on a fetch failure (to fix).
