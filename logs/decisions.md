@@ -5220,3 +5220,20 @@ entries stand only as statements about sequence-2 prices until re-run.
 new snapshot with sha256 provenance, then re-run the ladder and refit the served
 models. Until then the live site keeps running unchanged, and its scores are
 labelled as against the wrong series in this log.
+
+## 2026-10-17 (d) — Pre-registration for the SDAC re-run (written before any re-run score exists)
+
+The re-run started 21:07 Iran time (19:37 Berlin) on 10-17, and no rung has been scored yet
+(only R1b's frozen forecasts and three LSTM frames exist; `score` runs last). Fixed now, before the results:
+1. **Selection rule unchanged** (2026-10-16 j): served = lowest cross-fitted
+   validation MAE (Jul-Dec 2025) among SERVABLE candidates, separately for shadow
+   and ex-ante; best-overall reported alongside. No rule, window, threshold rule,
+   seed (42) or hyperparameter changes because of the new prices.
+2. **Every rung is reported**, R0-R5x and D, on the same fixed test-day set, with
+   DM tests as before, whether it improves or not.
+3. **The old (sequence-2) table is reported next to the new one** in the live
+   chapter, as a documented data correction, not hidden.
+4. **R5/R5x still has no serving path** without a separate decision (2026-10-16 k),
+   even if it wins now. Lever 4's closure is re-examined from the new numbers only.
+5. Conclusions in 2026-10-15/16 entries that depend on rung scores are void until
+   restated from the re-run; restatements get dated correction entries.
