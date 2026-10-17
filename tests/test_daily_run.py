@@ -118,3 +118,31 @@ def test_prices_published_only_after_the_auction():
     assert not DR.prices_published(day, pd.Timestamp("2026-10-17 12:59", tz="Europe/Berlin"))
     assert DR.prices_published(day, pd.Timestamp("2026-10-17 13:00", tz="Europe/Berlin"))
     assert DR.prices_published(pd.Timestamp("2026-10-16"), pd.Timestamp("2026-10-17 08:48", tz="Europe/Berlin"))
+
+
+def _prices(day, values):
+    idx = pd.date_range(day, periods=24, freq="h")
+    return pd.DataFrame({"price": values, "exog_1": 1.0, "exog_2": 1.0}, index=idx)
+
+
+def test_price_crosscheck_passes_when_sources_agree():
+    df = pd.concat([_prices("2026-10-15", np.arange(24.0)), _prices("2026-10-16", np.arange(24.0) + 50)])
+    ref = df["price"].copy()
+    assert DR.price_crosscheck(df, pd.Timestamp("2026-10-17"), lambda a, b: ref) == []
+
+
+def test_price_crosscheck_flags_a_different_series():
+    # the 2026-10-17 (c) defect: ENTSO-E sequence 2 stored instead of the SDAC price
+    df = pd.concat([_prices("2026-10-15", np.arange(24.0)), _prices("2026-10-16", np.arange(24.0) + 50)])
+    ref = df["price"] + 9.0
+    out = DR.price_crosscheck(df, pd.Timestamp("2026-10-17"), lambda a, b: ref)
+    assert len(out) == 2 and all("cross-check" in x for x in out) and "2026-10-16" in out[1]
+
+
+def test_price_crosscheck_is_silent_when_energy_charts_is_down():
+    df = _prices("2026-10-16", np.arange(24.0))
+
+    def down(a, b):
+        raise RuntimeError("GET failed")
+
+    assert DR.price_crosscheck(df, pd.Timestamp("2026-10-17"), down) == []
