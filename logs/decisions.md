@@ -5149,3 +5149,28 @@ serving path for R5/R5x (it would also need a measurement of national A65
 publication before noon). They stay in the ladder table as evidence that more
 ENTSO-E inputs do not move the served models. This closes headroom lever 4.
 The R5/R5x walk-forward frames are committed alongside R3/R3x (7.2 MB each).
+
+## 2026-10-17 (a) — OPEN, unverified: the ENTSO-E A44 price series may not be the SDAC day-ahead price
+
+Found while checking the site's naive MAE (that number is genuine: 10-10 was
+windy, 10-17 calm). Evidence, all offline:
+- The live cache held 24 "actual" prices for 2026-10-18 at the 08:48 Berlin run
+  on 10-17, before the 12:00 SDAC auction for that day. 10-18 was scored on them
+  (history.json, exante MAE 44.2). SDAC prices cannot exist then.
+- Energy-Charts /price (DE-LU; source SMARD / Bundesnetzagentur) vs our ENTSO-E
+  prices: cache 09-25..10-17 daily mean |diff| 4.7-16 EUR/MWh (10-01 alone is
+  exact); pinned snapshot entsoe_de_2019_2026.csv vs EC: MAE 7.45 (2025-08-01..15)
+  and 6.09 (2026-08-01..15), 1 of 360 hours equal; vs ec_as_served_ext.csv MAE
+  8.81 over 2026. No hour or day offset explains it (best lag 0, corr 0.97).
+  Differences are smooth (EC 5.68 vs ENTSO-E 39.13 at 2025-08-02 11:00), as if a
+  different auction's price.
+- Prior check (week 1) found ENTSO-E A44 identical to epftoolbox for 2015-2017
+  (DE-AT-LU), so the issue would be DE-LU/recent only.
+Hypothesis: the A44 query sends no contract_MarketAgreement.type and
+`_dedupe` keeps the FIRST TimeSeries per timestamp, so another auction published
+under A44 for DE-LU can win. To confirm: raw A44 XML for 10-16..10-18 (needs a
+valid token; the old one was revoked 10-17 and returns 401), listing each
+TimeSeries' contract type / classification sequence.
+If confirmed, every v2 live-ladder number (R0-R5x), the served-model choice and
+every live score were computed against the wrong target and need re-running.
+Nothing is changed until it is confirmed.
