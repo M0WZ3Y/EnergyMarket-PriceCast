@@ -23,7 +23,7 @@ over the trailing W days strictly before the target day (all published by
 forecast time), from its walk-forward frame plus scored live forecasts. W and
 per-hour vs pooled are chosen on the validation window only
 (live_eval.select_band; logs/decisions.md 2026-10-16 d). A static band fitted
-on validation under-covered 2026 (64% against 80%) because errors grew.
+on validation under-covered 2026 because errors grew.
 
     ./.venv/Scripts/python.exe scripts/daily_run.py [--target YYYY-MM-DD] [--offline] [--backfill]
 """

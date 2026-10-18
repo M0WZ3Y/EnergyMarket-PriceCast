@@ -640,9 +640,8 @@ def coupling_state_block(
     """Market coupling decomposed into BINDING STATE and SIGNED MAGNITUDE.
 
     Replaces the raw continuous spread of `coupling_block`, which was measured
-    to make its own target regime WORSE (coupling_stress MAE +10.8% at 80
-    origins) despite carrying information the baseline lacks (median max|r|
-    0.599, nothing above 0.90). Independent-but-harmful points at the
+    to make its own target regime WORSE despite carrying information the
+    baseline lacks. Independent-but-harmful points at the
     encoding, and the encoding is the thing changed here.
 
     WHY THE RAW SPREAD FAILS. A coupled border clears DE and its neighbour at
