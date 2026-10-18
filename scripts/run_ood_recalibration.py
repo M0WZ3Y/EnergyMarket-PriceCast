@@ -1,16 +1,16 @@
 """OOD bias recalibration — post-hoc, supplementary, NON-frozen analysis.
 
 Sits on top of the v1.1-ood addendum and answers one question about it:
-when every frozen model came out worse than naive on live 2026 data
-(rMAE 1.087 to 1.828), was that a loss of forecasting SKILL, or only a loss
+when every frozen model came out worse than naive on live 2026 data,
+was that a loss of forecasting SKILL, or only a loss
 of LEVEL?
 
 The distinction matters for the thesis. "The models fail out of
 distribution" and "the models still rank hours correctly but sit ~3x too
 low" are different findings with different implications: the second says the
 learned shape survives a regime change and only the intercept has to be
-re-anchored, which is a cheap fix in deployment. The PriceCast demo showing
-48.42 predicted against 143.21 realized is what motivates the question.
+re-anchored, which is a cheap fix in deployment. The level gap visible in the
+PriceCast demo is what motivates the question.
 
 METHOD. For each model and each live day d, a correction is the mean SIGNED
 error (y_true - y_pred) over the `window` days STRICTLY BEFORE d, added to
