@@ -39,7 +39,7 @@ def variant_dir(variant: str, root: Path = LIVE_MODEL_DIR) -> Path:
         return Path(root)
     return d
 LIVE_CACHE = REPO_ROOT / "data" / "live_cache" / "entsoe_recent.csv"
-SNAPSHOT = REPO_ROOT / "data" / "raw" / "live_v2" / "entsoe_de_2019_2026.csv"
+SNAPSHOT = REPO_ROOT / "data" / "raw" / "live_v2" / "entsoe_de_2019_2026_sdac.csv"  # SDAC price (2026-10-17 c)
 STALE_AFTER_DAYS = 7
 Y_COLUMNS = [f"y_h{h:02d}" for h in range(24)]
 PREV_DAY_PRICE = [f"price_D-1_h{h:02d}" for h in range(24)]

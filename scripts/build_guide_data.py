@@ -36,7 +36,7 @@ def _r(xs, d=1):
 
 
 def main() -> None:
-    rec = verify_snapshot("entsoe_de_2019_2026", snapshot_dir=RAW)
+    rec = verify_snapshot("entsoe_de_2019_2026_sdac", snapshot_dir=RAW)
     df = pd.read_csv(RAW / rec.filename, index_col=0, parse_dates=True)
     day = df.index.normalize()
     complete = df.groupby(day).apply(lambda g: len(g) == 24 and not g.isna().any().any())

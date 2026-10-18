@@ -275,3 +275,73 @@ def test_a75_bug_reproduces_without_the_filter():
     # the defect: consumption zeros listed first win the dedupe
     s = utc_to_local_hourly(parse_timeseries(_a75("consumption_first")), fill="interpolate")
     assert s.iloc[0] == pytest.approx(0.0)
+
+
+def _a44(order: str, seqs=(1, 2)) -> str:
+    """A44 shape since 2025: one TimeSeries per classification sequence, same day and resolution.
+    Sequence 1 is the SDAC day-ahead price (matches Energy-Charts/SMARD exactly); sequence 2 is
+    another price, published earlier and listed FIRST by the API (logs/decisions.md 2026-10-17 c)."""
+    def ts(seq, base):
+        s = "" if seq is None else (f"<classificationSequence_AttributeInstanceComponent.position>{seq}"
+                                    "</classificationSequence_AttributeInstanceComponent.position>")
+        return (f"<TimeSeries><auction.type>A01</auction.type><contract_MarketAgreement.type>A01"
+                f"</contract_MarketAgreement.type>{s}<curveType>A03</curveType><Period><timeInterval>"
+                "<start>2026-10-16T22:00Z</start><end>2026-10-16T23:00Z</end></timeInterval><resolution>PT15M</resolution>"
+                + "".join(f"<Point><position>{i}</position><price.amount>{base + i}</price.amount></Point>" for i in range(1, 5))
+                + "</Period></TimeSeries>")
+    parts = [ts(q, 100.0 if q == 1 else 200.0) for q in seqs]
+    body = "".join(reversed(parts)) if order == "seq2_first" else "".join(parts)
+    return f'<?xml version="1.0" encoding="UTF-8"?><Publication_MarketDocument xmlns="{NS}">{body}</Publication_MarketDocument>'
+
+
+@pytest.mark.parametrize("order", ["seq2_first", "seq1_first"])
+def test_a44_keeps_classification_sequence_1_regardless_of_order(order):
+    long = parse_timeseries(_a44(order), price_sequence=1)
+    assert long["value"].tolist() == [101.0, 102.0, 103.0, 104.0]
+
+
+def test_a44_bug_reproduces_without_the_filter():
+    # the defect: sequence 2 is listed first and wins the dedupe
+    s = utc_to_local_hourly(parse_timeseries(_a44("seq2_first")), fill="interpolate")
+    assert s.iloc[0] == pytest.approx(202.5)
+
+
+def test_a44_only_sequence_2_published_means_no_price_yet():
+    # before the SDAC auction only sequence 2 exists: that day must stay NaN, not borrow it
+    assert parse_timeseries(_a44("seq1_first", seqs=(2,)), price_sequence=1).empty
+
+
+def test_a44_without_a_sequence_element_is_kept():
+    # older documents carry a single unlabelled series
+    assert len(parse_timeseries(_a44("seq1_first", seqs=(None,)), price_sequence=1)) == 4
+
+
+def test_fetch_prices_requests_sequence_1():
+    class _C:
+        configured = True
+        _token = FAKE_TOKEN
+
+        def query(self, params):
+            return _a44("seq2_first")
+
+    s = EntsoeLoader(client=_C()).fetch_prices("2026-10-17", "2026-10-17")
+    assert s.loc["2026-10-17 00:00"] == pytest.approx(102.5)
+
+
+def test_dedupe_finest_resolution_is_per_hour_not_per_span():
+    # sequence 1 (SDAC) was PT60M until 2025-09-30 and PT15M after: a span-wide
+    # "finest wins" dropped every hourly value before the switch (2026-10-17 c)
+    hourly = _a44_res("PT60M", "2025-09-30T21:00Z", "2025-09-30T22:00Z", [(1, 50.0)])
+    quarter = _a44_res("PT15M", "2025-09-30T22:00Z", "2025-09-30T23:00Z", [(1, 10.0), (2, 20.0), (3, 30.0), (4, 40.0)])
+    long = pd.concat([parse_timeseries(hourly, price_sequence=1), parse_timeseries(quarter, price_sequence=1)])
+    s = utc_to_local_hourly(long, fill="interpolate")
+    assert s.loc["2025-09-30 23:00"] == pytest.approx(50.0)
+    assert s.loc["2025-10-01 00:00"] == pytest.approx(25.0)
+
+
+def _a44_res(res, start, end, points):
+    pts = "".join(f"<Point><position>{p}</position><price.amount>{v}</price.amount></Point>" for p, v in points)
+    return (f'<?xml version="1.0" encoding="UTF-8"?><Publication_MarketDocument xmlns="{NS}"><TimeSeries>'
+            "<classificationSequence_AttributeInstanceComponent.position>1</classificationSequence_AttributeInstanceComponent.position>"
+            f"<curveType>A03</curveType><Period><timeInterval><start>{start}</start><end>{end}</end></timeInterval>"
+            f"<resolution>{res}</resolution>{pts}</Period></TimeSeries></Publication_MarketDocument>")

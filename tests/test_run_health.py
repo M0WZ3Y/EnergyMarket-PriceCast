@@ -47,3 +47,18 @@ def test_issued_forecasts_reads_write_once_files(tmp_path):
     (tmp_path / "2026-10-17.exante.json").write_text("{}")
     (tmp_path / "notes.txt").write_text("")
     assert H.issued_forecasts(tmp_path) == {"2026-10-17.exante"}
+
+
+def test_fetch_failure_alerts_even_when_the_run_exits_cleanly():
+    # a revoked token: daily_run logs the 401 in latest.json and exits 0 (2026-10-17)
+    errs = ["fetch failed: ENTSO-E request failed (A44): HTTPError: 401 Client Error: Unauthorized"]
+    a = H.alerts(at("2026-10-17 18:45"), 0, {"2026-10-18.exante"}, [], errs)
+    assert any("401" in x and "fetch" in x.lower() for x in a)
+    assert not H.alerts(at("2026-10-17 18:45"), 0, {"2026-10-18.exante"}, [], [])
+
+
+def test_run_errors_reads_latest_json(tmp_path):
+    p = tmp_path / "latest.json"
+    assert H.run_errors(p) == []
+    p.write_text(json.dumps({"errors": ["fetch failed: x"]}))
+    assert H.run_errors(p) == ["fetch failed: x"]

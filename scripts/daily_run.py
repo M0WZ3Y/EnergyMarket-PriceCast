@@ -65,6 +65,45 @@ def now_local() -> pd.Timestamp:
     return pd.Timestamp.now(tz="UTC").tz_convert(LOCAL_TZ)
 
 
+def prices_published(day: pd.Timestamp, now: pd.Timestamp) -> bool:
+    """SDAC results for `day` publish ~12:45 Berlin on D-1; never score a day before 13:00 D-1."""
+    return now >= (pd.Timestamp(day).normalize() - pd.Timedelta(days=1) + pd.Timedelta(hours=13)).tz_localize(LOCAL_TZ)
+
+
+CROSSCHECK_TOL = 0.01  # EUR/MWh: both sources publish the same SDAC result to the cent
+
+
+def _energy_charts_price(start: str, end: str) -> pd.Series:
+    from src.data.sources.clients import EnergyChartsClient
+
+    return EnergyChartsClient(max_retries=2).day_ahead_price("DE-LU", start, end)
+
+
+def price_crosscheck(df: pd.DataFrame, today: pd.Timestamp, fetch=_energy_charts_price) -> list[str]:
+    """Our last two complete price days vs Energy-Charts (SMARD), an independent
+    keyless copy of the SDAC result. A different series stored as "price" went
+    unnoticed for months once (2026-10-17 c); this catches it within a day.
+    Energy-Charts being unreachable is logged, not alerted: it is the reference,
+    not the data."""
+    days = [d for d, g in df["price"].groupby(df.index.normalize()) if d < today and g.notna().sum() == 24][-2:]
+    if not days:
+        return []
+    try:
+        ref = fetch(days[0].strftime("%Y-%m-%d"), days[-1].strftime("%Y-%m-%d"))
+    except Exception as exc:  # noqa: BLE001 -- reference unavailable: not a data problem
+        print(f"price cross-check skipped: Energy-Charts unavailable ({type(exc).__name__})")
+        return []
+    ref = ref.groupby(ref.index.floor("h")).mean()
+    bad = []
+    for d in days:
+        ours = _day(df, d)["price"]
+        diff = (ours - ref.reindex(ours.index)).abs()
+        if diff.isna().any() or diff.max() > CROSSCHECK_TOL:
+            worst = "missing hours" if diff.isna().all() else f"max |diff| {diff.max():.2f} EUR/MWh"
+            bad.append(f"price cross-check failed for {d.date()}: ENTSO-E vs Energy-Charts {worst}")
+    return bad
+
+
 def forecast_status(generated_local: pd.Timestamp, target_day: pd.Timestamp) -> str:
     auction = (pd.Timestamp(target_day).normalize() - pd.Timedelta(days=1) + pd.Timedelta(hours=12)).tz_localize(LOCAL_TZ)
     return "ex-ante" if generated_local < auction else "shadow"
@@ -287,6 +326,8 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001 -- already token-redacted; page shows it
             errors.append(f"fetch failed: {exc}")
     df = history_frame(recent)
+    if not args.offline:
+        errors += price_crosscheck(df, target - pd.Timedelta(days=1))
 
     rows = load_history()
     if args.backfill:
@@ -301,6 +342,8 @@ def main() -> int:
         k = hkey(fc["target_day"], fc.get("variant", "shadow"))
         if rows.get(k, {}).get("source") == "live":
             continue
+        if not prices_published(pd.Timestamp(fc["target_day"]), now_local()):
+            continue  # a value there now is not the auction price (2026-10-17 c)
         r = score_row(fc, df, "live")
         if r:
             rows[k] = r

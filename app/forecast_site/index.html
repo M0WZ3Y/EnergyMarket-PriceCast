@@ -41,6 +41,7 @@ const T = {
     accuracy: "On the {n}-day 2026 test window this model scored rMAE {r} (MAE {m} EUR/MWh).",
     howRead: "Ex-ante forecasts are made before the 12:00 CET auction; shadow forecasts after it (the official wind/solar input is only due by 18:00), so they test the model but could not have been traded on.",
     errors: "Data problem", backtest: "backtest", live: "live",
+    recalc: "Data correction, 17–18 Oct: the backtest record and the test-window accuracy figure were first computed against a price series that was not the official auction price. Both have been recalculated against the official price; the earlier figures are withdrawn.",
   },
   fa: {
     title: "پرایس‌کست روزانه", guide: "چطور کار می‌کند", loading: "در حال بارگذاری پیش‌بینی…", berlin: "برلین",
@@ -60,6 +61,7 @@ const T = {
     accuracy: "این مدل در پنجره آزمون ۲۰۲۶ ({n} روز) rMAE برابر {r} (MAE {m} یورو/مگاوات‌ساعت) داشت.",
     howRead: "پیش‌بینی پیشینی پیش از حراج ساعت ۱۲ به وقت اروپای مرکزی ساخته می‌شود؛ پیش‌بینی سایه پس از آن (ورودی رسمی باد/خورشید تا ساعت ۱۸ منتشر می‌شود)، پس مدل را می‌آزماید ولی امکان معامله با آن نبود.",
     errors: "مشکل داده", backtest: "بک‌تست", live: "زنده",
+    recalc: "اصلاح داده، ۱۷ و ۱۸ اکتبر: سابقهٔ بک‌تست و دقت پنجرهٔ آزمون ابتدا با سری قیمتی حساب شده بود که قیمت رسمی حراج نبود. هر دو با قیمت رسمی دوباره حساب شده‌اند و ارقام قبلی کنار گذاشته شده‌اند.",
   },
 };
 let lang = "en", DATA = null, VIEW = "chart", STATUS = null;
@@ -177,7 +179,7 @@ function render() {
     const mae = hist.reduce((a, r) => a + r.mae, 0) / hist.length;
     const nv = hist.filter(r => r.naive_mae != null), nmae = nv.reduce((a, r) => a + r.naive_mae, 0) / (nv.length || 1);
     const nLive = hist.filter(r => r.source === "live").length;
-    html += `<section class="card" style="margin-top:16px"><h2>${esc(t("track"))}</h2><p class="sub">${esc(t("trackSub"))} ${esc(t("backtest"))} ${int(hist.length - nLive)} · ${esc(t("live"))} ${int(nLive)}</p>
+    html += `<section class="card" style="margin-top:16px"><h2>${esc(t("track"))}</h2><p class="sub">${esc(t("trackSub"))} ${esc(t("backtest"))} ${int(hist.length - nLive)} · ${esc(t("live"))} ${int(nLive)}</p><p class="note">${esc(t("recalc"))}</p>
       <div class="track-tiles">
         <div class="tile"><div class="label">${esc(t("mae"))}</div><div class="v">${dec(mae)}</div><div class="s">${int(hist.length)} ${esc(t("days"))}</div></div>
         <div class="tile"><div class="label">${esc(t("naive"))}</div><div class="v">${dec(nmae)}</div><div class="s">${int(nv.length)} ${esc(t("days"))}</div></div>

@@ -127,7 +127,7 @@ def main() -> None:
             n_trials=len(study.trials),
             validation_window=f"{val_days.min().date()} -> {val_days.max().date()}",
             fit_window=f"{fit_window.min().date()} -> {fit_window.max().date()}",
-            sampler_seed=eval_cfg["random_seed"], data="data/raw/live_v2/entsoe_de_2019_2026.csv",
+            sampler_seed=eval_cfg["random_seed"], data="data/raw/live_v2/entsoe_de_2019_2026_sdac.csv",
         ), f, sort_keys=False)
     print(f"best MAE={study.best_value:.4f} -> {out}", flush=True)
 

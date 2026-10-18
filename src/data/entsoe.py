@@ -11,7 +11,8 @@ docs/superpowers/specs/2026-10-15-live-entsoe-recalibration-design.md).
           national load instead was defect D2 (x2.553, logs/decisions.md
           2026-09-02).
   exog_2  A69 day-ahead wind + solar forecast, B16 + B18 + B19 summed.
-  price   A44 day-ahead price, DE-AT-LU before the 2018-10-01 split, DE-LU after.
+  price   A44 day-ahead price, DE-AT-LU before the 2018-10-01 split, DE-LU after;
+          classification sequence 1 only (the SDAC price; 2026-10-17 c).
 
 TIME. The benchmark index is tz-naive local German time with exactly 24 rows
 per day. Serving UTC hours to those models was defect D1 (2026-10-15). The
@@ -84,6 +85,9 @@ def _resolution_minutes(res: str) -> int:
     raise EntsoeFetchError(f"unsupported resolution {res!r}")
 
 
+SDAC_SEQUENCE = 1  # A44 classification sequence of the SDAC day-ahead price (2026-10-17 c)
+
+
 def _empty_long() -> pd.DataFrame:
     return pd.DataFrame(
         {
@@ -95,7 +99,7 @@ def _empty_long() -> pd.DataFrame:
     )
 
 
-def parse_timeseries(xml: str, generation_only: bool = False) -> pd.DataFrame:
+def parse_timeseries(xml: str, generation_only: bool = False, price_sequence: int | None = None) -> pd.DataFrame:
     """Transparency Platform XML -> long frame [psr, res_minutes, timestamp, value].
 
     `timestamp` is the UTC start of each interval. An acknowledgement saying
@@ -110,6 +114,13 @@ def parse_timeseries(xml: str, generation_only: bool = False) -> pd.DataFrame:
     into a full period of zeros; left in, it collides with the real generation
     and wins the dedupe whenever it comes first in the document (it did for
     2021-2025 B19; logs/decisions.md 2026-10-16 d).
+
+    price_sequence (A44): keep only TimeSeries whose classification sequence is
+    this number (a series with no sequence element is kept). DE-LU A44 carries
+    two series per day: sequence 1 is the SDAC day-ahead price, sequence 2 is
+    another price, published earlier and listed FIRST, so without the filter it
+    won the dedupe and was stored as "price" for 2019-2026 (logs/decisions.md
+    2026-10-17 c).
     """
     root = ET.fromstring(xml)
     tag = root.tag.split("}")[-1]
@@ -131,6 +142,10 @@ def parse_timeseries(xml: str, generation_only: bool = False) -> pd.DataFrame:
     for ts in findall(root, "n:TimeSeries"):
         if generation_only and find(ts, "n:inBiddingZone_Domain.mRID") is None                 and find(ts, "n:outBiddingZone_Domain.mRID") is not None:
             continue
+        if price_sequence is not None:
+            seq_el = find(ts, "n:classificationSequence_AttributeInstanceComponent.position")
+            if seq_el is not None and int(seq_el.text) != price_sequence:
+                continue
         psr_el = find(ts, "n:MktPSRType/n:psrType")
         psr = psr_el.text if psr_el is not None else "-"
         curve_el = find(ts, "n:curveType")
@@ -172,10 +187,15 @@ def parse_timeseries(xml: str, generation_only: bool = False) -> pd.DataFrame:
 
 # -- time ----------------------------------------------------------------------
 def _dedupe(long: pd.DataFrame) -> pd.DataFrame:
-    """Overlapping TimeSeries for one psr: finest resolution wins, then first."""
+    """Overlapping TimeSeries for one psr: finest resolution wins, then first.
+
+    "Finest" is decided per HOUR, not over the whole span: a series that moved
+    from PT60M to PT15M (SDAC on 2025-10-01) keeps its hourly values before the
+    switch. Span-wide, every pre-switch hour was dropped (2026-10-17 c).
+    """
     if long.empty:
         return long
-    finest = long.groupby("psr")["res_minutes"].transform("min")
+    finest = long.groupby([long["psr"], long["timestamp"].dt.floor("h")])["res_minutes"].transform("min")
     long = long[long["res_minutes"] == finest]
     return long.drop_duplicates(subset=["psr", "timestamp"], keep="first")
 
@@ -268,7 +288,8 @@ class EntsoeLoader:
             msg = redact(f"{type(exc).__name__}: {text}", token=token)
             raise EntsoeFetchError(f"ENTSO-E request failed ({params.get('documentType')}): {msg[:400]}") from None
 
-    def _fetch_long(self, base: dict, start: str, end: str, generation_only: bool = False) -> pd.DataFrame:
+    def _fetch_long(self, base: dict, start: str, end: str, generation_only: bool = False,
+                    price_sequence: int | None = None) -> pd.DataFrame:
         """Chunked fetch covering local dates [start, end] inclusive, padded a day each side."""
         lo = pd.Timestamp(start) - pd.Timedelta(days=1)
         hi = pd.Timestamp(end) + pd.Timedelta(days=2)
@@ -277,7 +298,7 @@ class EntsoeLoader:
         while cur < hi:
             nxt = min(cur + pd.Timedelta(days=self.chunk_days), hi)
             xml = self._query({**base, "periodStart": _utc_param(cur), "periodEnd": _utc_param(nxt)})
-            parts.append(parse_timeseries(xml, generation_only=generation_only))
+            parts.append(parse_timeseries(xml, generation_only=generation_only, price_sequence=price_sequence))
             cur = nxt
         parts = [p for p in parts if not p.empty]
         return pd.concat(parts, ignore_index=True) if parts else _empty_long()
@@ -304,7 +325,8 @@ class EntsoeLoader:
         pieces = []
         for s, e, post in self._split_ranges(start, end):
             dom = DE_LU if post else DE_AT_LU
-            long = self._fetch_long({"documentType": "A44", "in_Domain": dom, "out_Domain": dom}, s, e)
+            long = self._fetch_long({"documentType": "A44", "in_Domain": dom, "out_Domain": dom}, s, e,
+                                    price_sequence=SDAC_SEQUENCE)
             pieces.append(self._trim(utc_to_local_hourly(long, fill="interpolate"), s, e))
         return pd.concat(pieces).rename("price")
 
