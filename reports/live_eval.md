@@ -4,12 +4,11 @@ Test window, 266 days common to every row (2026-01-08 to 2026-09-30). Band fitte
 
 ```
                                  row    MAE   RMSE  rMAE    bias  baseload_MAE  calm_MAE  stressed_MAE  weekend_MAE  neg_detected_share  band_coverage  rband_coverage  rband_mean_width  w2_cheap_hit  w2_value_capture  w4_value_capture
-                       served shadow 13.587 24.058 0.367  -3.807         9.969    12.677        17.520       11.527               0.614          0.655           0.783            37.557         0.917             0.983             0.985
-                      served ex-ante 19.753 31.972 0.533  -1.663        15.354    18.814        23.810       18.558               0.484          0.643           0.744            55.610         0.883             0.960             0.968
-                               naive 29.110 44.066 0.785  -0.443        24.059    27.173        37.477       32.663               0.422          0.703           0.770            86.343         0.831             0.910             0.917
-                        v1 as served 75.610 89.070 1.961 -63.000        64.486    70.723        98.979       63.273               0.000            NaN             NaN               NaN         0.102             0.313             0.265
-                    R3 mean ensemble 13.219 23.638 0.357  -3.686         9.576    12.398        16.763       11.144               0.644          0.687           0.783            36.121         0.910             0.982             0.986
-test D (realized inputs, diagnostic) 14.679 24.051 0.396  -2.238         9.779    13.852        18.251       13.370               0.647          0.662           0.774            41.394         0.906             0.977             0.981
+                       served shadow 14.379 26.972 0.373  -3.725        10.226    13.623        18.649       13.517               0.510          0.678           0.765            36.554         0.929             0.980             0.986
+                      served ex-ante 20.823 34.840 0.540  -0.769        15.934    19.891        26.087       20.538               0.375          0.672           0.737            54.856         0.891             0.949             0.959
+                        v1 as served 75.610 89.070 1.961 -63.000        64.486    71.714        97.617       63.273               0.000            NaN             NaN               NaN         0.102             0.313             0.265
+                    R3 mean ensemble 14.083 26.577 0.365  -3.421         9.898    13.386        18.022       13.266               0.529          0.718           0.772            36.567         0.902             0.979             0.987
+test D (realized inputs, diagnostic) 16.046 27.463 0.416  -1.874        10.238    15.328        20.102       16.358               0.456          0.680           0.775            45.237         0.914             0.974             0.982
 ```
 
-Worst hour of day (highest MAE): served shadow: 20:00, served ex-ante: 20:00, naive: 20:00, v1 as served: 18:00, R3 mean ensemble: 20:00, test D (realized inputs, diagnostic): 20:00
+Worst hour of day (highest MAE): served shadow: 20:00, served ex-ante: 20:00, v1 as served: 18:00, R3 mean ensemble: 20:00, test D (realized inputs, diagnostic): 14:00

@@ -4738,6 +4738,8 @@ SUPPORTED: the bias numbers above, measured. NOT YET SUPPORTED: that R3
 recovers accuracy, since R3 is still running. For the thesis, this
 sharpens 5-2: D2 + D3 jointly, not D2 alone, explain the OOD result.
 
+**Correction 2026-10-18:** scored against A44 sequence 2, not the SDAC price; restated on the SDAC re-run in 2026-10-18 (a). Conclusion holds (R1b rMAE SARIMAX 2.426, LEAR 1.295, regime ens. 1.706; naive 0.806); the bias figures were not re-measured.
+
 ## 2026-10-15 (c) — Gate V1: price and load PASS, wind+solar FAILS on level (+6.3%); R3 held
 
 `scripts/check_entsoe_definitions.py` compares ENTSO-E with DE.csv over
@@ -4842,6 +4844,8 @@ docs/superpowers/plans/2026-10-15-headroom-levers.md (author approved
 5. Earlier renewables (measure the publication time first).
 6. Outages and lagged neighbour prices, gated by D.
 
+**Correction 2026-10-18:** scored against A44 sequence 2, not the SDAC price; restated on the SDAC re-run in 2026-10-18 (a). The MAE figures here are sequence-2 values and were not re-run; the qualitative reading is not re-tested.
+
 ## 2026-10-16 (a) — Regime threshold reference for v2 = the 364 days before validation
 
 `score` failed at R3: no k in {3, 2.5, 2, 1.5} gives at least 20 days per
@@ -4900,6 +4904,8 @@ R3/R3x model is correct (165→233 TWh/yr, 2023 = 198 TWh). Suspected cause:
 the "finest resolution wins" dedupe keeps a partial 15-min sub-series. D will
 be re-fetched after the A75 parse is fixed and verified.
 
+**Correction 2026-10-18:** scored against A44 sequence 2, not the SDAC price; restated on the SDAC re-run in 2026-10-18 (a). Served shadow now 14.38 / rMAE 0.373, ex-ante 20.82 / 0.540, naive 31.07 / 0.806, R3 mean ens. 14.08 / 0.365.
+
 ## 2026-10-16 (c) — Ex-ante selection re-scored with R3x LightGBM: regime-aware ensemble
 
 R3x LightGBM finished all 454 origins, which completes the ex-ante member set
@@ -4912,6 +4918,8 @@ rMAE 0.533, bias -1.66 (LEAR alone: 20.10 / 0.542). Band coverage is 64% against
 the nominal 80%, the same overconfidence as the shadow product. On test, R3x static
 (0.531) beats regime-aware (0.533) by a margin within noise, and it is not
 re-selected.
+
+**Correction 2026-10-18:** scored against A44 sequence 2, not the SDAC price; restated on the SDAC re-run in 2026-10-18 (a). Ex-ante pick unchanged (R3x regime-aware), val 15.653, test 20.82 / rMAE 0.540.
 
 ## 2026-10-16 (d) — Rolling 80% band replaces the static validation band; A75 parse defect found and fixed
 
@@ -4971,6 +4979,8 @@ headroom test (single models within 0.39 MAE), this places the remaining
 error in information that is not in the load/renewables inputs.
 Candidates are fuel and CO2 prices, which are unbuildable by the data rules.
 R5/R5x (Task 4) is still running.
+
+**Correction 2026-10-18:** scored against A44 sequence 2, not the SDAC price; restated on the SDAC re-run in 2026-10-18 (a). Conclusion holds: D LEAR 16.05 vs R3 LEAR 15.31, DM p = 0.9999 (D worse).
 
 ## 2026-10-16 (f) — Site numerals: Persian digits for every number in Farsi mode (author's request)
 
@@ -5119,6 +5129,8 @@ reported only: served shadow MAE 13.59 / rMAE 0.367 (regime-aware was
 refitted. Whether to refit now or at the weekly Sunday refresh is put to the
 author.
 
+**Correction 2026-10-18:** scored against A44 sequence 2, not the SDAC price; restated on the SDAC re-run in 2026-10-18 (a). Shadow pick is now R3 / Ensemble (regime-aware) again (val 10.745 vs static 10.755).
+
 ## 2026-10-16 (k) — R5/R5x (national load + residual load) scored: validation gain, no test gain; not worth a serving path
 
 R5/R5x finished (all members, combine-lear, score). The served picks are
@@ -5149,6 +5161,8 @@ serving path for R5/R5x (it would also need a measurement of national A65
 publication before noon). They stay in the ladder table as evidence that more
 ENTSO-E inputs do not move the served models. This closes headroom lever 4.
 The R5/R5x walk-forward frames are committed alongside R3/R3x (7.2 MB each).
+
+**Correction 2026-10-18:** scored against A44 sequence 2, not the SDAC price; restated on the SDAC re-run in 2026-10-18 (a). Conclusion holds: no significant ensemble gain R3->R5 on test (p 0.054-0.15); LightGBM R3->R5 and R5x SARIMAX still significant.
 
 ## 2026-10-17 (a) — OPEN, unverified: the ENTSO-E A44 price series may not be the SDAC day-ahead price
 
@@ -5237,3 +5251,46 @@ The re-run started 21:07 Iran time (19:37 Berlin) on 10-17, and no rung has been
    even if it wins now. Lever 4's closure is re-examined from the new numbers only.
 5. Conclusions in 2026-10-15/16 entries that depend on rung scores are void until
    restated from the re-run; restatements get dated correction entries.
+
+## 2026-10-18 (a) — SDAC re-run scored: pre-registered rules applied; picks and conclusions restated
+
+The ladder was re-run on `entsoe_de_2019_2026_sdac` (17-10 21:07 to 18-10 15:30 Iran
+time, no failed job) and scored under the 2026-10-17 (d) rules, unchanged. The old tables
+are archived in `reports/tables/live_ladder_seq2/` and `data/processed/live_v2_seq2/`.
+
+**Selection (cross-fitted validation MAE, servable rungs).**
+- Shadow: **R3 / Ensemble (regime-aware)**, val 10.745. Static is 10.755, so this is a
+  near-tie that flipped back from static (seq 2: static 9.722).
+- Ex-ante: **R3x / Ensemble (regime-aware)**, val 15.653. Unchanged (seq 2: 14.573).
+- Best overall (not servable, informational): R5 regime-aware 10.654, R5x regime-aware 15.480.
+
+**Test window**, 266 common days, reported only (old = sequence 2):
+
+    row                 MAE old -> new    rMAE old -> new   rolling-band cover
+    served shadow       13.59 -> 14.38    0.367 -> 0.373    78% -> 76.5%
+    served ex-ante      19.75 -> 20.82    0.533 -> 0.540    74% -> 73.7%
+    naive (R1b)         29.11 -> 31.07    0.785 -> 0.806
+    R3 mean ensemble    13.22 -> 14.08    0.357 -> 0.365
+    test D (LEAR)       14.68 -> 16.05    0.396 -> 0.416
+
+Absolute MAE rose for every row, naive included, because the official price is harder to
+forecast than sequence 2. Relative to naive the change is small: +0.006 to +0.009 rMAE.
+New naive R1b now equals R0/R1a exactly (31.069), as expected now that R1b scores
+against the same SDAC price as Energy-Charts.
+
+**Restated conclusions.**
+1. The ladder (R1b -> R2 -> R3) still improves at p < 0.001 for every model.
+2. Test D is still significantly worse than R3, so there is no input headroom.
+3. R5/R5x still show a validation gain and no significant ensemble gain on test, so
+   there is still no serving path and lever 4 stays closed.
+4. The mean ensemble still beats the selected one on test (14.08 vs 14.38). It is not
+   re-selected.
+
+**Applied.**
+- Both served models were refit on SDAC data with the new selection, fit_end 2026-10-18.
+- The site backtest record was rebuilt: 273 days per variant, MAE shadow 14.40,
+  ex-ante 20.82.
+- The site correction note now reads as done.
+- `reports/live_eval.md` was regenerated.
+
+Correction lines were added to 2026-10-15 (b, f) and 2026-10-16 (b, c, e, j, k).

@@ -41,7 +41,7 @@ const T = {
     accuracy: "On the {n}-day 2026 test window this model scored rMAE {r} (MAE {m} EUR/MWh).",
     howRead: "Ex-ante forecasts are made before the 12:00 CET auction; shadow forecasts after it (the official wind/solar input is only due by 18:00), so they test the model but could not have been traded on.",
     errors: "Data problem", backtest: "backtest", live: "live",
-    recalc: "Data correction, 17 Oct: the price series used for the backtest record and the test-window accuracy figure was not the official auction price. Both are being recalculated; live scores already use the corrected prices.",
+    recalc: "Data correction, 17–18 Oct: the backtest record and the test-window accuracy figure were first computed against a price series that was not the official auction price. Both have been recalculated against the official price; the earlier figures are withdrawn.",
   },
   fa: {
     title: "پرایس‌کست روزانه", guide: "چطور کار می‌کند", loading: "در حال بارگذاری پیش‌بینی…", berlin: "برلین",
@@ -61,7 +61,7 @@ const T = {
     accuracy: "این مدل در پنجره آزمون ۲۰۲۶ ({n} روز) rMAE برابر {r} (MAE {m} یورو/مگاوات‌ساعت) داشت.",
     howRead: "پیش‌بینی پیشینی پیش از حراج ساعت ۱۲ به وقت اروپای مرکزی ساخته می‌شود؛ پیش‌بینی سایه پس از آن (ورودی رسمی باد/خورشید تا ساعت ۱۸ منتشر می‌شود)، پس مدل را می‌آزماید ولی امکان معامله با آن نبود.",
     errors: "مشکل داده", backtest: "بک‌تست", live: "زنده",
-    recalc: "اصلاح داده، ۱۷ اکتبر: سری قیمتی که سابقهٔ بک‌تست و دقت پنجرهٔ آزمون با آن حساب شده بود قیمت رسمی حراج نبود. هر دو دوباره محاسبه می‌شوند؛ امتیازهای زنده از همین حالا با قیمت‌های درست حساب می‌شوند.",
+    recalc: "اصلاح داده، ۱۷ و ۱۸ اکتبر: سابقهٔ بک‌تست و دقت پنجرهٔ آزمون ابتدا با سری قیمتی حساب شده بود که قیمت رسمی حراج نبود. هر دو با قیمت رسمی دوباره حساب شده‌اند و ارقام قبلی کنار گذاشته شده‌اند.",
   },
 };
 let lang = "en", DATA = null, VIEW = "chart", STATUS = null;
