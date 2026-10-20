@@ -5318,3 +5318,19 @@ and keeps publishing to pricecast-de.surge.sh. If day 2 shows the same latency, 
 can only serve ex-ante with an on-time external trigger: a dispatch call to the
 workflow, with a token scoped to Actions on this repository only. That needs an
 explicit decision, because it puts a credential with a third-party scheduler.
+
+## 2026-10-20 (b) — v2 results frozen: tag v2.0-results (author decision)
+
+Every v2 open item is resolved: F1 in 2026-10-16 (j), the A44/SDAC price in 2026-10-17 (c)
+and 2026-10-18 (a), and the R3x re-score in 2026-10-16 (c). The author has decided to write
+v2 into the thesis (sections 4-7, 5-2, 5-4) and the defense slides. The same rule applies
+as for v1.0-results: from this tag on, the v2 ladder, its test-window scores and the
+273-day backtest are never rerun or modified. Every v2 number quoted in prose comes from
+the files at this tag.
+
+- reports/tables/live_ladder.csv sha256 4923d16eb79a6ed6…
+- data/processed/live_v2/selection.json sha256 c9bf73af57d6217c…
+
+Not frozen, and never cited as results: the served models, which refit weekly; the live
+track record; and the cloud parallel run (2026-10-20 a).
+The gate V1 wind/solar level failure (+6.3%, 2026-10-15 c) is a disclosed limitation for 5-2.
