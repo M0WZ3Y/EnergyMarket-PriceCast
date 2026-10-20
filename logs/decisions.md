@@ -5294,3 +5294,27 @@ against the same SDAC price as Energy-Charts.
 - `reports/live_eval.md` was regenerated.
 
 Correction lines were added to 2026-10-15 (b, f) and 2026-10-16 (b, c, e, j, k).
+
+## 2026-10-20 (a) — Parallel run, day 1: shadow identical; GitHub cron fired 4-7 h late, so the cloud missed the ex-ante cut-off
+
+Cloud (GitHub Actions, pricecast-de-cloud.surge.sh) and PC compared on target day 2026-10-20.
+
+- **Shadow: identical.** Max |difference| is 0.00 EUR/MWh on all 24 hours and all band
+  edges, with the same model (R3 regime-aware, fit_end 2026-10-18). Same code, same
+  bundle and same inputs give the same numbers, which is the property the migration needs.
+- **Ex-ante: not comparable.** The PC issued it at 07:46 CEST. The cloud issued it at
+  13:22 CEST, after the 12:00 CEST gate closure, so it was stored with status `shadow` and
+  not as ex-ante. That label is correct. The 3.5 EUR/MWh mean gap comes from the inputs:
+  the TSO load forecast (A65) was revised between 07:46 and 13:22 (values differ by up
+  to about 500 MW). It does not come from the code, since shadow matches exactly.
+- **Cause: GitHub schedule latency.** All 9 crons fired once, but late. The morning
+  crons were due 05:50-09:05 UTC and started 11:18-16:19 UTC, 5.5 to 7.5 h late. The
+  evening crons were due 16:50-19:05 UTC and started 21:16-22:53 UTC, about 4 h late.
+  GitHub documents schedule triggers as best-effort, with delay under load. Day 1 of a
+  new workflow may not be typical, so today's run is the second observation.
+
+**Decision.** There is no switch-over while this lasts. The PC stays the ex-ante issuer
+and keeps publishing to pricecast-de.surge.sh. If day 2 shows the same latency, the cloud
+can only serve ex-ante with an on-time external trigger: a dispatch call to the
+workflow, with a token scoped to Actions on this repository only. That needs an
+explicit decision, because it puts a credential with a third-party scheduler.
