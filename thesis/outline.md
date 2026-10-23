@@ -17,12 +17,19 @@ budget — don't guess.
 - 1-5 ساختار پایان‌نامه [1pp]
 - 1-6 محدوده و مفروضات کلی پروژه [1pp]
 
-## فصل دوم: مروری بر پیشینه پژوهش [17pp]
-Maps to the 8 Zotero subcollections, ~2pp each:
-2-1 reviews/bibliometric · 2-2 classical/statistical · 2-3 classical ML ·
-2-4 deep learning · 2-5 hybrid/attention · 2-6 explainability ·
-2-7 applied/market-specific (incl. Iran) · 2-8 long-term/probabilistic ·
-2-9 gap & positioning [2pp]
+## فصل دوم: مروری بر پیشینه پژوهش [17pp + ~5pp for 2-2]
+Numbers below are as PRINTED. 2-2 was inserted 2026-10-23 (power-engineering
+thread); every later section shifted by one. File names keep their old
+numbers (sections/2-1b-power-system.tex prints as 2-2,
+sections/2-2-statistical.tex as 2-3, ... sections/2-9-gap.tex as 2-10).
+Apart from 2-2, maps to the 8 Zotero subcollections, ~2pp each:
+2-1 reviews/bibliometric ·
+2-2 سازوکار شکل‌گیری قیمت در سیستم قدرت — power-system price formation,
+`\label{sec:power-system}` [~5pp] ·
+2-3 classical/statistical · 2-4 classical ML ·
+2-5 deep learning · 2-6 hybrid/attention · 2-7 explainability ·
+2-8 applied/market-specific (incl. Iran) · 2-9 long-term/probabilistic ·
+2-10 gap & positioning [2pp]
 
 ## فصل سوم: روش تحقیق [37pp] — code-heavy chapter
 - 3-1 مقدمه [1pp]
