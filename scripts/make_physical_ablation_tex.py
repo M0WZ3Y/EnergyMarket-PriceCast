@@ -48,8 +48,11 @@ FA_VARIANT = {
     "CTRL_shifted_load": "کنترل: بار جابه‌جاشده",
     "CTRL_scrambled_year": "کنترل: سال درهم‌ریخته",
 }
+# Interpretive tier: verdict_status == "interpretive" in
+# scripts/build_dashboard_data.py BLOCKS (B2, B6). Others are measured.
+INTERPRETIVE = {"B2_merit", "B6_storage"}
 FA_VERDICT = {
-    "REFERENCE": "مرجع", "EFFECTIVE": "مؤثر", "REDUNDANT": "افزونه (تفسیری)",
+    "REFERENCE": "مرجع", "EFFECTIVE": "مؤثر", "REDUNDANT": "افزونه",
     "TIMESCALE_MISMATCH": "ناهم‌خوانی مقیاس زمانی", "MISSPECIFIED": "بدتصریح",
     "DEGENERATE": "تباهیده", "NS": "غیرمعنادار",
 }
@@ -94,7 +97,10 @@ def _rows(rows: list[dict], with_verdict: bool) -> str:
                  r"\lr{—}" if r["pct"] is None else f(r["pct"], 2, sign=True),
                  p_cell(r["p_raw"]), p_cell(r["p_holm"])]
         if with_verdict:
-            cells.append(FA_VERDICT[r["verdict"]])
+            verdict = FA_VERDICT[r["verdict"]]
+            if r["variant"] in INTERPRETIVE:
+                verdict += " (تفسیری)"
+            cells.append(verdict)
         out.append(" & ".join(cells) + r" \\")
     return "\n".join(out)
 
@@ -112,12 +118,16 @@ def build(payload: dict) -> dict[str, str]:
     out["physical_ablation.tex"] = HEADER + table_float(
         "tab:phys-ablation",
         rf"آزمون حذفی بلوک‌های ویژگی فیزیکی، هر بلوک جداگانه در برابر مبنا. {FRAME}. "
-        r"آزمون دیبولد-ماریانو چندمتغیره یک‌طرفه؛ تصحیح هولم بر خانواده بلوک‌ها.",
+        r"آزمون دیبولد-ماریانو چندمتغیره یک‌طرفه؛ تصحیح هولم بر خانواده بلوک‌ها. "
+        r"داوری‌های نشان‌دار با «تفسیری» خوانشی دفاع‌پذیر از شواهد سنجیده‌اند، نه سنجش مستقیم.",
         "lrrrrrl", head + " & داوری", _rows(vb["rows"], True))
+    n_tested = str(v1["holm_family_size"]).translate(FA)
+    n_shown = str(sum(1 for r in v1["rows"] if r["reference"] is not None)).translate(FA)
     out["physical_ablation_pairwise.tex"] = HEADER + table_float(
         "tab:phys-pairwise",
         rf"آزمون جفتی: افزودن هر بلوک به \lr{{B1}}، سنجیده در برابر خود \lr{{B1}}. {FRAME}. "
-        rf"تصحیح هولم بر هر {str(v1['holm_family_size']).translate(FA)} گونه آزموده‌شده.",
+        rf"تصحیح هولم بر همه {n_tested} گونه آزموده‌شده اعمال شده است؛ "
+        rf"{n_shown} گونه از آن‌ها در جدول نشان داده شده‌اند.",
         "lrrrrr", head, _rows(v1["rows"], False))
     b5_body = "\n".join(
         " & ".join([FA_VARIANT[r["variant"]], f(r["mae"]), f(r["delta"], sign=True),
