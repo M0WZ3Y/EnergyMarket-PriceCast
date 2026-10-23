@@ -49,3 +49,18 @@ def test_coupling_reencoding_matches_record(table):
     assert round(cs.loc["B1+B4", "mae"], 3) == 15.752
     assert round(cs.loc["B1+coupling_split", "mae"], 3) == 14.893
     assert round(cs.loc["B1+coupling_state", "mae"], 3) == 14.605
+
+
+def test_generated_tex_rows_terminated_and_framed(table, monkeypatch, tmp_path):
+    out = tmp_path / "app_physical_coupling.tex"
+    monkeypatch.setattr(reg, "TEX", out)
+    monkeypatch.setattr(reg, "CSV", tmp_path / "physical_regimes.csv")
+    monkeypatch.setattr(reg, "regime_table", lambda: table)
+    reg.main()
+    text = out.read_text(encoding="utf-8")
+    rows = [ln for ln in text.splitlines() if "&" in ln]
+    assert len(rows) == 5          # header + 4 body rows
+    DB = chr(92) * 2
+    assert all(ln.rstrip().endswith(DB) or ln.rstrip().endswith(DB + ' ' + chr(92) + 'midrule') for ln in rows)
+    for tok in (r"\lr{LassoLarsIC}", r"\lr{2017-10-13}", r"\lr{2017-12-31}"):
+        assert tok in text
