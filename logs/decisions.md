@@ -5334,3 +5334,36 @@ the files at this tag.
 Not frozen, and never cited as results: the served models, which refit weekly; the live
 track record; and the cloud parallel run (2026-10-20 a).
 The gate V1 wind/solar level failure (+6.3%, 2026-10-15 c) is a disclosed limitation for 5-2.
+
+## 2026-10-23 (a) — Parallel run, days 2-5: GitHub latency is persistent; earlier cron slots added to absorb it
+
+Checked on 2026-10-23 (runs 2026-10-20 to 10-23, target days 10-21 to 10-24).
+
+- **Latency is not a day-1 effect.** Every cron fired once each day, always late. The
+  morning crons (05:50-09:05 UTC) fired 4.6-5.7 h late, and the evening ones (16:50-19:05
+  UTC) 3.1-3.5 h late. The first morning run started at 10:28-10:41 UTC every day, after
+  the 10:00 UTC gate closure. So the cloud has not issued an on-time ex-ante on any day.
+- **Prices: identical whenever the inputs matched.** Ex-ante for 10-21, 10-22 and 10-24
+  and shadow for 10-22 differ by 0.00 EUR/MWh on all 24 hours. On 10-23 the ex-ante
+  differs by up to 10.8 EUR/MWh (mean 5.0), because the A65 load forecast was revised
+  between the PC's run (08:45 CEST) and the cloud's (12:45 CEST), with a gap of up to
+  850 MW. The same input revision was seen on day 1.
+- **Bands differ by up to 5 EUR/MWh even when prices match.** The band window is the
+  same, but each side builds its band from its own past forecast errors, and the cloud's
+  past ex-antes were issued late with later inputs. This is not a code difference. It
+  goes away once the cloud's ex-antes are issued on time.
+- The PC missed the ex-ante cut-off for 10-22 too, because it was off. It has no shadow
+  for 10-21 or 10-23. Three cloud runs on 10-22 failed only at the `alert` step, i.e. a
+  fetch error reported through health.txt; the job log needs auth and was not read. The
+  cloud's ex-ante for 10-22 has no wind/solar inputs, yet its prices still match the PC's.
+- The workflow drift check had a literal `\n` where a line continuation belonged, so it
+  warned on every run. The two copies were in fact identical. Fixed.
+
+**Decision.** Add seven earlier morning cron slots (00:20-04:50 UTC). This needs no new
+credential and nothing third-party. If the delay stays at about 5 h, these slots land
+around 05:00-10:00 UTC, before gate closure. A run that lands before A65 is published
+issues nothing and raises no alert, so the slots do no harm if the delay ever goes
+away. Gate closure moves to 11:00 UTC when CET starts (2026-10-25), which adds an hour
+of margin. The PC stays the ex-ante issuer until the cloud lands an ex-ante before gate
+closure on several days in a row. If the early slots still miss, the fallback is the
+external dispatch trigger from 2026-10-20 (a), which still needs the author's approval.
