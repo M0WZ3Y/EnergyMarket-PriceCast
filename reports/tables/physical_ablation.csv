@@ -1,0 +1,9 @@
+variant,name_fa,reference,mae,delta,pct,p_raw,p_holm,verdict
+baseline,مبنا,,6.2645,,,,,REFERENCE
+B1_ramp,B1 — بار پسماند + گرادیان,baseline,5.7811,-0.4833,-7.72,4.961817471516028e-05,0.00034732722300612195,EFFECTIVE
+B2_merit,B2 — ترتیب شایستگی,baseline,6.3116,0.0471,0.75,0.6058326919958226,1.0,REDUNDANT
+B3_carbon,B3 — کربن + جابه‌جایی سوخت,baseline,6.2827,0.0182,0.29,0.6019815797511365,1.0,TIMESCALE_MISMATCH
+B4_coupling,B4 — جفت‌شدگی بازار,baseline,6.3085,0.044,0.7,0.597563318417561,1.0,MISSPECIFIED
+B5_reserve,B5 — کمیابی / حاشیهٔ ذخیره,baseline,6.2418,-0.0227,-0.36,0.3266332864186864,1.0,DEGENERATE
+B6_storage,B6 — ذخیره‌سازی / آبی,baseline,6.3498,0.0853,1.36,0.8322413423371495,1.0,MISSPECIFIED
+ALL,همهٔ بلوک‌ها,baseline,5.8794,-0.3851,-6.15,0.11940912564069017,0.716454753844141,NS
