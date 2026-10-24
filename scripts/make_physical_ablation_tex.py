@@ -41,9 +41,12 @@ FRAME = (r"مدل حامل \lr{LEAR-LASSO} (\lr{LassoLarsIC}، معیار \lr{AI
 # thesis-fa-latex skill (RULE 3) bans «جهش» as a regime label. Its Farsi label
 # is «دُم بالای قیمت» everywhere (controller ruling, 2026-10-24, task 7).
 UPPER_TAIL = "دُم بالای قیمت"
-UPPER_TAIL_DEF = "۵٪ بالای قیمت محقق‌شده"
+UPPER_TAIL_DEF = "۵ درصد بالای قیمت محقق‌شده"
 UPPER_TAIL_SHORT = "دُم بالا"
 BANNED_REGIME_WORDS = ("جهش",)
+# B Nazanin has no glyph for the Arabic percent sign U+066A: it prints a tofu box
+# (rendered and seen 2026-10-24). Percent is written «درصد», the thesis convention.
+NO_GLYPH = ("٪",)
 
 # Labels written here, not taken from name_fa, so Latin block ids sit in \lr{}.
 FA_VARIANT = {
@@ -56,9 +59,11 @@ FA_VARIANT = {
     "B6_storage": r"\lr{B6}: ذخیره‌سازی و نیروگاه آبی",
     "ALL": "همه بلوک‌ها",
     "B1+coupling_split": r"\lr{B1} + جفت‌شدگی تفکیک‌شده",
-    "B1+B2": r"\lr{B1} + \lr{B2}", "B1+B3": r"\lr{B1} + \lr{B3}",
-    "B1+B4": r"\lr{B1} + \lr{B4}", "B1+B5": r"\lr{B1} + \lr{B5}",
-    "B1+B6": r"\lr{B1} + \lr{B6}",
+    # One \lr run per label: two runs joined by " + " are reordered RTL and
+    # print as "B2 + B1" (rendered and seen 2026-10-24).
+    "B1+B2": r"\lr{B1 + B2}", "B1+B3": r"\lr{B1 + B3}",
+    "B1+B4": r"\lr{B1 + B4}", "B1+B5": r"\lr{B1 + B5}",
+    "B1+B6": r"\lr{B1 + B6}",
     "B5": r"\lr{B5}: حاشیه ذخیره (جانشین)",
     "CTRL_noise": "کنترل: ستون‌های نوفه",
     "CTRL_shifted_load": "کنترل: بار جابه‌جاشده",
@@ -87,22 +92,27 @@ def p_cell(p: float | None) -> str:
     return rf"${mant}\times10^{{{int(exp)}}}$"
 
 
-def table_float(label: str, caption: str, spec: str, head: str, body: str) -> str:
-    return rf"""\begin{{table}}[htbp]
+def table_float(label: str, caption: str, spec: str, head: str, body: str,
+                fit_width: bool = False) -> str:
+    # fit_width scales the tabular to \textwidth. The verdict column makes the
+    # main ablation table 73pt wider than the text block (overfull hbox; it ran
+    # into the right margin when rendered 2026-10-24).
+    box_open = "\\resizebox{\\textwidth}{!}{%\n" if fit_width else ""
+    box_close = "}\n" if fit_width else ""
+    return (rf"""\begin{{table}}[htbp]
 \centering
 \caption{{{caption}}}
 \label{{{label}}}
 \small
 \setlength{{\tabcolsep}}{{5pt}}
-\begin{{tabular}}{{{spec}}}
+""" + box_open + rf"""\begin{{tabular}}{{{spec}}}
 \toprule
 {head} \\
 \midrule
 {body}
 \bottomrule
 \end{{tabular}}
-\end{{table}}
-"""
+""" + box_close + "\\end{table}\n")
 
 
 def _rows(rows: list[dict], with_verdict: bool) -> str:
@@ -167,7 +177,7 @@ def _context_macros(ctx: dict[str, float]) -> dict[str, str]:
 def build(payload: dict, context: dict[str, float] | None = None) -> dict[str, str]:
     vb, v1 = payload["pooled"]["vs_baseline"], payload["pooled"]["vs_B1"]
     ht, b5 = payload["pooled"]["headline_test"], payload["b5_controls"]
-    head = (r"گونه & \lr{MAE} & $\Delta$ & $\Delta$٪ & \lr{p} خام & \lr{p} هولم")
+    head = (r"گونه & \lr{MAE} & $\Delta$ & $\Delta$ (درصد) & \lr{p} خام & \lr{p} هولم")
 
     out = {}
     out["physical_ablation.tex"] = HEADER + table_float(
@@ -175,7 +185,7 @@ def build(payload: dict, context: dict[str, float] | None = None) -> dict[str, s
         rf"آزمون حذفی بلوک‌های ویژگی فیزیکی، هر بلوک جداگانه در برابر مبنا. {FRAME}. "
         r"آزمون دیبولد-ماریانو چندمتغیره یک‌طرفه؛ تصحیح هولم بر خانواده بلوک‌ها. "
         r"داوری‌های نشان‌دار با «تفسیری» خوانشی دفاع‌پذیر از شواهد سنجیده‌اند، نه سنجش مستقیم.",
-        "lrrrrrl", head + " & داوری", _rows(vb["rows"], True))
+        "lrrrrrl", head + " & داوری", _rows(vb["rows"], True), fit_width=True)
     n_tested = str(v1["holm_family_size"]).translate(FA)
     n_shown = str(sum(1 for r in v1["rows"] if r["reference"] is not None)).translate(FA)
     out["physical_ablation_pairwise.tex"] = HEADER + table_float(

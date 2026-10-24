@@ -64,3 +64,8 @@ def test_generated_tex_rows_terminated_and_framed(table, monkeypatch, tmp_path):
     assert all(ln.rstrip().endswith(DB) or ln.rstrip().endswith(DB + ' ' + chr(92) + 'midrule') for ln in rows)
     for tok in (r"\lr{LassoLarsIC}", r"\lr{2017-10-13}", r"\lr{2017-12-31}"):
         assert tok in text
+    # Rendering rules found by looking at the page (2026-10-24): U+066A has no
+    # glyph in B Nazanin (tofu), and "\lr{B1} + \lr{B4}" prints as "B4 + B1".
+    assert "٪" not in text
+    assert r"\lr{B1} + \lr{B4}" not in text and r"\lr{B1 + B4}" in text
+    assert "جهش" not in text

@@ -110,7 +110,8 @@ def main() -> None:
     body = "\n".join(
         rf"{lab} & \fnum{{{cs.loc[v, 'mae']:.3f}}} & \fnum{{{100 * (cs.loc[v, 'mae'] - ref) / ref:+.1f}}} \\"
         for v, lab in [("B1_ramp", r"\lr{B1} به‌تنهایی"),
-                       ("B1+B4", r"\lr{B1} + \lr{B4} (اختلاف قیمت تجمیعی خام)"),
+                       # one \lr run: two runs joined by " + " print reversed in RTL
+                       ("B1+B4", r"\lr{B1 + B4} (اختلاف قیمت تجمیعی خام)"),
                        ("B1+coupling_split", r"\lr{B1} + جفت‌شدگی با تفکیک سوئیس"),
                        ("B1+coupling_state", r"\lr{B1} + وضعیت جفت‌شدگی و اختلاف علامت‌دار")])
     TEX.write_text(
@@ -121,7 +122,7 @@ def main() -> None:
         r"اما هیچ گونه‌ای از \lr{B1} بهتر نیست.}" "\n"
         r"\label{tab:app-phys-coupling}\small" "\n"
         r"\begin{tabular}{lrr}\toprule" "\n"
-        r"گونه & \lr{MAE} تنش جفت‌شدگی & نسبت به \lr{B1} (٪) \\ \midrule" "\n"
+        r"گونه & \lr{MAE} تنش جفت‌شدگی & نسبت به \lr{B1} (درصد) \\ \midrule" "\n"
         + body + "\n" + r"\bottomrule\end{tabular}\end{table}" "\n", encoding="utf-8")
     print(f"  wrote {TEX.name}")
 

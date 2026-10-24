@@ -140,5 +140,23 @@ def test_no_banned_regime_word_in_any_output():
 def test_upper_tail_label_used_in_b5_table():
     b5 = OUT["app_physical_b5.tex"]
     assert "دُم بالای قیمت" in b5
-    assert "۵٪ بالای قیمت محقق‌شده" in b5
+    assert "۵ درصد بالای قیمت محقق‌شده" in b5
     assert "پرتنش" not in b5
+
+
+def test_no_glyphless_percent_sign_in_any_output():
+    # U+066A has no glyph in B Nazanin and prints a tofu box.
+    for name, text in gen.build(PAYLOAD, CTX).items():
+        for ch in gen.NO_GLYPH:
+            assert ch not in text, name
+
+
+def test_pairwise_labels_are_one_latin_run():
+    # Two \lr runs joined by " + " print reversed ("B2 + B1") in RTL.
+    for k in ("B1+B2", "B1+B3", "B1+B4", "B1+B5", "B1+B6"):
+        assert gen.FA_VARIANT[k] == r"\lr{" + k.replace("+", " + ") + "}", k
+
+
+def test_main_table_fits_text_width():
+    assert r"\resizebox{\textwidth}{!}{%" in OUT["physical_ablation.tex"]
+    assert "resizebox" not in OUT["physical_ablation_pairwise.tex"]
