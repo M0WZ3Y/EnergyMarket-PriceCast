@@ -82,3 +82,44 @@ def test_pairwise_caption_states_family_and_shown_count():
     assert shown == 6
     assert "همه ۸ گونه آزموده‌شده" in cap
     assert "۶ گونه از آن‌ها در جدول نشان داده شده‌اند" in cap
+
+
+# --- Residual-load context numbers (section 3-4) -----------------------------
+# Duplicated from logs/decisions.md 2026-08-27 ("Data finding worth recording")
+# ON PURPOSE, at the precision the log reports. The log does not name the
+# window; these values reproduce only over the FULL benchmark series
+# (train + test concatenated, 2012-01-09..2017-12-31), the same frame
+# scripts/run_physical_ablation.py builds with pd.concat([df_train, df_test]).
+# Over the train window alone they do not (corr 0.699 / 0.645 / -0.341).
+# The log's third correlation, corr(exog_2, price) = -0.389, does NOT reproduce
+# at the logged precision: the value is -0.38849, i.e. -0.388 (the log appears
+# to have rounded -0.3885 a second time). Per the no-tuning rule it is left out
+# of the macros and the prose; test_corr_renew_not_exported pins that.
+CTX = gen.physical_context_numbers()
+EXPECTED_CONTEXT = {
+    "physCorrResload": ("corr_resload_price", 3, "0.689"),
+    "physCorrLoad": ("corr_load_price", 3, "0.611"),
+    "physLoadMeanGW": ("load_mean_gw", 1, "21.4"),
+    "physRenewMaxGW": ("renew_max_gw", 1, "48.6"),
+    "physResloadNegPct": ("resload_neg_pct", 1, "9.9"),
+}
+
+
+def test_context_numbers_match_published_record():
+    for _macro, (key, nd, val) in EXPECTED_CONTEXT.items():
+        assert f"{CTX[key]:.{nd}f}" == val, key
+
+
+def test_context_macros_written():
+    nums = gen.build(PAYLOAD, CTX)["physical_numbers.tex"]
+    for macro, (_key, _nd, val) in EXPECTED_CONTEXT.items():
+        assert rf"\newcommand{{\{macro}}}{{\fnum{{{val}}}}}" in nums, macro
+    # The JSON-derived macros are unaffected by the context extension.
+    for name, val in EXPECTED_MACROS.items():
+        assert rf"\newcommand{{\{name}}}{{\fnum{{{val}}}}}" in nums, name
+
+
+def test_corr_renew_not_exported():
+    assert f"{CTX['corr_renew_price']:.3f}" == "-0.388"  # log says -0.389
+    nums = gen.build(PAYLOAD, CTX)["physical_numbers.tex"]
+    assert "physCorrRenew" not in nums

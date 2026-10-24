@@ -8,11 +8,18 @@ ablation cache and gates against the published p-values. No statistic is
 recomputed here, so this file cannot disagree with the dashboard or with
 logs/decisions.md 2026-08-29.
 
+The one exception is physical_context_numbers(): the residual-load context
+figures quoted in section 3-4 (logs/decisions.md 2026-08-27). Those are not
+ablation results; they are descriptive statistics of the benchmark series,
+recomputed here from BenchmarkLoader so the prose quotes a generated macro
+rather than a number copied from the log.
+
 Writes into thesis/latex/Latex template 2018/tables/ and reports/tables/.
 """
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -109,7 +116,46 @@ def _row(rows: list[dict], key: str) -> dict:
     return next(r for r in rows if r["variant"] == key)
 
 
-def build(payload: dict) -> dict[str, str]:
+def physical_context_numbers() -> dict[str, float]:
+    """Residual-load context figures for section 3-4 (decisions.md 2026-08-27).
+
+    Computed over the FULL benchmark series, train + test concatenated
+    (2012-01-09..2017-12-31) -- the frame scripts/run_physical_ablation.py
+    builds. The 2026-08-27 log does not name its window; this is the one under
+    which all six logged values reproduce at the logged precision (the train
+    window alone gives 0.699 / 0.645 / -0.341 and does not).
+
+    exog_1 is Amprion ZONAL load, exog_2 all-Germany wind+solar, both in MW;
+    residual load = exog_1 - exog_2 is deliberately not rescaled.
+    """
+    sys.path.insert(0, str(REPO_ROOT))
+    from src.data.loader import BenchmarkLoader, load_config
+
+    df = pd.concat(BenchmarkLoader(load_config()).load())
+    rl = df["exog_1"] - df["exog_2"]
+    return {
+        "corr_resload_price": float(rl.corr(df["price"])),
+        "corr_load_price": float(df["exog_1"].corr(df["price"])),
+        "corr_renew_price": float(df["exog_2"].corr(df["price"])),
+        "load_mean_gw": float(df["exog_1"].mean() / 1000.0),
+        "renew_max_gw": float(df["exog_2"].max() / 1000.0),
+        "resload_neg_pct": float(100.0 * (rl < 0).mean()),
+    }
+
+
+def _context_macros(ctx: dict[str, float]) -> dict[str, str]:
+    # corr_renew_price is computed but NOT exported: it is -0.38849, which does
+    # not reproduce the logged -0.389 at three decimals (see the test).
+    return {
+        "physCorrResload": f(ctx["corr_resload_price"], 3),
+        "physCorrLoad": f(ctx["corr_load_price"], 3),
+        "physLoadMeanGW": f(ctx["load_mean_gw"], 1),
+        "physRenewMaxGW": f(ctx["renew_max_gw"], 1),
+        "physResloadNegPct": f(ctx["resload_neg_pct"], 1),
+    }
+
+
+def build(payload: dict, context: dict[str, float] | None = None) -> dict[str, str]:
     vb, v1 = payload["pooled"]["vs_baseline"], payload["pooled"]["vs_B1"]
     ht, b5 = payload["pooled"]["headline_test"], payload["b5_controls"]
     head = (r"گونه & \lr{MAE} & $\Delta$ & $\Delta$٪ & \lr{p} خام & \lr{p} هولم")
@@ -152,6 +198,8 @@ def build(payload: dict) -> dict[str, str]:
         "physSpikeN": str(b5["n"]).translate(FA),
         "physPairFamily": str(v1["holm_family_size"]).translate(FA),
     }
+    if context is not None:
+        macros.update(_context_macros(context))
     out["physical_numbers.tex"] = HEADER + "\n".join(
         rf"\newcommand{{\{k}}}{{{v}}}" for k, v in macros.items()) + "\n"
     return out
@@ -163,7 +211,7 @@ def main() -> None:
     if bad:
         raise SystemExit(f"dashboard JSON carries failed gates: {bad}")
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, text in build(payload).items():
+    for name, text in build(payload, physical_context_numbers()).items():
         (OUT / name).write_text(text, encoding="utf-8")
         print(f"  wrote tables/{name}")
     pd.DataFrame(payload["pooled"]["vs_baseline"]["rows"]).to_csv(
