@@ -19,18 +19,20 @@ Quote from those files, never from this outline.
 
 ## Placement decision
 
-v2 is a results section, so it goes in chapter 4 as **4-8**, after the RQ answers. The
+v2 is a results section, so it goes in chapter 4 as **4-9**, after the RQ answers. The
 outline already anticipated this: "if results warrant more space, move to a new 4-x
 subsection". 5-2 keeps the OOD failure as the frozen finding and forward-references
-4-8 for the fix. Keeping the problem and the fix in separate sections stops a reader
+4-9 for the fix. Keeping the problem and the fix in separate sections stops a reader
 from reading the two result sets as one.
+
+4-8 is now the physical-ablation section (2026-10-23 power-engineering thread).
 
 Alternative, if the supervisor prefers chapter 4 frozen: put it in 5-3 as an expanded
 tool section. That is weaker, because it presents research results as a tool description.
 
-## New: 4-8 بازآموزی و پیش‌بینی زنده با داده ENTSO-E (نسخه ۲) [~5pp]
+## New: 4-9 بازآموزی و پیش‌بینی زنده با داده ENTSO-E (نسخه ۲) [~5pp]
 
-File: `sections/4-8-v2-live.tex`.
+File: `sections/4-9-v2-live.tex`.
 
 1. **انگیزه و طرح (½p).**
    - The OOD test (5-2) left one question open: is the gap permanent, or is it a
@@ -87,14 +89,14 @@ File: `sections/4-8-v2-live.tex`.
 
 | Section | Change | Net pages |
 |---|---|---|
-| 4-1 intro | Point 4 (line 56: "models trail naive on live data"): add "and 4-8 shows the gap closes after recalibration". Add 4-8 to the roadmap paragraph. | 0 |
-| 4-7 RQ answers | Line 157 (OOD): one sentence pointing to 4-8. Do not change any RQ answer, because those rest on v1. | 0 |
+| 4-1 intro | Point 4 (line 56: "models trail naive on live data"): add "and 4-9 shows the gap closes after recalibration". Add 4-9 to the roadmap paragraph. | 0 |
+| 4-7 RQ answers | Line 157 (OOD): one sentence pointing to 4-9. Do not change any RQ answer, because those rest on v1. | 0 |
 | 5-1 summary | One sentence for the v2 result. | +¼ |
 | 5-2 limitations | Keep the OOD table and text. Add a v2 limitations paragraph (below). Compress elsewhere to stay inside 2pp. | +½ |
 | 5-3 PriceCast | Line 55 says the model is "fixed at 31 Dec 2017" on Energy-Charts. Rewrite for v2: ENTSO-E, weekly refit, ex-ante and shadow, forecasts are write-once after issue, daily price cross-check. Update the screenshot. Leave out the cloud migration (unfinished). | 0 |
-| 5-4 future work | The "conditional retraining and bias correction" item is now done: shorten it to a pointer to 4-8. New items: longer live record, regime-aware band calibration, a 15-minute product. | 0 |
-| 5-5 conclusion | Contribution 2 (OOD diagnosis): add one clause that the diagnosis was tested and confirmed in 4-8. | 0 |
-| 3-3 data | One sentence plus a footnote naming ENTSO-E as the v2 source and pointing to 4-8. No new subsection. | 0 |
+| 5-4 future work | The "conditional retraining and bias correction" item is now done: shorten it to a pointer to 4-9. New items: longer live record, regime-aware band calibration, a 15-minute product. | 0 |
+| 5-5 conclusion | Contribution 2 (OOD diagnosis): add one clause that the diagnosis was tested and confirmed in 4-9. | 0 |
+| 3-3 data | One sentence plus a footnote naming ENTSO-E as the v2 source and pointing to 4-9. No new subsection. | 0 |
 | Abstracts (FA/EN) | One sentence each, after supervisor approval. | 0 |
 
 ## v2 limitations paragraph (for 5-2)
@@ -123,7 +125,7 @@ File: `sections/4-8-v2-live.tex`.
 
 1. Supervisor approval of this outline (placement and ~6pp).
 2. Export the 2 tables and 2 figures.
-3. Draft 4-8, the one new file, as its own approval unit.
+3. Draft 4-9, the one new file, as its own approval unit.
 4. Make the edits to the existing sections, one file at a time.
 5. Rebuild the PDF and check the page count, then do the ledger entry.
-6. Slides last: 2-3 main and 4 backups, reusing the 4-8 figures.
+6. Slides last: 2-3 main and 4 backups, reusing the 4-9 figures.

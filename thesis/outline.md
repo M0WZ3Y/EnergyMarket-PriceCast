@@ -76,6 +76,17 @@ Apart from 2-2, maps to the 8 Zotero subcollections, ~2pp each:
   hourly-vs-daily. Figures 10–15 in reports/figures/, table
   reports/tables/shap_importance.tex
 - 4-7 پاسخ به سؤالات پژوهش [4pp] — explicit answers to the 4 RQs
+- 4-8 آزمون حذفی سازوکارهای فیزیکی شکل‌گیری قیمت — added 2026-10-23
+  (power-engineering thread). sections/4-8-physical-ablation.tex,
+  \label{sec:physical-ablation}. v1.2-physical-features study, separate from
+  v1.0-results: LEAR-LASSO (LassoLarsIC, AIC), 80 days 2017-10-13..2017-12-31.
+  Tables tables/physical_ablation.tex, physical_ablation_pairwise.tex; figure
+  18_physical_regime_heatmap; numbers only via tables/physical_numbers.tex
+  macros. Details in appendix ه (\label{app:physical}). The top-5%-price
+  regime is «دُم بالای قیمت», never 'spike', and is not the stressed regime.
+- 4-9 بازآموزی و پیش‌بینی زنده با داده ENTSO-E (نسخه ۲) — PLANNED, not
+  drafted; see thesis/drafts/v2-integration-outline.md
+  (sections/4-9-v2-live.tex).
 
 ## فصل پنجم: جمع‌بندی، بحث و پیشنهادات [10pp]
 - 5-1 جمع‌بندی نتایج [2pp]
