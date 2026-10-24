@@ -32,8 +32,11 @@ LABEL_VARIANT = {
 }
 REGIMES = ["negative_price", "spike", "steep_ramp", "high_res", "low_residual",
            "gas_marginal", "coupling_stress", "high_hydro"]
+# "spike" is the CSV's regime id: the top 5% of realized prices. It is shown as
+# "Upper tail (top 5%)", never "spike" (controller ruling 2026-10-24, task 7;
+# thesis-fa-latex RULE 3). It is not the ensemble's stressed regime.
 LABEL_REGIME = {
-    "negative_price": "Negative\nprice", "spike": "Price spike\n(tail proxy)",
+    "negative_price": "Negative\nprice", "spike": "Upper tail\n(top 5%)",
     "steep_ramp": "Steep\nramp", "high_res": "High\nrenewables",
     "low_residual": "Low residual\nload", "gas_marginal": "Gas\nmarginal",
     "coupling_stress": "Coupling\nstress", "high_hydro": "High\nhydro",

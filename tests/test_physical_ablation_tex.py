@@ -123,3 +123,22 @@ def test_corr_renew_not_exported():
     assert f"{CTX['corr_renew_price']:.3f}" == "-0.388"  # log says -0.389
     nums = gen.build(PAYLOAD, CTX)["physical_numbers.tex"]
     assert "physCorrRenew" not in nums
+
+
+# --- Regime label ruling (2026-10-24, task 7) --------------------------------
+# The ablation's "spike" regime is the top 5% of realized prices. RULE 3 of the
+# thesis-fa-latex skill bans «جهش» as a regime label, and the regime is not the
+# ensemble's stressed («پرتنش») regime either. Its label is «دُم بالای قیمت».
+
+def test_no_banned_regime_word_in_any_output():
+    for name, text in gen.build(PAYLOAD, CTX).items():
+        for word in gen.BANNED_REGIME_WORDS:
+            assert word not in text, (name, word)
+    assert "جهش" in gen.BANNED_REGIME_WORDS
+
+
+def test_upper_tail_label_used_in_b5_table():
+    b5 = OUT["app_physical_b5.tex"]
+    assert "دُم بالای قیمت" in b5
+    assert "۵٪ بالای قیمت محقق‌شده" in b5
+    assert "پرتنش" not in b5
