@@ -12,6 +12,10 @@ When a marker is resolved, delete its line here and replace the marker with
 
 Paths are relative to `thesis/latex/Latex template 2018/`.
 
+## sections/1-2-problem.tex
+
+- sections/1-2-problem.tex:27 → near scarcity the marginal unit sits on the steep top of the supply curve, so a small residual-load forecast error becomes a large price error (same steep-top claim as 2-1b-power-system.tex:192) → Kirschen & Strbac
+
 ## sections/2-1b-power-system.tex (prints as 2-2)
 
 - sections/2-1b-power-system.tex:60 → under perfect competition, uniform-price auction clearing and centralised economic dispatch give the same dispatch → Kirschen & Strbac, *Fundamentals of Power System Economics*
