@@ -5377,3 +5377,38 @@ away. Gate closure moves to 11:00 UTC when CET starts (2026-10-25), which adds a
 of margin. The PC stays the ex-ante issuer until the cloud lands an ex-ante before gate
 closure on several days in a row. If the early slots still miss, the fallback is the
 external dispatch trigger from 2026-10-20 (a), which still needs the author's approval.
+
+## 2026-10-25 — Power-engineering citations resolved by hand (policy change)
+
+**Author instruction:** "do a research and cite them manually". This
+supersedes, for this batch, the rule that references.bib is only changed
+through Zotero. 11 entries were appended by hand to
+`thesis/latex/Latex template 2018/references.bib` (marked block at its end).
+A Zotero re-export would drop them — re-add them in Zotero before any export.
+
+Every entry's bibliographic data was checked against Crossref or an official
+record. Crossref corrected two candidate details: Sensfuß et al. 2008 is
+pp. 3086–3094 (KIT/IDEAS list 3076–3084) and the author order is Sensfuß,
+Ragwitz, Genoese.
+
+Marker → key (2-1b-power-system.tex unless noted):
+- 1-2-problem steep top / scarcity; 2-1b uniform-price = economic dispatch;
+  minimum stable generation; steep peaker top → `kirschen_fundamentals_2004`
+- merit-order effect in Germany → `sensfuss_merit-order_2008`, `cludius_merit_2014`
+- falling market value of wind/solar → `hirth_market_2013`
+- start-up/min down-time; must-run → `kirschen_fundamentals_2004` + `nicolosi_wind_2010`
+- per-MWh support keeps output at negative prices → `nicolosi_wind_2010`
+- evening ramp → `denholm_overgeneration_2015` (NREL duck chart; Californian case,
+  mechanism is general)
+- one EUA per tCO2 → `eu_directive_2003_87` (Art. 12(3))
+- SRMC formula → `kirschen_fundamentals_2004`, `delarue_fuel_2008`
+- carbon-driven coal/gas switching → `delarue_fuel_2008`
+- 2021–22 rise driven by gas and carbon → `arnold_record_2022` (EWI note: gas the
+  main driver, CO2 record EUR 100/t secondary). Mier 2026 (Energy Economics 161,
+  109481) was found but its text could not be read, so it is not cited.
+- nuclear phase-out → `atg_13_2011` (13th AtG amendment, BGBl. I S. 1704)
+
+**Confidence caveat:** Kirschen & Strbac, Denholm et al. and Delarue et al. were
+matched on bibliographic records and well-known content, not re-read for the
+exact sentence. The author should confirm chapter/page in those three
+(CITATIONS_TODO.md keeps that note).
