@@ -51,7 +51,7 @@ NO_GLYPH = ("٪",)
 # Labels written here, not taken from name_fa, so Latin block ids sit in \lr{}.
 FA_VARIANT = {
     "baseline": "مبنا",
-    "B1_ramp": r"\lr{B1}: بار خالص و گرادیان آن",
+    "B1_ramp": r"\lr{B1}: گرادیان بار خالص (رمپ)",
     "B2_merit": r"\lr{B2}: موقعیت در منحنی ترتیب شایستگی",
     "B3_carbon": r"\lr{B3}: کربن و جابه‌جایی سوخت",
     "B4_coupling": r"\lr{B4}: جفت‌شدگی بازار",
