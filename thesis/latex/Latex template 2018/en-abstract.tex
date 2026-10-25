@@ -22,6 +22,7 @@ but significant margin (\phEnEffAllPct\% in MAE, p = 0.0226), which arises on th
 and loses to the DNN ensemble (p = 0.0127). In LightGBM's SHAP attributions, the
 previous day's price rises from \phEnShareDOneCalm\% to \phEnShareDOneStr\% under stress; calm days with an equally atypical previous-day price show the
 same rise, so it is not a regime effect.
+A physical-mechanism ablation (LEAR-LASSO) finds only the residual-load ramp significantly cuts MAE (7.72\%).
 \\[.35cm]
 On 173 days of live 2026 data (an out-of-distribution test), all fitted
 models and both ensembles fall behind a weekly naive forecast (rMAE > 1).
