@@ -200,6 +200,12 @@ number and figure they need is frozen.
 
 ### Added since the 2026-08-05 generation
 
+- [x] **Power-engineering thread in the thesis** (2026-10-25, branch
+      `thesis/power-engineering`, local only). New 2-2 power-system section, 3-4
+      physical features, 4-8 physical ablation + appendix ه, chapters 1-5 reframed
+      with `\powerreading` paragraphs, 15 citations resolved by hand. Body 1-134.
+      **Author to do:** read and approve the units (APPROVALS.md 2026-10-25),
+      confirm kirschen/denholm/delarue page refs, supervisor check of abstracts.
 - [x] **Power-engineering physical features** + `v1.2-physical-features` tag.
       Six-block ablation with significance testing; merged to `main` 2026-08-29.
 - [x] **Ablation controls.** B5's spike gain survived three refutation attempts

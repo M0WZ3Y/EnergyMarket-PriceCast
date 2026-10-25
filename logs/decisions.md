@@ -5412,3 +5412,33 @@ Marker → key (2-1b-power-system.tex unless noted):
 matched on bibliographic records and well-known content, not re-read for the
 exact sentence. The author should confirm chapter/page in those three
 (CITATIONS_TODO.md keeps that note).
+
+## 2026-10-25 — Power-engineering thread complete (thesis/power-engineering, local only)
+
+Spec caced86, plan 357b43e, executed subagent-driven (Tasks 0-13 + final
+review f450082). Adds: section 2-2 power-system background (2-1b), subsection
+3-4 physical features, section 4-8 physical-mechanism ablation (frozen
+v1.2-physical-features, nothing rerun) + appendix ه, the `\powerreading`
+paragraph thread, and reframing of chapters 1-5 and both abstracts.
+
+Verification: 602 tests pass (test_ledger_gate's repo-state test deselected,
+pre-existing and unrelated); no frozen artifact differs from its tag; full
+XeLaTeX+BibTeX build 0 errors, 0 undefined refs/cites; 172 PDF pages, body
+printed 1-134 (banked in page_ledger). Both abstracts still one page (Farsi
+via \enlargethispage{\baselineskip}).
+
+Rulings made during the thread: ablation "spike" regime is labelled
+«دُم بالای قیمت» / "upper tail (top 5%)" (skill RULE 3); B5 never read as
+scarcity; B1 is the residual-load GRADIENT only (label corrected c032b46);
+all \powerreading paragraphs are interpretation, not tests.
+
+Silent-failure lesson: two `\fnum` commands were turned into a formfeed byte
+("\f" escape in a Python string), printing "num{...}" with no build warning
+(4-6 by an implementer, fa_title by the controller). A control-character scan
+of every .tex/.bib now returns clean; repeat it after any scripted edit.
+
+Open for the author: read/approve all units (APPROVALS.md 2026-10-25),
+confirm kirschen/denholm/delarue chapter-page, supervisor check of the
+abstract sentence, remaining minors in the SDD final-review report
+(4-8 "v1.0" scope wording, 2-6-xai lignite, 5-2 untested scale argument,
+\resizebox on the ablation table).
