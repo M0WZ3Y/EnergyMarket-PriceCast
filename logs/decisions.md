@@ -2954,6 +2954,16 @@ corr(residual_load, price) = 0.689 against corr(exog_1, price) = 0.611 and
 corr(exog_2, price) = -0.389, so it carries more price information than
 either input alone.
 
+**Correction 2026-10-25:** corr(exog_2, price) is **-0.388**, not -0.389 (exact
+-0.38849, recomputed by
+`scripts/make_physical_ablation_tex.py::physical_context_numbers()`). All
+figures in this paragraph are over the full benchmark series (train + test,
+2012-01-09..2017-12-31) — the entry named no window, and that is the only one
+under which every logged value reproduces. The other values stand and are
+pinned in `tests/test_physical_ablation_tex.py` (0.689, 0.611, 21.4 GW, 48.6 GW,
+9.9%). The ordering claim holds. The thesis does not quote this value (no
+macro is generated for it; the test pins its absence).
+
 **Frozen results are untouched, and this is verified, not assumed.** Every
 flag in the new `physical_blocks:` section of configs/features.yaml is
 false. The default `build_features()` output was compared against
