@@ -2,7 +2,7 @@
 % If a number changes there, change it here in the same pass.
 \latinkeywords{Electricity Price Forecasting; EPEX-DE; Machine Learning; Regime-Aware Ensemble; Diebold--Mariano Test; SHAP; Covariate Shift.}
 
-\en-abstract{
+\en-abstract{\enlargethispage{2\baselineskip}% 2026-10-27 (audit M2): with paragraph gaps .35cm -> .15cm, keeps abstract + keywords on one page; it already spilled before M2
 This thesis studies day-ahead electricity price forecasting for the German market
 (EPEX-DE) on two horizons: the 24-value vector of next-day hourly prices and the
 daily baseload average. It uses the public benchmark of Lago et al. (52,416 hourly
@@ -12,18 +12,18 @@ for testing. Five models
 static and regime-aware, are evaluated under walk-forward validation with daily
 recalibration, and compared with HAC-corrected Diebold-Mariano tests and
 Holm-Bonferroni correction.
-\\[.35cm]
+\\[.15cm]
 The regime-aware ensemble achieves the best MAE (3.5569 EUR/MWh, against 7.7501
 for the naive model), sMAPE (14.6439) and rMAE (0.3897), but the lowest RMSE of all
 seven configurations belongs to the linear LEAR-LASSO model (6.4750). LSTM and LEAR-LASSO are statistically indistinguishable
-(p = 0.4036). The regime-aware ensemble improves on the static one by a small
-but significant margin (\phEnEffAllPct\% in MAE, p = 0.0226), which arises on the
-77 stressed days (p = 0.0063). Against published results, it ties two reference variants
+(p = 0.4036). The regime-aware ensemble beats the static one by \phEnEffAllPct\% in MAE
+(confirmatory HAC p = 0.0226; 77 stressed days, p = 0.0063), mostly in one winter
+episode; Holm-corrected, p = 0.0903. Against published results, it ties two reference variants
 and loses to the DNN ensemble (p = 0.0127). In LightGBM's SHAP attributions, the
 previous day's price rises from \phEnShareDOneCalm\% to \phEnShareDOneStr\% under stress; calm days with an equally atypical previous-day price show the
 same rise, so it is not a regime effect.
 A physical-mechanism ablation (LEAR-LASSO) finds that only the residual-load ramp block significantly cuts MAE (7.72\%).
-\\[.35cm]
+\\[.15cm]
 On 173 days of live 2026 data (an out-of-distribution test), all fitted
 models and both ensembles fall behind a weekly naive forecast (rMAE > 1).
 The load input differs in definition between training (control-area load) and
