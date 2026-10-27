@@ -4,7 +4,8 @@
 # wrapper here introduces a separate seed of its own.
 
 naive:
-  # Lago et al. day-of-week naive: Monday -> D-3 (last Friday),
+  # A similar-day variant of the Lago et al. naive (Monday uses the previous
+  # Friday; the reference uses D-7): Monday -> D-3 (last Friday),
   # Saturday/Sunday -> D-7, Tuesday-Friday -> D-1. No hyperparameters.
   rule: "lago_dow"
 

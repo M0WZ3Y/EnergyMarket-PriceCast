@@ -1,6 +1,7 @@
 """Naive day-of-week baseline — src/models/naive.py
 
-The standard Lago et al. "similar day" naive: no parameters, no fitting —
+A similar-day variant of the Lago et al. naive (Monday uses the previous
+Friday; the reference uses D-7): no parameters, no fitting —
 it is a pure column-selection rule over the lag columns build_features()
 already provides.
 
