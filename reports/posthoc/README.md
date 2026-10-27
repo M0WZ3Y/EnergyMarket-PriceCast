@@ -19,6 +19,7 @@ aborts if it cannot.
 | `b4b_selection_effect.csv` | same | price_D-1 family mean \|SHAP\| (hourly) inside calm days: top decile of D-1 daily mean vs the rest (the brief), and top decile of distance from the calm median (beyond the brief, CSV only). Needs per-day SHAP: recomputed with the frozen interpretation model; GATE max \|recomputed − cache\| = 4.4e-16 (limit 1e-10). |
 | `b3_rq4_dm.csv` | `b3_rq4_dm.py` | RQ4: HAC DM, aggregated vs direct daily baseload, 728 days, two-sided, Holm across 4. MAEs reproduce results_canonical.csv. DM_stat > 0 means aggregated more accurate. |
 | `b5_two_sided.csv` | `b5_two_sided.py` | Two-sided equivalents (2 × smaller one-sided p) of the confirmatory test and subsets, the 21-test family of Table 4-5 (Holm reproduced first), and every Lago comparison. |
+| `b7_naive_standard.csv` | `b7_naive_standard.py` | Audit 2026-10-27, M1 (after `v1.2-posthoc`, not in that tag). The epftoolbox-standard naive (Monday D-7) beside the project's similar-day variant (Monday D-3) on the 728 test origins. GATES: the project rule rebuilt from `data/raw/DE.csv` equals `naive.csv` exactly and reproduces results_canonical.csv (MAE 7.7501, rMAE 0.8491); the standard rule equals `epftoolbox.evaluation.naive_forecast(m=None)` exactly. rMAE denominator unchanged (weekly naive, `m="W"`). |
 
 **B1 decision rule triggered.** Rescaling exog_1 recovers *none* of the excess
 error: every fitted model and both ensembles get worse (share recovered −0.03

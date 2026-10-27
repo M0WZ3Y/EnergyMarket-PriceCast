@@ -2,7 +2,7 @@
 
     python scripts/posthoc/make_posthoc_tex.py
 
-Reads reports/posthoc/*.csv (scripts/posthoc/b1..b5) and the frozen tables in
+Reads reports/posthoc/*.csv (scripts/posthoc/b1..b7) and the frozen tables in
 reports/tables/, and writes into thesis/latex/Latex template 2018/tables/:
 
   posthoc_numbers.tex        \newcommand macros for every post-hoc number the
@@ -105,6 +105,7 @@ def main() -> None:
     b4a = pd.read_csv(PH / "b4a_shap_shares.csv", index_col=0)
     b4b = pd.read_csv(PH / "b4b_selection_effect.csv").set_index("subset")
     b5 = pd.read_csv(PH / "b5_two_sided.csv")
+    b7 = pd.read_csv(PH / "b7_naive_standard.csv").set_index("rule")
     split = pd.read_csv(TAB / "dm_regime_split.csv").set_index("subset")
     support = pd.read_csv(TAB / "feature_support.csv", index_col=0)
 
@@ -166,6 +167,10 @@ def main() -> None:
     assert not b5["conclusion_changes"].any()
     conf = b5[b5["family"].str.startswith("confirmatory")].set_index("comparison")
     assert conf.loc["all", "p_two_sided"] < 0.05 and conf.loc["stressed", "p_two_sided"] < 0.05
+    # B7 (audit M1): "the project variant is stronger than the standard rule on the test window"
+    proj, std = b7.loc["project (Mon D-3)"], b7.loc["epftoolbox standard (Mon D-7)"]
+    assert proj["monday_lag_days"] == 3 and std["monday_lag_days"] == 7
+    assert proj["MAE"] < std["MAE"] and round(proj["MAE"], 4) == 7.7501
 
     # ---- macros ------------------------------------------------------------
     ex = b5[b5["family"].str.startswith("exploratory")].set_index("comparison")
@@ -205,6 +210,9 @@ def main() -> None:
         "phTwoConfStr": f(conf.loc["stressed", "p_two_sided"]),
         "phTwoLstmLgbm": f(ex.loc["LSTM vs LightGBM", "p_two_sided"]),
         "phTwoDnn": f(lago.loc["Ensemble (regime-aware) vs DNN Ensemble", "p_two_sided"]),
+        # M1 (audit 2026-10-27): the epftoolbox-standard naive (Monday D-7)
+        "phNaiveStdMAE": f(std["MAE"]),
+        "phNaiveStdRmae": f(std["rMAE"]),
         # C8 / 5-3: the value Figure 5-1 shows, from the frozen OOD table
         "phRmaeLgbmFrozen": f(frozen_ood.loc["LightGBM", "rMAE"]),
         # Latin-digit twins for the English abstract
