@@ -105,6 +105,7 @@ def main() -> None:
     b4a = pd.read_csv(PH / "b4a_shap_shares.csv", index_col=0)
     b4b = pd.read_csv(PH / "b4b_selection_effect.csv").set_index("subset")
     b5 = pd.read_csv(PH / "b5_two_sided.csv")
+    b6 = pd.read_csv(PH / "b6_episode_concentration.csv").set_index("subset")
     b7 = pd.read_csv(PH / "b7_naive_standard.csv").set_index("rule")
     split = pd.read_csv(TAB / "dm_regime_split.csv").set_index("subset")
     support = pd.read_csv(TAB / "feature_support.csv", index_col=0)
@@ -171,6 +172,14 @@ def main() -> None:
     proj, std = b7.loc["project (Mon D-3)"], b7.loc["epftoolbox standard (Mon D-7)"]
     assert proj["monday_lag_days"] == 3 and std["monday_lag_days"] == 7
     assert proj["MAE"] < std["MAE"] and round(proj["MAE"], 4) == 7.7501
+    # B6 (audit M5): the gate rows are the confirmatory test; the prose types the
+    # integers 77, 669 and 49, and says nothing is significant outside the episode
+    ep, exc, exs = b6.loc["Jan-Feb 2017"], b6.loc["all excluding Jan-Feb 2017"], b6.loc["stressed excluding Jan-Feb 2017"]
+    for sub in ("all", "stressed"):
+        assert b6.loc[sub, "days"] == split.loc[sub, "days"]
+        assert abs(b6.loc[sub, "p_one_sided"] - split.loc[sub, "DM p (HAC)"]) < 1e-12
+    assert b6.loc["stressed", "days"] == 77 and exc["days"] == 669 and exs["days"] == 49
+    assert exc["p_one_sided"] > 0.05 and exs["p_one_sided"] > 0.05 and ep["share_of_total_gain"] > 0.9
 
     # ---- macros ------------------------------------------------------------
     ex = b5[b5["family"].str.startswith("exploratory")].set_index("comparison")
@@ -213,6 +222,14 @@ def main() -> None:
         # M1 (audit 2026-10-27): the epftoolbox-standard naive (Monday D-7)
         "phNaiveStdMAE": f(std["MAE"]),
         "phNaiveStdRmae": f(std["rMAE"]),
+        # M5 (audit 2026-10-27): concentration of the regime-aware gain in Jan-Feb 2017
+        "phEpShare": f(100 * ep["share_of_total_gain"], 1),
+        "phEpDays": fa_int(ep["days"]),
+        "phEpStr": fa_int(ep["stressed_days"]),
+        "phEpGain": f(ep["sum_d"], 2),
+        "phTotGain": f(b6.loc["all", "sum_d"], 2),
+        "phEpExclP": f(exc["p_one_sided"]),
+        "phEpExclStrP": f(exs["p_one_sided"]),
         # C8 / 5-3: the value Figure 5-1 shows, from the frozen OOD table
         "phRmaeLgbmFrozen": f(frozen_ood.loc["LightGBM", "rMAE"]),
         # Latin-digit twins for the English abstract
