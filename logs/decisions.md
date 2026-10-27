@@ -5442,3 +5442,72 @@ confirm kirschen/denholm/delarue chapter-page, supervisor check of the
 abstract sentence, remaining minors in the SDD final-review report
 (4-8 "v1.0" scope wording, 2-6-xai lignite, 5-2 untested scale argument,
 \resizebox on the ablation table).
+
+## 2026-10-27 — Audit fixes M1–M5 (thesis legitimacy audit, local only)
+
+Source: `Thesis_wiring/thesis_audit_report.md` and
+`Thesis_wiring/thesis_corrections_for_claude_code.md` (independent audit of
+main @ 8f78457; verdict: legitimate and defensible, no critical issues, five
+major items). Executed in the prescribed order M4 → M3 → M1 → M5 → M2 →
+minors. Nothing rerun; every new number is post-hoc (labelled
+«تحلیل تکمیلی پس از تثبیت»), reaches the prose only as a macro from
+`make_posthoc_tex.py`, and is pinned by a test.
+
+- **M4** (9c00759) — 14 core-method references (Diebold-Mariano, Newey-West
+  1987/1994, Holm, Künsch, Politis-Romano, Lasso, LARS, LightGBM, LSTM,
+  Optuna, Bates-Granger, Timmermann, TreeSHAP) cited in 3-5, 3-6, 3-7, 3-7-1,
+  3-7-2, 3-8, 4-5-1, 4-6. Bib: hand-added marked block (18 entries incl. M3),
+  every DOI checked field by field against Crossref on 2026-10-27. Flagged
+  in the block header for a manual check: Holm 1979 and LightGBM 2017 (no
+  DOI), Newey-West 1987 end page (Crossref gives first page only). 3-5 now
+  states the bandwidth rule the code uses. The bootstrap is cited to Künsch
+  only: the code runs a *circular* block bootstrap, so the stationary
+  bootstrap (Politis-Romano 1994) is in the bib but deliberately uncited.
+- **M3** (3c6c756) — dataset-shift anchors in 2-9 (with a covariate-shift vs
+  concept-drift sentence, so the abstract keyword is backed) and 5-2. The
+  price-level change is called concept drift only conditionally, because 5-2
+  itself says its cause is not determined. Closes CHECKLIST P0.
+- **M1** (7103707 thesis, 1dd62c8 docs) — post-hoc B7. Gates: project naive
+  rebuilt from DE.csv == naive.csv (max diff 0.0) and == results_canonical
+  (MAE 7.7501, rMAE 0.8491); standard rule == epftoolbox
+  naive_forecast(m=None) (max diff 0.0). Standard rule MAE 8.0400, rMAE
+  0.8809. 3-6 now calls the rule a variant. THESIS-BRIEF and WRITING_HANDOFF
+  (gitignored) fixed on disk.
+- **M5** (ff39399) — post-hoc B6 + figure 19. Gate: all/stressed reproduce
+  dm_regime_split.csv to 1e-12. Reproduced exactly as the audit stated:
+  all 728 d, L 6, p 0.0226, Σd 12.60 | stressed 77, L 3, 0.0063, 13.07 |
+  Jan–Feb 2017 59 d, L 3, 0.0017, 12.17 | all excl. 669, L 6, 0.3746, 0.43 |
+  stressed excl. 49, L 3, 0.2145, 1.06. Share in the episode 96.6 %. New
+  4-5-1 subsubsection; one qualifying clause each in 4-7, 5-1, 5-2, 5-4, 5-5
+  (5-1 and 5-4 go one step beyond the brief, for consistency). No physical
+  cause attributed to the episode.
+- **M2** (4d9a26a) — both abstracts now carry the confirmatory label, the
+  episode concentration and Holm 0.0903. Deviation from the audit's exact
+  wording, forced by its own one-page gate: before M2 the Farsi abstract
+  filled its page exactly and the English abstract *already* spilled its last
+  line and keywords onto a second page (pre-existing, found while checking
+  the gate). Sentence compressed (same facts; Farsi drops the word HAC) and
+  layout tightened (\enlargethispage 2 lines on both; English paragraph gaps
+  .35cm → .15cm). Rendered and checked: both fit one page.
+- **Minors** — 4-2 std wording (2579551); LSTM docstring cadence (2c7efad);
+  THESIS-BRIEF threshold stats / means / RQ4 wording (on disk, gitignored;
+  each value recomputed first: 37.6876, 16.6742, 34.68, 31.67, LEAR two-sided
+  p 0.2843, SARIMAX Holm 0.0869); CHECKLIST refreshed (this commit). Not
+  changed, per the audit: thesis length, the uncited bib entries.
+
+Verification (§7): pytest -m "not network" 603 passed, 1 failed —
+test_ledger_gate::test_the_repo_ledger_is_blocking_today, pre-existing and
+unrelated (it asserts the live ledger blocks at a fixed 2026-08-27 date; its
+inputs are untouched today; the audit lists it too). XeLaTeX+BibTeX: 0
+errors, 0 undefined references, 0 undefined citations, 174 PDF pages (was
+172). check_refs.py clean, audit_integers.py 0 bare integers. No pre-existing
+file under reports/tables, data/processed, models/frozen modified or deleted
+since v1.0-results. Grep gate ("small but significant", «مطابق تعریف مرجع»)
+returns nothing. Control-character scan clean.
+
+Open for the author: review all of the above (APPROVALS.md 2026-10-27);
+supervisor review of the abstracts; check Holm 1979 / LightGBM 2017 /
+Newey-West 1987 end page against the publisher records; the examiner
+questions at the end of the audit report. Pages: not banked — the body grew
+(4-5-1 subsection + figure), but the ledger is the author's to update after
+approval; deferral recorded here per the reconciliation rule.

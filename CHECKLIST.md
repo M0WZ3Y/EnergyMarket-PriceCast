@@ -4,9 +4,15 @@ Generated 2026-08-05, refreshed **2026-08-30** (week 8 of 12). The single
 actionable list; `NEXT_SESSION.md` is the context handoff and
 `thesis/page-quota.md` is the pace tracker.
 
-**The whole picture in one line:** all code is done, frozen and now fully
-green (481 tests), 0 of 100 pages are written, and two supervisor dates do
-not move.
+> **Status refresh 2026-10-27 (thesis audit).** The 2026-08-30 snapshot below
+> is historical. Current state: body printed to p. 134 (`thesis/page_ledger.csv`,
+> 2026-10-25); the audit fixes M1–M5 are applied (see the P0 block and
+> `logs/decisions.md` 2026-10-27); the SHAP citation, dataset-shift literature
+> and glossary items below are closed.
+
+**The whole picture in one line (as of 2026-08-30):** all code is done, frozen
+and now fully green (481 tests), 0 of 100 pages are written, and two supervisor
+dates do not move.
 
 | | Date | Days from 2026-08-30 | Needs |
 |---|---|---|---|
@@ -26,7 +32,17 @@ not move.
 
 ## P0 — Blocking. Do before writing the sections they gate.
 
-- [ ] **Add the SHAP source paper to the bibliography.** `references.bib` has
+- [x] **Thesis audit 2026-10-27 (`Thesis_wiring/thesis_audit_report.md`).**
+      M4 core-method citations — 9c00759. M3 dataset-shift literature — 3c6c756.
+      M1 naive is a similar-day variant of the Lago rule — 7103707 (thesis),
+      1dd62c8 (docstring/config). M5 regime-aware gain concentrated in
+      Jan–Feb 2017, post-hoc B6 + figure 19 — ff39399. M2 abstracts — 4d9a26a.
+      Minors: 2579551, 2c7efad. Details: `logs/decisions.md` 2026-10-27.
+
+- [x] **Add the SHAP source paper to the bibliography.** *(Closed — verified
+      2026-10-27: `lundberg_unified_2017` is in the working bib and cited in 4-6;
+      `2-6-xai.tex` has no `[NEEDS CITATION]` left. TreeSHAP itself,
+      `lundberg_local_2020`, added by audit M4.)* `references.bib` has
       **no entry for SHAP at all** (searched 2026-09-02), although SHAP is a
       named deliverable and section 4-6 rests entirely on it. Section
       `2-6-xai.tex` carries a `[NEEDS CITATION]` marker in its place. Add via
@@ -34,7 +50,9 @@ not move.
       Also add at least one source on feature-attribution limits under
       correlated features, since chapter 4 discusses exactly that.
 
-- [ ] **Add dataset-shift literature to the bibliography.** Zero entries on
+- [x] **Add dataset-shift literature to the bibliography.** *(Closed 2026-10-27
+      by audit M3, commit 3c6c756: Quiñonero-Candela 2008, Moreno-Torres 2012,
+      Shimodaira 2000, Gama 2014, cited in 2-9 and 5-2.)* Zero entries on
       covariate shift, dataset shift, concept drift or domain adaptation.
       After the §10.3 finding, chapter 5's central mechanism claim has no
       support in chapter 2 — the discussion makes a claim the literature
@@ -42,7 +60,8 @@ not move.
       two together will find. Three to five canonical anchors close it.
       Marked `[NEEDS CITATION]` in `2-9-gap.tex`.
 
-- [ ] **Empty or replace the back-matter glossary.** `dicen2fa.tex` /
+- [x] **Empty or replace the back-matter glossary.** *(Closed — verified
+      2026-10-27: `dicen2fa.tex`/`dicfa2en.tex` now hold the project's own terms.)* `dicen2fa.tex` /
       `dicfa2en.tex` still ship the template's own tutorial vocabulary
       ("Quotient graph", "Reducible", "Vector space" — Finsler geometry) and
       it renders in the compiled PDF.
