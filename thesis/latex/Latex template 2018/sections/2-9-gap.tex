@@ -99,24 +99,26 @@
 
 \begin{table}[ht]
 \centering
-\small
-\setlength{\tabcolsep}{4pt}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
 \caption{مقایسه جنبه‌های روش‌شناختی چند مطالعه شاخص با پژوهش حاضر (بر پایه آنچه در منابع گزارش شده است).}
 \label{tab:gap}
-\begin{tabular}{lcccccc}
-\hline
-مطالعه & داده عمومی & چندخانواده & معناداری & رژیم‌محور & تفسیرپذیری & خارج از توزیع \\
-\hline
-\lr{Lago} \cite{lago_forecasting_2021}      & \checkmark & \checkmark & \checkmark & $\times$   & $\times$   & $\times$   \\
-\lr{Poggi} \cite{poggi_electricity_2023}    & $\times$   & \checkmark & $\times$   & $\times$   & $\times$   & $\times$   \\
-\lr{Trebbien} \cite{trebbien_explainable_2023} & $\times$ & $\times$   & $\times$   & $\times$   & \checkmark & $\times$   \\
-\lr{Ghelasi} \cite{ghelasi_day-ahead_2025}  & $\times$   & $\times$   & $\times$   & $\times$   & \checkmark & $\times$   \\
-\lr{Ugurlu} \cite{ugurlu_electricity_2018}  & $\times$   & نسبی       & $\times$   & $\times$   & $\times$   & $\times$   \\
-\lr{Zhang} \cite{zhang_deep_2020}           & $\times$   & $\times$   & $\times$   & $\times$   & $\times$   & $\times$   \\
-\lr{Nitsch} \cite{nitsch_applying_2024}     & $\times$   & نسبی       & $\times$   & $\times$   & $\times$   & نسبی       \\
-\hline
-پژوهش حاضر                                  & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
-\hline
+\def\gapcell#1{\parbox[t]{2.1cm}{\raggedright #1\strut}}%
+\renewcommand{\arraystretch}{1.1}%
+\begin{tabular}{lllllll}
+\toprule
+مطالعه & \gapcell{داده عمومی} & \gapcell{چندخانواده} & \gapcell{معناداری} & \gapcell{رژیم‌محور} & \gapcell{تفسیرپذیری} & \gapcell{خارج از توزیع} \\
+\midrule
+\lr{Lago} \cite{lago_forecasting_2021} & \gapcell{بنچمارک باز پنج بازار و \lr{epftoolbox}} & \gapcell{\lr{LEAR} (آماری) و \lr{DNN} (عمیق)} & \gapcell{آزمون \lr{DM} و \lr{GW}} & \gapcell{ندارد} & \gapcell{ندارد} & \gapcell{ندارد؛ آزمون بر دو سال پایانی هر بازار} \\ \addlinespace[4pt]
+\lr{Poggi} \cite{poggi_electricity_2023} & \gapcell{آلمان، ۲۰۲۰ تا میانه ۲۰۲۲؛ داده تنها بنا به درخواست} & \gapcell{\lr{SARIMA}، \lr{ARIMA}، \lr{XGBoost} و \lr{LSTM}} & \gapcell{تنها \lr{RMSE}؛ آزمون \lr{DM} ندارد} & \gapcell{ندارد} & \gapcell{ندارد} & \gapcell{آزمون بر ۲۰۲۲ بدون تحلیل تغییر توزیع} \\ \addlinespace[4pt]
+\lr{Trebbien} \cite{trebbien_explainable_2023} & \gapcell{\lr{ENTSO-E} و قیمت سوخت از منبع تجاری} & \gapcell{\lr{GBT} برای تبیین و \lr{LSTM} برای پیش‌بینی} & \gapcell{ندارد} & \gapcell{اثر آستانه‌ای قیمت سوخت در \lr{SHAP}؛ مدل رژیم‌محور ندارد} & \gapcell{\lr{SHAP} بر \lr{GBT}} & \gapcell{ندارد} \\ \addlinespace[4pt]
+\lr{Ghelasi} \cite{ghelasi_day-ahead_2025} & \gapcell{\lr{ENTSO-E} و \lr{Refinitiv} (پولی)} & \gapcell{اقتصادسنجی، \lr{MLP} و \lr{XGBoost}} & \gapcell{آزمون \lr{DM}} & \gapcell{ندارد} & \gapcell{ضرایب مقید به حدود مدل بنیادی} & \gapcell{ارزیابی ۲۰۱۸ تا ۲۰۲۴، شامل بحران انرژی} \\ \addlinespace[4pt]
+\lr{Ugurlu} \cite{ugurlu_electricity_2018} & \gapcell{بازار ترکیه (\lr{EPIAS})، ۲۰۱۳ تا ۲۰۱۶} & \gapcell{هشت مدل آماری و عصبی، از جمله \lr{GRU} و \lr{LSTM}} & \gapcell{آزمون \lr{DM}} & \gapcell{\lr{MS-AR} و \lr{SETAR} تنها به‌عنوان رقیب} & \gapcell{ندارد} & \gapcell{ندارد} \\ \addlinespace[4pt]
+\lr{Zhang} \cite{zhang_deep_2020} & \gapcell{\lr{PJM}، ۲۰۱۸ تا ۲۰۱۹؛ آزمون ۲۸ روز} & \gapcell{رقبا: \lr{LGBM}، \lr{SVR}، \lr{KNN} و \lr{BPNN}} & \gapcell{ندارد} & \gapcell{ندارد} & \gapcell{ندارد} & \gapcell{ندارد} \\ \addlinespace[4pt]
+\lr{Nitsch} \cite{nitsch_applying_2024} & \gapcell{داده شبیه‌سازی مدل باز \lr{AMIRIS}} & \gapcell{مدل‌های ساده تا \lr{N-BEATS} و \lr{TFT}} & \gapcell{ندارد} & \gapcell{ندارد} & \gapcell{ندارد؛ تنها پیشنهاد آینده} & \gapcell{سناریوهای متفاوت بدون بازآموزی (شبیه‌سازی)} \\
+\midrule
+پژوهش حاضر & \gapcell{بنچمارک لاگو؛ \lr{Energy-Charts} برای داده زنده} & \gapcell{آماری، خطی، درختی، عمیق و دو ترکیب} & \gapcell{\lr{DM} با \lr{HAC} و تصحیح هولم} & \gapcell{دو مجموعه وزن آرام و پرتنش} & \gapcell{\lr{SHAP} بر \lr{LightGBM}} & \gapcell{۱۷۳ روز داده زنده ۲۰۲۶} \\
+\bottomrule
 \end{tabular}
 \end{table}
 

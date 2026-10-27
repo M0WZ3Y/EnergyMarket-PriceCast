@@ -5511,3 +5511,29 @@ Newey-West 1987 end page against the publisher records; the examiner
 questions at the end of the audit report. Pages: not banked — the body grew
 (4-5-1 subsection + figure), but the ledger is the author's to update after
 approval; deferral recorded here per the reconciliation rule.
+
+## 2026-10-27 (b) — Table 2-1 (tab:gap): notes instead of checkmarks, and three corrected cells
+
+Author's request: write what each study actually does in every cell of the
+literature-comparison table, not ✓/✗. Every note was taken from the paper's own
+PDF (Thesis References/files), searched for data source and period, model set,
+significance testing, regime handling, interpretability and out-of-period
+evaluation. Never from the title or from memory.
+
+Reading the papers showed the old checkmarks were wrong in places:
+- Ghelasi & Ziel 2025 run Diebold-Mariano tests (their Fig. 12) and compare
+  several families (constrained expert econometric models, MLP, XGBoost,
+  naive and weekday-dummy benchmarks). Old table: significance ✗,
+  multi-family ✗.
+- Ugurlu et al. 2018 run DM tests (their §4.4) and compare eight models
+  (Markov-switching AR, naive, SETAR, SARIMA, CNN, ANN, LSTM, GRU). Old table:
+  significance ✗, multi-family "partial". Their regime models are only
+  rivals, noted as such in the regime column.
+- Zhang et al. 2020 benchmark against LGBM, BPNN, SVR and KNN. Old table:
+  multi-family ✗.
+The paragraph under the table still holds (it says "some" studies) and is
+unchanged. Layout: plain columns with ragged \parbox cells and booktabs rules.
+The array package was tried and rejected: loading it breaks every tabular under
+xepersian (\UseMathForPositioningText undefined). Build: 0 errors, 0 undefined
+refs/cites, 174 pp; table on PDF page 48 (printed 33), rendered and checked.
+Pages: no change to banked pages.
