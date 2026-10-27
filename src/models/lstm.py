@@ -15,7 +15,8 @@ Scaling: StandardScaler fit on the training slice only (per refit), for
 sequence, static, and Y; predictions are inverse-transformed. MAE loss
 (consistent with the headline metric and LightGBM's objective).
 
-Recalibration cadence: same mechanism as LightGBMModel — full refit
+Recalibration cadence: same reuse-between-refits mechanism as
+LightGBMModel, but with cadence 7 (LightGBM's is 1) — full refit
 every `refit_every_n_days` (default 7: retraining a network daily for
 728 origins is impractical on this machine; deviation logged in
 logs/decisions.md), model reused between refits, forecasts still
