@@ -1,0 +1,5 @@
+segment,decile,days,bandwidth,hypothesis,better,other,mae_better_daily,mae_other_daily,p_one_sided,p_two_sided,p_holm_two_sided,note
+top decile,10,226,4,LEAR-LASSO better than LightGBM,LEAR-LASSO,LightGBM,5.082389340064532,6.20204478171113,0.003944895882453503,0.007889791764907006,0.031559167059628024,daily MAE = mean over the day's hours in the decile; each day weighted equally
+top decile,10,226,4,LEAR-LASSO better than LSTM,LEAR-LASSO,LSTM,5.082389340064532,5.813815728406244,0.024299600226524665,0.04859920045304933,0.09719840090609866,daily MAE = mean over the day's hours in the decile; each day weighted equally
+top decile,10,226,4,LEAR-LASSO better than Ensemble (regime-aware),LEAR-LASSO,Ensemble (regime-aware),5.082389340064532,5.24335422076472,0.2320480717706197,0.4640961435412394,0.4640961435412394,daily MAE = mean over the day's hours in the decile; each day weighted equally
+bottom decile,1,218,4,LightGBM better than LEAR-LASSO,LightGBM,LEAR-LASSO,5.881736555579363,6.568674029116401,0.00613933691195967,0.01227867382391934,0.03683602147175802,daily MAE = mean over the day's hours in the decile; each day weighted equally
