@@ -5537,3 +5537,74 @@ The array package was tried and rejected: loading it breaks every tabular under
 xepersian (\UseMathForPositioningText undefined). Build: 0 errors, 0 undefined
 refs/cites, 174 pp; table on PDF page 48 (printed 33), rendered and checked.
 Pages: no change to banked pages.
+
+## 2026-10-30 — PE section 4-9 and macro generation
+
+Instruction files: docs/audit/thesis_pe_integration_for_claude_code.md (PE file),
+docs/audit/thesis_remaining_work_for_claude_code.md (wins where they differ),
+docs/audit/abstract_trim_for_claude_code.md (abstract text). Corrections file
+re-verified first: M1-M5 gates all reproduce, outputs byte-identical, nothing
+left open (M2 had been applied in 4d9a26a; the PE file's "survive Holm" probe
+missed it because the one-page gate had forced the shorter wording).
+
+Post-hoc B8 (b6036e7), approved by the author at the checkpoint. Gates: J1
+snapshot price = benchmark within 0.011 EUR/MWh on 99.989 % of 26,300 h; J2
+17,472 test hours, residual load missing on 2; D0 HAC helper reproduces
+dm_regime_split 'all' p = 0.0226. Reproduced tables:
+
+  decile  RL GW  price  slope  MAE RA  MAE LEAR  MAE LGBM
+  1       22.29   7.92  2.50   7.29    8.06      8.11
+  2       30.87  21.78  1.08   3.43    4.13      3.55
+  3       35.52  26.42  0.78   2.57    3.02      2.69
+  4       38.92  28.91  0.50   2.27    2.67      2.45
+  5       41.76  30.37  0.81   2.21    2.62      2.38
+  6       44.62  32.56  0.59   2.36    2.67      2.57
+  7       47.88  34.69  0.65   2.41    2.78      2.68
+  8       51.48  37.13  0.45   2.67    3.03      2.95
+  9       55.82  40.58  1.03   3.24    3.56      3.66
+  10      63.67  56.03  3.39   7.13    6.44      8.66      r(MAE RA, slope) = 0.96 (descriptive, n = 10)
+
+  segment DM (daily, HAC, project bandwidth; Holm over 4 two-sided)
+  top 226 d   LEAR > LightGBM  5.08 vs 6.20  p1 0.0039  Holm 0.0316
+  top 226 d   LEAR > LSTM      5.08 vs 5.81  p1 0.0243  Holm 0.0972 (not claimed)
+  top 226 d   LEAR > regime    5.08 vs 5.24  p1 0.2320  Holm 0.4641
+  bottom 218  LightGBM > LEAR  5.88 vs 6.57  p1 0.0061  Holm 0.0368
+
+  episode mix (GW; Jan-Feb 2017 / Jan-Feb 2016 / rest): price 46.4/26.0/30.3;
+  load 63.3/61.8/57.2; RL 49.1/46.8/42.8; wind 12.7/13.6/10.2; solar 1.6/1.4/4.2;
+  nuclear 7.2/10.4/8.8; lignite 16.2/16.2/15.3; hard coal 14.8/12.8/10.0;
+  gas 8.3/6.0/4.7; net trade -8.3/-8.3/-6.3; top-RL-decile share 25.7/19.4/8.6 %
+  negative prices: 241 h; RL 15.2; wind 26.8; nuclear+lignite mean 14.3 (all
+  24.0), min 10.37 (printed 10.4, author's ruling; prose says "about"); MAE
+  25.68 vs 3.56
+  hourly profile: r(MAE, mean |dRL|) = 0.05; r(MAE, price std) = 0.93
+
+B8f (9ba4bc1): no frozen table carried the per-regime weights (Table 3-8 typed
+them), so they are recovered as an exact convex decomposition of
+ensemble_regime.csv (residual ~1e-13, sums 1, split 651/77); LEAR-LASSO 0.237
+calm -> 0.375 stressed, identical to Table 3-8. Macros \phPeWCalmLear,
+\phPeWStrLear.
+
+Commits: b6036e7 b8 + tests + figures 20-21; 9ba4bc1 macros (42 \phPe*) and the
+two generated tables; d7ae3f8 section 4-9; 8af1f1e edits to 4-2, 4-5-1, 3-8,
+4-7, 1-4, 1-5, 5-1, 5-2, 5-4, 5-5, glossary; f0e2fe5 abstracts (text of
+abstract_trim; gate passes without the SHAP fallback); 53cd261 CHECKLIST.
+
+Choices made: figures 20-21 in Persian (PE file) with *_en variants, although
+figures 17-19 keep English in-figure text (export-results); the Persian
+y-label of 20(b) is all-Persian because Latin inside rotated Persian text is
+reordered. In 4-7 the linear member is said to beat LightGBM on the upper
+segment, not to be "most accurate" (it does not beat LSTM after Holm). 3-8 had
+no \powerreading paragraph, so one was added at the end of the section.
+
+Verification: pytest -m "not network" 614 passed, 1 failed -- the known
+test_ledger_gate::test_the_repo_ledger_is_blocking_today (date-bound,
+pre-existing, inputs untouched). XeLaTeX+BibTeX: 0 errors, 0 undefined
+references/citations, 0 BibTeX warnings; 181 PDF pages; body printed pp. 1-142;
+4-9 printed pp. 120-125, in the TOC; figures 4-9 and 4-10 (files 20, 21) in the
+list of figures. check_refs.py and audit_integers.py clean. No file under
+reports/tables, data/processed, models/frozen or data/raw changed. No typed
+decimals and no "spike" in 4-9-power-reading.tex.
+
+Pages: not banked; the author updates thesis/page_ledger.csv after approving
+the 10-30 units (deferral recorded here per the reconciliation rule).
