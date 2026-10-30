@@ -1,32 +1,19 @@
 # What's left — prioritized checklist
 
-Generated 2026-08-05, refreshed **2026-08-30** (week 8 of 12). The single
+Generated 2026-08-05, last refreshed **2026-10-30**. The single
 actionable list; `NEXT_SESSION.md` is the context handoff and
 `thesis/page-quota.md` is the pace tracker.
 
-> **Status refresh 2026-10-27 (thesis audit).** The 2026-08-30 snapshot below
-> is historical. Current state: body printed to p. 134 (`thesis/page_ledger.csv`,
-> 2026-10-25); the audit fixes M1–M5 are applied (see the P0 block and
-> `logs/decisions.md` 2026-10-27); the SHAP citation, dataset-shift literature
-> and glossary items below are closed.
-
-**The whole picture in one line (as of 2026-08-30):** all code is done, frozen
-and now fully green (481 tests), 0 of 100 pages are written, and two supervisor
-dates do not move.
-
-| | Date | Days from 2026-08-30 | Needs |
-|---|---|---|---|
-| Week-9 partial review | **2026-08-31** | **1** | ~60pp |
-| Week-10 full-draft review | **2026-09-07** | 8 | 100pp |
-| Schedule end | 2026-09-27 | 28 | revisions, article, defense |
-
-> ⛔ **Read that table again.** The partial review is *tomorrow* and the ledger
-> holds **0 banked pages** against a ~60pp expectation. The 2026-08-05 plan
-> targeted 66pp by Aug 28; the intervening three weeks went into code
-> (power-engineering features, the ablation study and its controls, the
-> benchmark pin, the MVP dashboard) — all of it real and all of it now closed,
-> but none of it pages. Nothing in this file can fix that; only writing can.
-> The technical side is done, so from here the only P1 is prose.
+> **Current state (refreshed 2026-10-30).** The thesis is written and compiles
+> to 181 PDF pages; the body is printed pp. 1–142 (chapters 1–5, PDF pp. 16–157),
+> including the new section 4-9 (power-system reading of forecast error, printed
+> from p. 120). Audit fixes M1–M5 and the power-engineering integration are
+> applied and committed locally; what remains is review and approval, not
+> writing or code. Versioned builds: `Thesis_wiring/versions/` (VERSIONS.md).
+>
+> The 2026-08-30 schedule snapshot this file used to open with (week-8 dates,
+> "0 of 100 pages written") is obsolete and was removed on 2026-10-30; see git
+> history for it.
 
 ---
 
@@ -38,6 +25,27 @@ dates do not move.
       1dd62c8 (docstring/config). M5 regime-aware gain concentrated in
       Jan–Feb 2017, post-hoc B6 + figure 19 — ff39399. M2 abstracts — 4d9a26a.
       Minors: 2579551, 2c7efad. Details: `logs/decisions.md` 2026-10-27.
+
+- [x] **Table 2-1 (tab:gap): per-cell notes instead of checkmarks** — f0b276b
+      (three cells corrected from the source PDFs). `logs/decisions.md` 2026-10-27 (b).
+
+- [x] **Power-engineering integration (docs/audit/thesis_pe_integration +
+      thesis_remaining_work + abstract_trim).** b8 diagnostics, tests, figures
+      20–21 — b6036e7. Macros and generated tables (incl. b8f weights) —
+      9ba4bc1. Section 4-9 — d7ae3f8. Edits to 4-2, 4-5-1, 3-8, 4-7, 1-4, 1-5,
+      5-1/5-2/5-4/5-5 and glossary — 8af1f1e. Abstracts trimmed, one-page gate
+      passes — f0e2fe5. Details: `logs/decisions.md` 2026-10-30.
+
+- [ ] **Author approval of the 2026-10-25, 2026-10-27 and 2026-10-30 units.**
+      Every unit from the power-engineering thread, the audit fixes, Table 2-1
+      and section 4-9 is logged `UNREVIEWED by author` in `thesis/APPROVALS.md`.
+
+- [ ] **Supervisor review of both abstracts** (changed 2026-10-25, 10-27 and
+      10-30; EN and FA kept aligned).
+
+- [ ] **Hand-check three bibliography entries added without a DOI check:**
+      Holm 1979 (JSTOR), LightGBM 2017 (NeurIPS proceedings), Newey–West 1987
+      end page (JSTOR). Flagged in the references.bib block header.
 
 - [x] **Add the SHAP source paper to the bibliography.** *(Closed — verified
       2026-10-27: `lundberg_unified_2017` is in the working bib and cited in 4-6;
