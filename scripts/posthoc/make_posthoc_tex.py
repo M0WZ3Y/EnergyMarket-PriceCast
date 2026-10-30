@@ -2,7 +2,7 @@
 
     python scripts/posthoc/make_posthoc_tex.py
 
-Reads reports/posthoc/*.csv (scripts/posthoc/b1..b7) and the frozen tables in
+Reads reports/posthoc/*.csv (scripts/posthoc/b1..b8f) and the frozen tables in
 reports/tables/, and writes into thesis/latex/Latex template 2018/tables/:
 
   posthoc_numbers.tex        \newcommand macros for every post-hoc number the
@@ -10,6 +10,8 @@ reports/tables/, and writes into thesis/latex/Latex template 2018/tables/:
   posthoc_ood_support.tex    table: feature support, exog_1 and exog_2 (5-2)
   posthoc_ood_rescore.tex    table: OOD re-score with constant-factor load rescaling (5-2)
   posthoc_rq4_dm.tex         table: RQ4 DM tests, direct vs aggregated (4-4)
+  posthoc_segment_dm.tex     table: DM tests at the two ends of the merit order (4-9, b8b)
+  posthoc_episode_mix.tex    table: Jan-Feb 2017 generation mix vs 2016 and rest (4-9, b8c)
   posthoc_shap_shares.tex    table: Table 4-11 as shares (4-6)
   app_posthoc_exog12.tex     table د-۱: both exog series rescaled (appendix د)
   app_posthoc_selection.tex  table د-۲: price_D-1 |SHAP| inside calm days (appendix د)
@@ -107,6 +109,12 @@ def main() -> None:
     b5 = pd.read_csv(PH / "b5_two_sided.csv")
     b6 = pd.read_csv(PH / "b6_episode_concentration.csv").set_index("subset")
     b7 = pd.read_csv(PH / "b7_naive_standard.csv").set_index("rule")
+    b8a = pd.read_csv(PH / "b8a_merit_order_deciles.csv").set_index("decile")
+    b8b = pd.read_csv(PH / "b8b_segment_dm.csv").set_index("hypothesis")
+    b8c = pd.read_csv(PH / "b8c_episode_mix.csv").set_index("window")
+    b8d = pd.read_csv(PH / "b8d_negative_price.csv").set_index("set")
+    b8e = pd.read_csv(PH / "b8e_hourly_profile.csv")
+    b8f = pd.read_csv(PH / "b8f_regime_weights.csv").set_index(["regime", "member"])["weight"]
     split = pd.read_csv(TAB / "dm_regime_split.csv").set_index("subset")
     support = pd.read_csv(TAB / "feature_support.csv", index_col=0)
 
@@ -180,6 +188,36 @@ def main() -> None:
         assert abs(b6.loc[sub, "p_one_sided"] - split.loc[sub, "DM p (HAC)"]) < 1e-12
     assert b6.loc["stressed", "days"] == 77 and exc["days"] == 669 and exs["days"] == 49
     assert exc["p_one_sided"] > 0.05 and exs["p_one_sided"] > 0.05 and ep["share_of_total_gain"] > 0.9
+    # B8 (PE integration, section 4-9) -- every clause of the 4-9 prose:
+    ra = "mae_Ensemble (regime-aware)"
+    slope, mid = b8a["slope_eur_mwh_per_gw"], b8a.loc[3:8]
+    # "flat middle (deciles 3-8), two steep ends"; "error follows the same pattern"
+    assert slope.loc[1] > mid["slope_eur_mwh_per_gw"].max() and slope.loc[10] > mid["slope_eur_mwh_per_gw"].max()
+    assert b8a.loc[1, ra] > mid[ra].max() and b8a.loc[10, ra] > mid[ra].max()
+    dec_corr = float(b8a["r_mae_regime_vs_slope"].iloc[0])
+    assert dec_corr > 0.9
+    top_lgbm = b8b.loc["LEAR-LASSO better than LightGBM"]
+    top_lstm = b8b.loc["LEAR-LASSO better than LSTM"]
+    bot = b8b.loc["LightGBM better than LEAR-LASSO"]
+    # "LEAR-LASSO beats LightGBM at the top, LightGBM beats LEAR-LASSO at the bottom,
+    # both surviving Holm"; "LEAR-LASSO over LSTM at the top does not survive Holm"
+    assert top_lgbm["mae_better_daily"] < top_lgbm["mae_other_daily"] and top_lgbm["p_holm_two_sided"] < 0.05
+    assert bot["mae_better_daily"] < bot["mae_other_daily"] and bot["p_holm_two_sided"] < 0.05
+    assert top_lstm["p_holm_two_sided"] > 0.05
+    e17, e16, rest = b8c.loc["Jan-Feb 2017"], b8c.loc["Jan-Feb 2016"], b8c.loc["rest of test"]
+    # "RL rose, nuclear fell; gas and coal made up the gap"; top-decile share 2017 > 2016 > rest
+    assert e17["residual_load"] > e16["residual_load"] and e17["nuclear"] < e16["nuclear"]
+    assert e17["gas"] > e16["gas"] and e17["hard_coal"] > e16["hard_coal"]
+    assert e17["share_top_rl_decile"] > e16["share_top_rl_decile"] > rest["share_top_rl_decile"]
+    neg, allh = b8d.loc["negative-price hours"], b8d.loc["all test hours"]
+    # "inflexible output roughly equal to residual load"; "error far above the overall MAE"
+    assert abs(neg["inflexible_mean_gw"] - neg["rl_mean_gw"]) < 0.1 * neg["rl_mean_gw"]
+    assert neg[ra] > 5 * allh[ra]
+    r_ramp, r_sd = float(b8e["r_mae_vs_abs_d_rl"].iloc[0]), float(b8e["r_mae_vs_price_std"].iloc[0])
+    # "the ramp expectation is not supported; error follows price volatility"
+    assert abs(r_ramp) < 0.2 and r_sd > 0.9
+    # 3-8: "the stressed weight set shifts toward LEAR-LASSO"
+    assert b8f.loc[("stressed", "LEAR-LASSO")] > b8f.loc[("calm", "LEAR-LASSO")]
 
     # ---- macros ------------------------------------------------------------
     ex = b5[b5["family"].str.startswith("exploratory")].set_index("comparison")
@@ -230,6 +268,48 @@ def main() -> None:
         "phTotGain": f(b6.loc["all", "sum_d"], 2),
         "phEpExclP": f(exc["p_one_sided"]),
         "phEpExclStrP": f(exs["p_one_sided"]),
+        # PE (section 4-9): merit-order diagnostics, b8a-b8f
+        "phPeSlopeBot": f(slope.loc[1], 2),
+        "phPeSlopeTop": f(slope.loc[10], 2),
+        "phPeSlopeMidMin": f(mid["slope_eur_mwh_per_gw"].min(), 2),
+        "phPeSlopeMidMax": f(mid["slope_eur_mwh_per_gw"].max(), 2),
+        "phPeMaeBot": f(b8a.loc[1, ra], 2),
+        "phPeMaeTop": f(b8a.loc[10, ra], 2),
+        "phPeMaeMidMin": f(mid[ra].min(), 2),
+        "phPeMaeMidMax": f(mid[ra].max(), 2),
+        "phPeDecCorr": f(dec_corr, 2),
+        "phPeTopDays": fa_int(top_lgbm["days"]),
+        "phPeTopLearMae": f(top_lgbm["mae_better_daily"], 2),
+        "phPeTopLgbmMae": f(top_lgbm["mae_other_daily"], 2),
+        "phPeTopP": f(top_lgbm["p_one_sided"]),
+        "phPeTopPHolm": f(top_lgbm["p_holm_two_sided"]),
+        "phPeTopLstmPHolm": f(top_lstm["p_holm_two_sided"]),
+        "phPeBotDays": fa_int(bot["days"]),
+        "phPeBotLgbmMae": f(bot["mae_better_daily"], 2),
+        "phPeBotLearMae": f(bot["mae_other_daily"], 2),
+        "phPeBotP": f(bot["p_one_sided"]),
+        "phPeBotPHolm": f(bot["p_holm_two_sided"]),
+        "phPeEpRL": f(e17["residual_load"], 1),
+        "phPeEpRLref": f(e16["residual_load"], 1),
+        "phPeEpNuc": f(e17["nuclear"], 1),
+        "phPeEpNucRef": f(e16["nuclear"], 1),
+        "phPeEpGas": f(e17["gas"], 1),
+        "phPeEpGasRef": f(e16["gas"], 1),
+        "phPeEpCoal": f(e17["hard_coal"], 1),
+        "phPeEpCoalRef": f(e16["hard_coal"], 1),
+        "phPeEpTopShare": f(100 * e17["share_top_rl_decile"], 1),
+        "phPeEpTopShareRef": f(100 * e16["share_top_rl_decile"], 1),
+        "phPeRestTopShare": f(100 * rest["share_top_rl_decile"], 1),
+        "phPeNegHours": fa_int(neg["hours"]),
+        "phPeNegRL": f(neg["rl_mean_gw"], 1),
+        "phPeNegInflex": f(neg["inflexible_mean_gw"], 1),
+        "phPeNegInflexMin": f(neg["inflexible_min_gw"], 1),
+        "phPeNegMae": f(neg[ra], 2),
+        "phPeAllMae": f(allh[ra], 2),
+        "phPeRampCorr": f(r_ramp, 2),
+        "phPeSdCorr": f(r_sd, 2),
+        "phPeWCalmLear": f(b8f.loc[("calm", "LEAR-LASSO")], 3),
+        "phPeWStrLear": f(b8f.loc[("stressed", "LEAR-LASSO")], 3),
         # C8 / 5-3: the value Figure 5-1 shows, from the frozen OOD table
         "phRmaeLgbmFrozen": f(frozen_ood.loc["LightGBM", "rMAE"]),
         # Latin-digit twins for the English abstract
@@ -291,6 +371,52 @@ def main() -> None:
         r"است. آماره مثبت به معنای دقت بیشتر مسیر تجمیعی است.",
         "lrrrrr",
         r"مدل & \lr{MAE} مستقیم & \lr{MAE} تجمیعی & آماره & \lr{p} دوطرفه & \lr{p} هولم",
+        "\n".join(rows)))
+
+    # ---- 4-9: segment DM ---------------------------------------------------
+    seg_fa = {10: "دهک بالایی", 1: "دهک پایینی"}
+    rows = []
+    for hyp, r in b8b.iterrows():
+        rows.append(rf"{seg_fa[int(r['decile'])]} & {fa_int(r['days'])} & "
+                    rf"{FA_MODEL[r['better']]} بهتر از {FA_MODEL[r['other']]} & "
+                    rf"{f(r['mae_better_daily'], 2)} & {f(r['mae_other_daily'], 2)} & "
+                    rf"{p_cell(r['p_one_sided'])} & {p_cell(r['p_holm_two_sided'])} \\")
+    write("posthoc_segment_dm.tex", HEADER.format(src="reports/posthoc/b8b_segment_dm.csv") + table_float(
+        "tab:pe-segment-dm",
+        r"تحلیل تکمیلی پس از تثبیت: آزمون دیبولد-ماریانو با تصحیح \lr{HAC} در دو انتهای منحنی "
+        r"ترتیب شایستگی (دهک پایینی و بالایی بار خالص محقق‌شده). برای هر روز، میانگین خطای مطلق "
+        r"ساعت‌های همان دهک محاسبه شده است؛ ازاین‌رو \lr{MAE} روزانه با \lr{MAE} ساعتی "
+        r"\cref{fig:pe-merit-order} تفاوت دارد. این خانواده از پیش اعلام نشده بود؛ تصحیح "
+        r"هولم-بونفرونی بر چهار آزمون دوطرفه اعمال شده است.",
+        "lllrrrr",
+        r"بخش & روز & فرضیه & \lr{MAE} بهتر & \lr{MAE} دیگر & \lr{p} یک‌طرفه & \lr{p} هولم",
+        "\n".join(rows)))
+
+    # ---- 4-9: episode mix ---------------------------------------------------
+    mix_rows = [
+        ("price", "قیمت (یورو بر مگاوات‌ساعت)"),
+        ("load", "بار"),
+        ("residual_load", "بار خالص"),
+        ("wind", "باد (خشکی و دریایی)"),
+        ("solar", "خورشیدی"),
+        ("nuclear", "هسته‌ای"),
+        ("lignite", "لیگنیت"),
+        ("hard_coal", "زغال‌سنگ"),
+        ("gas", "گاز"),
+        ("net_cross_border", "تبادل مرزی خالص"),
+    ]
+    cols = ["Jan-Feb 2017", "Jan-Feb 2016", "rest of test"]
+    rows = [rf"{fa} & " + " & ".join(f(b8c.loc[c, k], 1) for c in cols) + r" \\" for k, fa in mix_rows]
+    rows.append(r"\midrule")
+    rows.append(r"ساعت‌های دهک بالایی بار خالص (درصد) & "
+                + " & ".join(f(100 * b8c.loc[c, "share_top_rl_decile"], 1) for c in cols) + r" \\")
+    write("posthoc_episode_mix.tex", HEADER.format(src="reports/posthoc/b8c_episode_mix.csv") + table_float(
+        "tab:pe-episode-mix",
+        r"تحلیل تکمیلی پس از تثبیت: میانگین تولید محقق‌شده به تفکیک سوخت، بار و بار خالص "
+        r"(گیگاوات) در ژانویه و فوریه ۲۰۱۷، همان فصل در سال ۲۰۱۶، و بقیه دوره آزمون. داده: "
+        r"\lr{Energy-Charts}، فقط آلمان. تبادل مرزی منفی به معنای صادرات خالص است.",
+        "lrrr",
+        r"متغیر & ژانویه و فوریه ۲۰۱۷ & ژانویه و فوریه ۲۰۱۶ & بقیه دوره آزمون",
         "\n".join(rows)))
 
     # ---- 4-6: SHAP shares --------------------------------------------------

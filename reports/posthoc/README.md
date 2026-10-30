@@ -27,6 +27,7 @@ aborts if it cannot.
 | `b8d_negative_price.csv` | `b8_merit_order_diagnostics.py` | The 241 negative-price test hours vs all test hours: RL, wind, nuclear + lignite (mean, min), regime-aware MAE. |
 | `b8e_hourly_profile.csv` | `b8_merit_order_diagnostics.py` | Per hour of day: regime-aware MAE, mean |hour-to-hour ΔRL|, price std; r(MAE, |ΔRL|) = 0.05, r(MAE, price std) = 0.93. |
 | `b8_hourly_join.csv` | `b8_merit_order_diagnostics.py` | The joined test hours (input of figures 20–21, `scripts/figures/merit_order_error.py`). |
+| `b8f_regime_weights.csv` | `b8f_regime_weights.py` | PE integration 2026-10-30. Calm and stressed weight vectors of the regime-aware ensemble, recovered as an exact convex decomposition of `ensemble_regime.csv` over the member forecasts on days labelled by the previous-day rule (no frozen table carried them; Table 3-8 typed them). GATES: max residual < 1e-9 (observed ~1e-13), weights >= 0 and sum to 1, split 651 calm / 77 stressed = dm_regime_split.csv. LEAR-LASSO 0.237 calm -> 0.375 stressed. |
 
 **B1 decision rule triggered.** Rescaling exog_1 recovers *none* of the excess
 error: every fitted model and both ensembles get worse (share recovered −0.03
