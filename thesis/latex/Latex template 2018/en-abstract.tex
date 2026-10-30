@@ -2,34 +2,32 @@
 % If a number changes there, change it here in the same pass.
 \latinkeywords{Electricity Price Forecasting; EPEX-DE; Machine Learning; Regime-Aware Ensemble; Diebold--Mariano Test; SHAP; Covariate Shift.}
 
-\en-abstract{\enlargethispage{2\baselineskip}% 2026-10-27 (audit M2): with paragraph gaps .35cm -> .15cm, keeps abstract + keywords on one page; it already spilled before M2
-This thesis studies day-ahead electricity price forecasting for the German market
-(EPEX-DE) on two horizons: the 24-value vector of next-day hourly prices and the
-daily baseload average. It uses the public benchmark of Lago et al. (52,416 hourly
-observations, 2012 to 2017), with the final two years (728 daily origins) held out
-for testing. Five models
--- naive, SARIMAX, LEAR-LASSO, LightGBM and LSTM -- and two weighted ensembles,
-static and regime-aware, are evaluated under walk-forward validation with daily
-recalibration, and compared with HAC-corrected Diebold-Mariano tests and
-Holm-Bonferroni correction.
+\en-abstract{\enlargethispage{2\baselineskip}% 2026-10-30: abstract trimmed for the PE sentence
+This thesis forecasts German day-ahead electricity prices (EPEX-DE) on two horizons:
+the 24 next-day hourly prices and the daily baseload average. On the public benchmark
+of Lago et al. (52,416 hourly observations, 2012--2017; the final 728 daily origins
+held out), five models -- naive, SARIMAX, LEAR-LASSO, LightGBM and LSTM -- and two
+weighted ensembles, static and regime-aware, are evaluated by walk-forward validation
+with daily recalibration and compared with HAC-corrected Diebold--Mariano tests and
+Holm correction.
 \\[.15cm]
-The regime-aware ensemble achieves the best MAE (3.5569 EUR/MWh, against 7.7501
-for the naive model), sMAPE (14.6439) and rMAE (0.3897), but the lowest RMSE of all
-seven configurations belongs to the linear LEAR-LASSO model (6.4750). LSTM and LEAR-LASSO are statistically indistinguishable
-(p = 0.4036). The regime-aware ensemble beats the static one by \phEnEffAllPct\% in MAE
-(confirmatory HAC p = 0.0226; 77 stressed days, p = 0.0063), mostly in one winter
-episode; Holm-corrected, p = 0.0903. Against published results, it ties two reference variants
-and loses to the DNN ensemble (p = 0.0127). In LightGBM's SHAP attributions, the
-previous day's price rises from \phEnShareDOneCalm\% to \phEnShareDOneStr\% under stress; calm days with an equally atypical previous-day price show the
-same rise, so it is not a regime effect.
-A physical-mechanism ablation (LEAR-LASSO) finds that only the residual-load ramp block significantly cuts MAE (7.72\%).
+The regime-aware ensemble has the best MAE (3.5569 EUR/MWh; naive 7.7501), but
+LEAR-LASSO has the lowest RMSE (6.4750), and LSTM and LEAR-LASSO are statistically
+tied (p = 0.4036). The regime-aware ensemble beats the static one by \phEnEffAllPct\%
+in MAE (confirmatory HAC p = 0.0226; 77 stressed days, p = 0.0063), mostly in one
+winter episode; Holm-corrected, p = 0.0903. Against published results, it ties two
+reference variants and loses to the DNN ensemble (p = 0.0127). Linked to realised
+generation, forecast error tracks the slope of the empirical merit order and rises
+several-fold at both steep ends, where the linear model is more accurate at the upper
+end and the tree model at the lower end; in an ablation, only the residual-load ramp
+cuts MAE significantly (7.72\%). LightGBM's SHAP share of the previous day's price
+rises from \phEnShareDOneCalm\% to \phEnShareDOneStr\% under stress, but equally
+atypical calm days show the same rise, so it is not a regime effect.
 \\[.15cm]
-On 173 days of live 2026 data (an out-of-distribution test), all fitted
-models and both ensembles fall behind a weekly naive forecast (rMAE > 1).
-The load input differs in definition between training (control-area load) and
-serving (national load) by a factor of 2.553, but post-hoc constant-factor
-rescaling makes every fitted model worse; the degradation is consistent with the 2026
-price-level shift.
+On 173 days of live 2026 data, all fitted models and both ensembles fall behind a
+weekly naive forecast (rMAE > 1). Rescaling the load input, defined differently in
+training and serving (factor 2.553), makes every fitted model worse; the degradation
+is consistent with the 2026 price-level shift.
 }
 %%%%%%%%%%%%%%%%%%%%% کدهای زیر را تغییر ندهید.
 
