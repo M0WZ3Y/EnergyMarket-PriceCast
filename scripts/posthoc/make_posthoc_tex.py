@@ -2,7 +2,7 @@
 
     python scripts/posthoc/make_posthoc_tex.py
 
-Reads reports/posthoc/*.csv (scripts/posthoc/b1..b8f) and the frozen tables in
+Reads reports/posthoc/*.csv (scripts/posthoc/b1..b9) and the frozen tables in
 reports/tables/, and writes into thesis/latex/Latex template 2018/tables/:
 
   posthoc_numbers.tex        \newcommand macros for every post-hoc number the
@@ -13,6 +13,9 @@ reports/tables/, and writes into thesis/latex/Latex template 2018/tables/:
   posthoc_segment_dm.tex     table: DM tests at the two ends of the merit order (4-9, b8b)
   posthoc_episode_mix.tex    table: Jan-Feb 2017 generation mix vs 2016 and rest (4-9, b8c)
   posthoc_shap_shares.tex    table: Table 4-11 as shares (4-6)
+  posthoc_ev_battery.tex     table: battery arbitrage value and its DM tests (4-10, b9a/b9b)
+  posthoc_ev_sensitivity.tex table: battery-design sensitivity (4-10, b9c)
+  posthoc_ev_flex.tex        table: flexible-load value and its DM tests (4-10, b9d/b9e)
   app_posthoc_exog12.tex     table د-۱: both exog series rescaled (appendix د)
   app_posthoc_selection.tex  table د-۲: price_D-1 |SHAP| inside calm days (appendix د)
 
@@ -65,8 +68,15 @@ def f(v: float, nd: int = 4, sign: bool = False) -> str:
 def p_cell(p: float) -> str:
     if p >= 1e-4:
         return f(p)
+    if p < 1e-16:  # below double precision: the normal tail underflows to 0
+        return r"$<10^{-16}$"
     mant, exp = f"{p:.1e}".split("e")
     return rf"${mant}\times10^{{{int(exp)}}}$"
+
+
+def eur(v: float, sign: bool = False) -> str:
+    """Whole euros with a thousands separator, e.g. \\fnum{37,448}."""
+    return rf"\fnum{{{v:+,.0f}}}" if sign else rf"\fnum{{{v:,.0f}}}"
 
 
 def fa_int(n: int) -> str:
@@ -115,6 +125,12 @@ def main() -> None:
     b8d = pd.read_csv(PH / "b8d_negative_price.csv").set_index("set")
     b8e = pd.read_csv(PH / "b8e_hourly_profile.csv")
     b8f = pd.read_csv(PH / "b8f_regime_weights.csv").set_index(["regime", "member"])["weight"]
+    b9a = pd.read_csv(PH / "b9a_battery_base.csv", index_col="model")
+    b9b = pd.read_csv(PH / "b9b_battery_dm.csv").set_index(["model_a", "model_b"])
+    b9c = pd.read_csv(PH / "b9c_battery_sensitivity.csv", index_col="config")
+    b9d = pd.read_csv(PH / "b9d_flex_load.csv", index_col="model")
+    b9e = pd.read_csv(PH / "b9e_flex_dm.csv").set_index(["cheaper", "than"])
+    b9f = pd.read_csv(PH / "b9f_spread.csv", index_col="model")
     split = pd.read_csv(TAB / "dm_regime_split.csv").set_index("subset")
     support = pd.read_csv(TAB / "feature_support.csv", index_col=0)
 
@@ -219,6 +235,36 @@ def main() -> None:
     # 3-8: "the stressed weight set shifts toward LEAR-LASSO"
     assert b8f.loc[("stressed", "LEAR-LASSO")] > b8f.loc[("calm", "LEAR-LASSO")]
 
+    # 4-10 (EV): economic value, b9a-b9f
+    LEAR, LGBM, LSTM, NAIVE, ST, RA9, PF = ("LEAR-LASSO", "LightGBM", "LSTM", "Naive", "Static ens.",
+                                            "Regime-aware ens.", "Perfect foresight")
+    pct, fpct = b9a["pct_of_perfect"], b9d["pct_of_perfect_saving"]
+    # "up to 90 % of perfect-foresight profit" (abstracts): the best base-case model rounds to 90
+    assert round(pct.drop(PF).max()) == 90 and pct.drop(PF).idxmax() == ST
+    # "LEAR-LASSO earns more than LSTM in every tested design", significant everywhere
+    assert pct[LEAR] > pct[LSTM] and (b9c[LEAR] > b9c[LSTM]).all()
+    assert b9b.loc[(LEAR, LSTM), "p_holm"] < 0.05 and (b9c["p2 LEAR vs LSTM"] < 0.05).all()
+    # "LEAR-LASSO over LightGBM is significant in the base and 1 h designs only: not robust"
+    assert b9b.loc[(LEAR, LGBM), "p_holm"] < 0.05
+    assert set(b9c.index[b9c["p2 LEAR vs LGBM"] < 0.05]) == {"1h, 90%"}
+    # "the regime-aware ensemble adds no economic value over the static one" (both decisions)
+    assert b9b.loc[(RA9, ST), "p_holm"] > 0.05 and (b9c["p2 RA vs static"] > 0.05).all()
+    assert b9e.loc[(RA9, ST), "p_holm"] > 0.05
+    # "accuracy ranks are not value ranks": LightGBM earns more than LSTM, the ensembles lead
+    assert pct[LGBM] > pct[LSTM] and min(pct[ST], pct[RA9]) > pct[[LEAR, LGBM, LSTM, "SARIMAX"]].max()
+    # degradation: the naive rule falls furthest; ordering naive < LEAR-LASSO < static
+    deg = b9c.loc["2h, 90%, 5 EUR/MWh deg."]
+    assert deg[NAIVE] < deg[LEAR] < deg[ST] and deg[NAIVE] < pct[NAIVE] - 20
+    # flexible load: ensemble significantly better than the best single model (LSTM);
+    # single models tied (do NOT claim LSTM better)
+    assert fpct[[LEAR, LGBM, LSTM, "SARIMAX"]].idxmax() == LSTM
+    assert b9e.loc[(ST, LSTM), "p_holm"] < 0.05
+    assert b9e.loc[(LSTM, LEAR), "p_holm"] > 0.05 and b9e.loc[(LSTM, LGBM), "p_holm"] > 0.05
+    # mechanism: LEAR-LASSO keeps more of the spread than LSTM and LightGBM; spread alone
+    # does not explain LightGBM > LSTM (LightGBM keeps less spread but earns more)
+    sp = b9f["pct_of_actual"]
+    assert sp[LEAR] > sp[LSTM] > sp[LGBM] and pct[LGBM] > pct[LSTM]
+
     # ---- macros ------------------------------------------------------------
     ex = b5[b5["family"].str.startswith("exploratory")].set_index("comparison")
     lago = b5[b5["family"].str.startswith("vs Lago")].set_index("comparison")
@@ -310,6 +356,30 @@ def main() -> None:
         "phPeSdCorr": f(r_sd, 2),
         "phPeWCalmLear": f(b8f.loc[("calm", "LEAR-LASSO")], 3),
         "phPeWStrLear": f(b8f.loc[("stressed", "LEAR-LASSO")], 3),
+        # EV (section 4-10): economic value, b9a-b9f
+        "phEvPerfEur": eur(b9a.loc[PF, "profit_eur_2y"]),
+        "phEvNaivePct": f(pct[NAIVE], 1),
+        "phEvLearPct": f(pct[LEAR], 1),
+        "phEvLgbmPct": f(pct[LGBM], 1),
+        "phEvLstmPct": f(pct[LSTM], 1),
+        "phEvStaticPct": f(pct[ST], 1),
+        "phEvRegimePct": f(pct[RA9], 1),
+        "phEvLearLstmEur": eur(b9b.loc[(LEAR, LSTM), "delta_eur_2y"]),
+        "phEvLearLstmRel": f(100 * (b9a.loc[LEAR, "profit_eur_2y"] / b9a.loc[LSTM, "profit_eur_2y"] - 1), 1),
+        "phEvLearLgbmHolm": f(b9b.loc[(LEAR, LGBM), "p_holm"]),
+        "phEvRaStaticP": f(b9b.loc[(RA9, ST), "p_two_sided"]),
+        "phEvEnsNaivePerMWyr": eur((b9a.loc[ST, "profit_eur_2y"] - b9a.loc[NAIVE, "profit_eur_2y"]) / 2),
+        "phEvNaiveDegPct": f(deg[NAIVE], 1),
+        "phEvLearDegPct": f(deg[LEAR], 1),
+        "phEvStaticDegPct": f(deg[ST], 1),
+        "phEvFlexStaticPct": f(fpct[ST], 1),
+        "phEvFlexLstmPct": f(fpct[LSTM], 1),
+        "phEvFlexLearPct": f(fpct[LEAR], 1),
+        "phEvFlexLstmLearHolm": f(b9e.loc[(LSTM, LEAR), "p_holm"]),
+        "phEvFlexStaticLstmHolm": f(b9e.loc[(ST, LSTM), "p_holm"]),
+        "phEvSpreadLear": f(sp[LEAR], 1),
+        "phEvSpreadLgbm": f(sp[LGBM], 1),
+        "phEvSpreadLstm": f(sp[LSTM], 1),
         # C8 / 5-3: the value Figure 5-1 shows, from the frozen OOD table
         "phRmaeLgbmFrozen": f(frozen_ood.loc["LightGBM", "rMAE"]),
         # Latin-digit twins for the English abstract
@@ -421,6 +491,84 @@ def main() -> None:
         "lrrr",
         r"متغیر & ژانویه و فوریه ۲۰۱۷ & ژانویه و فوریه ۲۰۱۶ & بقیه دوره آزمون",
         "\n".join(rows)))
+
+    # ---- 4-10: economic value -----------------------------------------------
+    ev_fa = {PF: "پیش‌آگاهی کامل", NAIVE: "ساده", "SARIMAX": r"\lr{SARIMAX}", LEAR: r"\lr{LEAR-LASSO}",
+             LGBM: r"\lr{LightGBM}", LSTM: r"\lr{LSTM}", ST: "ترکیب ایستا", RA9: "ترکیب رژیم‌محور"}
+
+    rows = [rf"{ev_fa[m]} & {eur(r['profit_eur_2y'])} & {f(r['pct_of_perfect'], 2)} & {fa_int(r['loss_days'])} \\"
+            for m, r in b9a.iterrows()]
+    rows += [r"\midrule",
+             r"\multicolumn{4}{l}{\textbf{آزمون دیبولد-ماریانو بر سود روزانه}} \\",
+             r"مقایسه & تفاوت سود (یورو) & \lr{p} دوطرفه & \lr{p} هولم \\", r"\midrule"]
+    rows += [rf"{ev_fa[a]} در برابر {ev_fa[b]} & {eur(r['delta_eur_2y'], sign=True)} & "
+             rf"{p_cell(r['p_two_sided'])} & {p_cell(r['p_holm'])} \\" for (a, b), r in b9b.iterrows()]
+    write("posthoc_ev_battery.tex", HEADER.format(src="reports/posthoc/b9a_battery_base.csv, b9b_battery_dm.csv")
+          + table_float(
+              "tab:ev-battery",
+              r"تحلیل تکمیلی پس از تثبیت: سود آربیتراژ یک باتری ۱ مگاوات / ۲ مگاوات‌ساعت با بازده "
+              r"رفت‌وبرگشت ۹۰ درصد که هر روز بر پایه پیش‌بینی هر مدل زمان‌بندی و با قیمت محقق‌شده "
+              r"تسویه می‌شود، بر ۷۲۸ روز آزمون. درصد نسبت به سود با پیش‌آگاهی کامل است. بخش دوم: "
+              r"آزمون دیبولد-ماریانو با تصحیح \lr{HAC} بر تفاوت سود روزانه (مدل نخست منهای مدل دوم)؛ "
+              r"این خانواده از پیش اعلام نشده بود و تصحیح هولم-بونفرونی بر شش آزمون دوطرفه اعمال شده است.",
+              "lrrr",
+              r"مدل & سود دو ساله (یورو) & درصد پیش‌آگاهی کامل & روزهای زیان‌ده",
+              "\n".join(rows),
+              short=r"تحلیل تکمیلی پس از تثبیت: سود آربیتراژ باتری بر پایه پیش‌بینی هر مدل"))
+
+    order = ["1h, 90%", "base", "4h, 90%", "2h, 80%", "2h, 90%, 5 EUR/MWh deg."]
+    design_fa = [r"۱ ساعت، ۹۰\%", r"۲ ساعت، ۹۰\% (پایه)", r"۴ ساعت، ۹۰\%", r"۲ ساعت، ۸۰\%",
+                 r"۲ ساعت، ۹۰\%، فرسایش ۵"]
+    assert set(order) - {"base"} == set(b9c.index)
+    base_col = {"perfect_eur": b9a.loc[PF, "profit_eur_2y"], **{m: pct[m] for m in [NAIVE, LEAR, LGBM, LSTM, ST, RA9]},
+                "p2 LEAR vs LGBM": b9b.loc[(LEAR, LGBM), "p_two_sided"],
+                "p2 LEAR vs LSTM": b9b.loc[(LEAR, LSTM), "p_two_sided"],
+                "p2 RA vs static": b9b.loc[(RA9, ST), "p_two_sided"]}
+    sens = pd.concat([b9c, pd.DataFrame([base_col], index=["base"])])
+    rows = [r"سود پیش‌آگاهی کامل (یورو) & " + " & ".join(eur(sens.loc[c, "perfect_eur"]) for c in order) + r" \\",
+            r"\midrule"]
+    rows += [rf"{ev_fa[m]} (درصد) & " + " & ".join(f(sens.loc[c, m], 2) for c in order) + r" \\"
+             for m in [NAIVE, LEAR, LGBM, LSTM, ST, RA9]]
+    rows.append(r"\midrule")
+    for key, label in [("p2 LEAR vs LGBM", r"\lr{p}: \lr{LEAR-LASSO} و \lr{LightGBM}"),
+                       ("p2 LEAR vs LSTM", r"\lr{p}: \lr{LEAR-LASSO} و \lr{LSTM}"),
+                       ("p2 RA vs static", r"\lr{p}: ترکیب رژیم‌محور و ایستا")]:
+        rows.append(rf"{label} & " + " & ".join(p_cell(sens.loc[c, key]) for c in order) + r" \\")
+    write("posthoc_ev_sensitivity.tex",
+          HEADER.format(src="reports/posthoc/b9c_battery_sensitivity.csv (base column: b9a/b9b)")
+          + table_float(
+              "tab:ev-sensitivity",
+              r"تحلیل تکمیلی پس از تثبیت: حساسیت ارزش پیش‌بینی به طرح باتری. توان همه طرح‌ها ۱ "
+              r"مگاوات است؛ سرستون‌ها ظرفیت انرژی (ساعت کارکرد با توان کامل)، بازده رفت‌وبرگشت و "
+              r"هزینه فرسایش (یورو بر مگاوات‌ساعت) را نشان می‌دهند. درصدها نسبت به سود پیش‌آگاهی "
+              r"کامل همان طرح است. \lr{p}ها دوطرفه و خام‌اند و تنها برای سنجش پایداری گزارش می‌شوند.",
+              "lrrrrr",
+              r"طرح باتری & " + " & ".join(design_fa),
+              "\n".join(rows),
+              short=r"تحلیل تکمیلی پس از تثبیت: حساسیت ارزش پیش‌بینی به طرح باتری")
+          .replace("\\small\n", "\\footnotesize\n").replace(r"\tabcolsep}{5pt}", r"\tabcolsep}{3pt}"))
+
+    rows = [rf"{ev_fa[m]} & {eur(r['cost_eur_2y'])} & {f(r['pct_of_perfect_saving'], 2)} \\"
+            for m, r in b9d.iterrows()]
+    rows += [r"\midrule",
+             r"\multicolumn{3}{l}{\textbf{آزمون دیبولد-ماریانو بر هزینه روزانه}} \\",
+             r"مدل ارزان‌تر در برابر مدل دیگر (صرفه‌جویی، یورو) & \lr{p} دوطرفه & \lr{p} هولم \\", r"\midrule"]
+    rows += [rf"{ev_fa[a]} در برابر {ev_fa[b]} ({eur(r['saving_eur_2y'], sign=True)}) & "
+             rf"{p_cell(r['p_two_sided'])} & {p_cell(r['p_holm'])} \\" for (a, b), r in b9e.iterrows()]
+    write("posthoc_ev_flex.tex", HEADER.format(src="reports/posthoc/b9d_flex_load.csv, b9e_flex_dm.csv")
+          + table_float(
+              "tab:ev-flex",
+              r"تحلیل تکمیلی پس از تثبیت: هزینه یک بار انعطاف‌پذیر که هر روز ۴ مگاوات‌ساعت را "
+              r"(حداکثر ۱ مگاوات در هر ساعت) در چهار ساعت با کمترین قیمت پیش‌بینی‌شده می‌خرد و با "
+              r"قیمت محقق‌شده می‌پردازد، بر ۷۲۸ روز آزمون. مرجع، مصرف یکنواخت با هزینه "
+              + eur(b9d["flat_cost_eur_2y"].iloc[0]) +
+              r" یورو است؛ درصد، سهم صرفه‌جویی حالت پیش‌آگاهی کامل است. بخش دوم: آزمون "
+              r"دیبولد-ماریانو با تصحیح \lr{HAC} بر تفاوت هزینه روزانه، دوطرفه، با تصحیح "
+              r"هولم-بونفرونی بر چهار آزمون.",
+              "lrr",
+              r"مدل & هزینه دو ساله (یورو) & درصد صرفه‌جویی پیش‌آگاهی کامل",
+              "\n".join(rows),
+              short=r"تحلیل تکمیلی پس از تثبیت: ارزش پیش‌بینی برای بار انعطاف‌پذیر"))
 
     # ---- 4-6: SHAP shares --------------------------------------------------
     rows = []

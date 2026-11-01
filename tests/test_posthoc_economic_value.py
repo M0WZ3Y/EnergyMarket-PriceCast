@@ -130,3 +130,23 @@ def test_battery_schedules_are_physical_and_perfect_foresight_never_beaten(data,
             soc = bat.soc_matrix @ x
             assert soc.min() >= -TOL and soc.max() <= design[1] + TOL and abs(soc[-1]) <= TOL, (m, i, "SoC")
             assert bat.profit(x, y[i]) <= pf[i] + TOL, (m, i, "beats perfect foresight")
+
+
+def test_ev_macros_print_the_csv_values():
+    """The 4-10 macros (tables/posthoc_numbers.tex) as the checkpoint approved them, 2026-11-01."""
+    import re
+    tex = REPO_ROOT / "thesis" / "latex" / "Latex template 2018" / "tables"
+    text = (tex / "posthoc_numbers.tex").read_text(encoding="utf-8")
+    mac = dict(re.findall(r"\\newcommand\{\\(phEv\w+)\}\{\\fnum\{(.+)\}\}\s*$", text, flags=re.M))
+    pinned = {"phEvPerfEur": "37,448", "phEvNaivePct": "75.5", "phEvLearPct": "89.0", "phEvLgbmPct": "87.9",
+              "phEvLstmPct": "85.1", "phEvStaticPct": "90.3", "phEvRegimePct": "90.2", "phEvLearLstmEur": "1,441",
+              "phEvLearLstmRel": "4.5", "phEvLearLgbmHolm": "0.0231", "phEvRaStaticP": "0.5941",
+              "phEvEnsNaivePerMWyr": "2,755", "phEvNaiveDegPct": "50.1", "phEvLearDegPct": "80.6",
+              "phEvStaticDegPct": "83.4", "phEvFlexStaticPct": "93.4", "phEvFlexLstmPct": "92.0",
+              "phEvFlexLearPct": "91.0", "phEvFlexLstmLearHolm": "0.4429", "phEvFlexStaticLstmHolm": "0.0001",
+              "phEvSpreadLear": "94.8", "phEvSpreadLgbm": "87.3", "phEvSpreadLstm": "89.9"}
+    assert mac == pinned
+    for name, label in [("posthoc_ev_battery.tex", "tab:ev-battery"), ("posthoc_ev_sensitivity.tex", "tab:ev-sensitivity"),
+                        ("posthoc_ev_flex.tex", "tab:ev-flex")]:
+        body = (tex / name).read_text(encoding="utf-8")
+        assert rf"\label{{{label}}}" in body and "تحلیل تکمیلی پس از تثبیت" in body
