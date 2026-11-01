@@ -5696,3 +5696,17 @@ previously 4-5 pt). Build: 188 pp (was 187: figure 22 now has its own float page
 errors, 0 undefined references/citations, 0 BibTeX warnings; 4-10 printed pp. 125-131;
 Overfull only the two pre-existing 2-9-gap.tex ones. docs/audit/ added to
 .git/info/exclude (local ignore; .gitignore untouched).
+
+## 2026-11-02 — v07 cosmetic fixes (no numbers change)
+
+(1) «سامانه» -> «سیستم» where it means the power system: 17 replacements (4-9 x10, 5-1 x2,
+4-2, 4-5-1, 4-7, 5-4, 5-5), each listed in commit 43c1866. Kept: district heating and EU ETS
+(2-1b), Energy-Charts and its API (3-3, 3-3-2), the trading system (5-3), PriceCast (1-4).
+(2) Figure 20 stacked at the printed width (6.1 in) and figure 21 drawn at its printed
+0.85 textwidth (5.2 in), both with 8-9.5 pt text; the figure-21 legend moved to the empty lower
+right because the identity line crossed it. Figures 01-09 (notebooks/01_eda.ipynb, seaborn
+notebook context: 11 pt ticks/legend, 12 pt labels) were measured at their printed widths and
+NOT changed: tick/legend text prints at 01 4.8, 02 5.5, 03 6.8, 04 6.8, 05 4.1, 06 4.8,
+07 4.8, 07b 4.1, 08 3.8, 09 4.4 pt -- all below 7 pt; reported to the author.
+Build: 188 pp, 0 errors, 0 undefined references/citations, 0 BibTeX warnings; 4-9 pp. 120-124,
+4-10 pp. 125-131; Overfull only the two pre-existing 2-9-gap.tex ones.

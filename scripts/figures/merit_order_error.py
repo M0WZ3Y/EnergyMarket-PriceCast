@@ -104,7 +104,9 @@ def main(lang: str) -> None:
                          "axes.unicode_minus": False, "pdf.fonttype": 42})
 
     # ---------------- figure 20 ----------------
-    fig, (axa, axb) = plt.subplots(1, 2, figsize=(10.5, 4.3))
+    # 2026-11-02: stacked at the printed size (	extwidth = 15.5 cm = 6.1 in) so the
+    # 8-9.5 pt fonts print at that size; side by side at 10.5 in they printed at ~5 pt
+    fig, (axa, axb) = plt.subplots(2, 1, figsize=(6.1, 8.2))
     hb = axa.hexbin(h["residual_load"], h["price"], gridsize=55, cmap="Greys", norm=LogNorm(), mincnt=1, linewidths=0)
     axa.plot(dec["rl_mean_gw"], dec["price_mean"], "o-", color=C_LEAR, lw=1.6, ms=4, label=t["means"], zorder=5)
     s = dec["slope_eur_mwh_per_gw"]
@@ -120,14 +122,14 @@ def main(lang: str) -> None:
     axa.annotate(t["top"].format(v=num(s.loc[10], 2, lang)), xy=(dec.loc[10, "rl_mean_gw"], dec.loc[10, "price_mean"]),
                  xytext=(0.60, 0.93), textcoords="axes fraction", fontsize=8, color=INK, bbox=box,
                  arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7))
-    axa.text(0.99, 0.01, t["unit"], transform=axa.transAxes, ha="right", va="bottom", fontsize=6.5, color=MUTED)
+    axa.text(0.99, 0.01, t["unit"], transform=axa.transAxes, ha="right", va="bottom", fontsize=8, color=MUTED)
     axa.set_xlabel(t["rl"], fontsize=9)
     axa.set_ylabel(t["price"], fontsize=9)
-    axa.set_title(t["ta"], fontsize=10)
+    axa.set_title(t["ta"], fontsize=9.5)
     axa.legend(fontsize=8, frameon=False, loc="center left", bbox_to_anchor=(0.0, 0.62))
     cb = fig.colorbar(hb, ax=axa, fraction=0.04, pad=0.02)
     cb.set_label(t["count"], fontsize=8)
-    cb.ax.tick_params(labelsize=7)
+    cb.ax.tick_params(labelsize=8)
     # plain counts: the default 10^k mathtext loses its superscript in B Nazanin
     cb.ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: num(v, 0, lang)))
     cb.ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
@@ -138,7 +140,7 @@ def main(lang: str) -> None:
     axb.plot(x, dec["mae_Ensemble (regime-aware)"], "o-", color=C_RA, lw=1.4, ms=4, label=t["ra"])
     axb.set_xlabel(t["rl"], fontsize=9)
     axb.set_ylabel(t["mae"], fontsize=9)
-    axb.set_title(t["tb"], fontsize=10)
+    axb.set_title(t["tb"], fontsize=9.5)
     axb.set_ylim(bottom=0)
     axb.legend(fontsize=8, frameon=False, loc="upper center")
     for ax in (axa, axb):
@@ -152,7 +154,8 @@ def main(lang: str) -> None:
     plt.close(fig)
 
     # ---------------- figure 21 ----------------
-    fig, ax = plt.subplots(figsize=(6.3, 4.4))
+    # printed at 0.85	extwidth = 13.2 cm = 5.2 in (4-9): drawn at that size
+    fig, ax = plt.subplots(figsize=(5.2, 3.9))
     allh = j.dropna(subset=["residual_load", "inflexible"])
     neg = allh[allh["price"] < 0]
     assert len(neg) == n_neg
@@ -163,13 +166,14 @@ def main(lang: str) -> None:
     ax.plot([lo, hi], [lo, hi], "--", color=INK, lw=0.9, label=t["ident"])
     ax.set_xlabel(t["rl"], fontsize=9)
     ax.set_ylabel(t["inflex"], fontsize=9)
-    ax.set_title(t["t21"], fontsize=10)
+    ax.set_title(t["t21"], fontsize=9.5)
     ax.set_xlim(left=min(0.0, float(allh["residual_load"].min())))
     ax.set_ylim(0, float(allh["inflexible"].max()) * 1.08)
     ax.tick_params(labelsize=8)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
-    ax.legend(fontsize=8, frameon=False, loc="upper left", markerscale=2)
+    # lower right is empty; at upper left the identity line crossed the legend text
+    ax.legend(fontsize=8, frameon=False, loc="lower right", markerscale=2)
     fig.tight_layout()
     fig.savefig(FIG_DIR / f"21_negative_price_inflexibility{sfx}.pdf", bbox_inches="tight")
     fig.savefig(FIG_DIR / f"21_negative_price_inflexibility{sfx}.png", dpi=300, bbox_inches="tight")
