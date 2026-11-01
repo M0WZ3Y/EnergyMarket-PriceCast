@@ -20,9 +20,10 @@ reference variants and loses to the DNN ensemble (p = 0.0127). Linked to realise
 generation, forecast error tracks the slope of the empirical merit order and rises
 several-fold at both steep ends, where the linear model is more accurate at the upper
 end and the tree model at the lower end; in an ablation, only the residual-load ramp
-cuts MAE significantly (7.72\%). LightGBM's SHAP share of the previous day's price
-rises from \phEnShareDOneCalm\% to \phEnShareDOneStr\% under stress, but equally
-atypical calm days show the same rise, so it is not a regime effect.
+cuts MAE significantly (7.72\%). The SHAP rise of the previous-day price under stress
+recurs on equally atypical calm days, so it is not a regime effect. Used to schedule a
+battery, the forecasts capture up to 90\% of perfect-foresight profit, and LEAR-LASSO
+earns more than the accuracy-tied LSTM in every tested battery design.
 \\[.15cm]
 On 173 days of live 2026 data, all fitted models and both ensembles fall behind a
 weekly naive forecast (rMAE > 1). Rescaling the load input, defined differently in
