@@ -546,13 +546,18 @@ def main() -> None:
               r"طرح باتری & " + " & ".join(design_fa),
               "\n".join(rows),
               short=r"تحلیل تکمیلی پس از تثبیت: حساسیت ارزش پیش‌بینی به طرح باتری")
-          .replace("\\small\n", "\\footnotesize\n").replace(r"\tabcolsep}{5pt}", r"\tabcolsep}{3pt}"))
+          # six columns of long Persian heads overflow \textwidth by 47pt even at
+          # \footnotesize / 3pt: scale the tabular to the text width
+          .replace("\\small\n", "\\footnotesize\n").replace(r"\tabcolsep}{5pt}", r"\tabcolsep}{3pt}")
+          .replace(r"\begin{tabular}", r"\resizebox{\textwidth}{!}{\begin{tabular}")
+          .replace(r"\end{tabular}", r"\end{tabular}}"))
 
     rows = [rf"{ev_fa[m]} & {eur(r['cost_eur_2y'])} & {f(r['pct_of_perfect_saving'], 2)} \\"
             for m, r in b9d.iterrows()]
     rows += [r"\midrule",
              r"\multicolumn{3}{l}{\textbf{آزمون دیبولد-ماریانو بر هزینه روزانه}} \\",
              r"مدل ارزان‌تر در برابر مدل دیگر (صرفه‌جویی، یورو) & \lr{p} دوطرفه & \lr{p} هولم \\", r"\midrule"]
+    # at \small / 5pt the comparison rows overflowed \textwidth by 9.9pt
     rows += [rf"{ev_fa[a]} در برابر {ev_fa[b]} ({eur(r['saving_eur_2y'], sign=True)}) & "
              rf"{p_cell(r['p_two_sided'])} & {p_cell(r['p_holm'])} \\" for (a, b), r in b9e.iterrows()]
     write("posthoc_ev_flex.tex", HEADER.format(src="reports/posthoc/b9d_flex_load.csv, b9e_flex_dm.csv")
@@ -568,7 +573,8 @@ def main() -> None:
               "lrr",
               r"مدل & هزینه دو ساله (یورو) & درصد صرفه‌جویی پیش‌آگاهی کامل",
               "\n".join(rows),
-              short=r"تحلیل تکمیلی پس از تثبیت: ارزش پیش‌بینی برای بار انعطاف‌پذیر"))
+              short=r"تحلیل تکمیلی پس از تثبیت: ارزش پیش‌بینی برای بار انعطاف‌پذیر")
+          .replace("\\small\n", "\\footnotesize\n").replace(r"\tabcolsep}{5pt}", r"\tabcolsep}{3pt}"))
 
     # ---- 4-6: SHAP shares --------------------------------------------------
     rows = []
