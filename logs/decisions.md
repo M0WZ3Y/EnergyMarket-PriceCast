@@ -5632,3 +5632,54 @@ docs/audit/economic_value_gates/b9c_battery_sensitivity_reference.csv. All
 other gate values stay as published and reproduce within tolerance. No
 conclusion changes: the regime-aware ensemble adds no economic value under
 either setting.
+
+## 2026-11-01 — economic value of forecasts (b9) and section 4-10
+
+Executed docs/audit/thesis_economic_value_for_claude_code.md (E0, §1-§5) to
+answer the examiner's weakest point, practical and economic relevance. Every
+number is «تحلیل تکمیلی پس از تثبیت» on the frozen v1.0-results forecasts;
+nothing refitted, no frozen artifact touched.
+
+E0: «سامانه قدرت» -> «سیستم قدرت» (7 occurrences; gate count 0).
+
+§1 scripts/posthoc/b9_economic_value.py -> reports/posthoc/b9a..b9f. Battery
+arbitrage as a daily price-taker MILP (binary mode forbids simultaneous charge
+and discharge), exact optimum (mip_rel_gap = 0; see the entry above);
+flexible load (4 lowest-forecast hours); daily spread. Gates V0-V6 reproduce
+within the file's tolerances; physical gates hold on every day of all five
+designs. Checkpoint shown to the author 2026-11-01 and approved; the three
+macros that print the CSV values rather than the file's list (0.0231 not
+0.0232, 0.5941 not 0.5945, 2,755 not 2,756) were accepted as intended. Same
+day, \phEvStaticPct prints 90.3 (90.2545), not the listed 90.2.
+
+§2 make_posthoc_tex.py: 23 \phEv* macros, each prose clause asserted
+(LEAR-LASSO > LSTM in all five designs; LEAR-LASSO vs LightGBM significant only
+in base and 1 h, so not claimed as robust; regime-aware = static in both
+decisions; flexible-load single models tied, LSTM NOT claimed better; spread
+ordering). Tables tab:ev-battery, tab:ev-sensitivity (scaled to \textwidth;
+47pt over otherwise), tab:ev-flex (\footnotesize; 9.9pt over otherwise).
+p_cell prints p < 1e-16 as <10^-16 (was 0.0x10^0). Figure 22 (Persian + _en);
+the Persian degradation tick carries its unit (author request).
+
+§3 sections/4-10-economic-value.tex after 4-9; refs kath_value_2018,
+zafirakis_value_2016, mercier_value_2023 (DOI-verified, from
+docs/audit/economic_value_refs.bib). §4 edits in 1-4, 1-5, 4-7 (RQ1, RQ2),
+abstracts, 5-1, 5-2, 5-4, 5-5, glossary.
+
+Abstracts: the one-page gate passes without the design-parenthetical fallback
+(FA p. 7, EN p. 186). The fallback was tried, saved no line in the Persian
+abstract, and was reverted. The last Persian keyword line now sits level with
+the page number (no overlap) -- flagged to the author.
+
+Verification: pytest -m "not network" 628 passed, 1 failed -- the known
+test_ledger_gate::test_the_repo_ledger_is_blocking_today (date-bound,
+pre-existing). XeLaTeX+BibTeX: 0 errors, 0 undefined references/citations, 0
+BibTeX warnings; 187 PDF pages; 4-10 printed pp. 125-130. Overfull: two
+remain, 5.3pt and 1.0pt, both in 2-9-gap.tex (TikZ figure and tab:gap); a
+rebuild of v04 (85ca82a) shows the same two, so they are not new. The v04
+report's "0 Overfull" was wrong; corrected here. check_refs.py and
+audit_integers.py clean; no typed decimals in 4-10-economic-value.tex. No file
+under reports/tables, data/processed, models/frozen or data/raw changed.
+
+Pages: not banked; the author updates thesis/page_ledger.csv after approving
+the EV units (deferral recorded here per the reconciliation rule).
