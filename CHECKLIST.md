@@ -74,7 +74,10 @@ actionable list; `NEXT_SESSION.md` is the context handoff and
       ("Quotient graph", "Reducible", "Vector space" — Finsler geometry) and
       it renders in the compiled PDF.
 
-- [ ] **Reconcile RQ1–RQ3 wording with the approved proposal.** No longer
+- [x] **Reconcile RQ1–RQ3 wording with the approved proposal.** *(Closed
+      2026-11-01, author decision: the current wording in
+      `sections/1-3-questions.tex` is final, no reconciliation needed, and there
+      is no RQ5. See `logs/decisions.md` 2026-11-01.)* Was: no longer
       blocking: a defensible working set is adopted in
       `thesis/WRITING_HANDOFF.md` §7, each bounded to the frozen evidence
       with an explicit "not a claim" line. Sections **1-3** and **4-7** can

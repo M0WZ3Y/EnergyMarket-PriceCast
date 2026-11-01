@@ -5608,3 +5608,13 @@ decimals and no "spike" in 4-9-power-reading.tex.
 
 Pages: not banked; the author updates thesis/page_ledger.csv after approving
 the 10-30 units (deferral recorded here per the reconciliation rule).
+
+## 2026-11-01 — RQ1–RQ4 wording final; no RQ5 (author decision)
+
+The author ruled that the RQ1–RQ3 wording does not need reconciliation with the
+approved proposal: the current text in `sections/1-3-questions.tex` is final,
+and there is no RQ5 (the OOD result stays in 5-2 as a limitation). Every flag
+saying otherwise is closed: the 1-3-questions.tex header comments,
+CHECKLIST.md (item ticked), the 1-3 row note in thesis/APPROVALS.md, and
+thesis/WRITING_HANDOFF.md §7 (status lines, RQ5 note, working-set paragraph)
+plus its §10/§11 echoes. Comments and docs only; no rendered text changed.
