@@ -2,7 +2,7 @@
 % If a number changes there, change it here in the same pass.
 \latinkeywords{Electricity Price Forecasting; EPEX-DE; Machine Learning; Regime-Aware Ensemble; Diebold--Mariano Test; SHAP; Covariate Shift.}
 
-\en-abstract{\enlargethispage{2\baselineskip}% 2026-10-30: abstract trimmed for the PE sentence
+\en-abstract{\enlargethispage{1\baselineskip}% 2026-10-30: abstract trimmed for the PE sentence; 2026-11-02: 2 -> 1 after the OOD sentence was shortened (keyword line clears the page number)
 This thesis forecasts German day-ahead electricity prices (EPEX-DE) on two horizons:
 the 24 next-day hourly prices and the daily baseload average. On the public benchmark
 of Lago et al. (52,416 hourly observations, 2012--2017; the final 728 daily origins
@@ -26,9 +26,9 @@ battery, the forecasts capture up to 90\% of perfect-foresight profit, and LEAR-
 earns more than the accuracy-tied LSTM in every tested battery design.
 \\[.15cm]
 On 173 days of live 2026 data, all fitted models and both ensembles fall behind a
-weekly naive forecast (rMAE > 1). Rescaling the load input, defined differently in
-training and serving (factor 2.553), makes every fitted model worse; the degradation
-is consistent with the 2026 price-level shift.
+weekly naive forecast (rMAE > 1). Rescaling the load input by the definition factor
+2.553 makes every fitted model worse; the degradation is consistent with the 2026
+price-level shift.
 }
 %%%%%%%%%%%%%%%%%%%%% کدهای زیر را تغییر ندهید.
 
