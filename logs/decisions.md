@@ -5710,3 +5710,21 @@ NOT changed: tick/legend text prints at 01 4.8, 02 5.5, 03 6.8, 04 6.8, 05 4.1, 
 07 4.8, 07b 4.1, 08 3.8, 09 4.4 pt -- all below 7 pt; reported to the author.
 Build: 188 pp, 0 errors, 0 undefined references/citations, 0 BibTeX warnings; 4-9 pp. 120-124,
 4-10 pp. 125-131; Overfull only the two pre-existing 2-9-gap.tex ones.
+
+## 2026-11-02 — v08 print-size re-draw of figures 3-1..3-10 and 4-2..4-5 (appearance only)
+
+Executed docs/audit/figure_redraw_v08_for_claude_code.md. No number, data point, model output,
+caption or macro changed; nothing recomputed (SHAP from the committed cache, EDA arrays from the
+notebook's own cells, saved once to results/figdata/eda/). New: scripts/figures/print_style.py
+(the 19-22 conventions codified; there was no shared module), eda_figures.py, redraw_v08.py
+(G1 driver); run_shap.py figures 10-13 at 0.85 textwidth, rc scoped per figure, tight_layout.
+G1: sha256 of every plotted array, old code vs new code, equal for all 14 figures
+(docs/audit/figure_redraw_gates.csv); shap's beeswarm uses numpy's global RNG for point order
+and a 1e-6 jitter, so both runs were seeded 42 -- v07's PNG was unseeded, so dot placement
+within a row may differ at sub-pixel level; the SHAP values are identical. A first G1 run
+hashed figure 10 together with 11 because the capture hook did not close figures (shap draws
+into the current figure); fixed before any result was used. G2: smallest printed text 8.06-8.17
+pt (v07: 3.8-6.8 pt). Rule 5: beeswarm kept at 20 features, made taller; no caption change.
+G3: no .tex change. G4: 0 errors, 0 undefined refs/cites, 190 pp (v07 188); 17 of 24 figures
+moved 1-2 printed pages (knock-on), none reordered. Figures 4-6, 4-7 (14, 15) were out of
+scope and are unchanged.

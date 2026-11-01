@@ -118,6 +118,26 @@ _EXOG_FA = {"1": "پیش‌بینی بار مصرفی", "2": "پیش‌بینی 
 # dow_0..dow_6 are pandas dayofweek (0 = Monday), src/features/pipeline.py.
 _DOW_FA = ("دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه", "یکشنبه")
 _FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+
+# v08 (2026-11-02): figures 10-13 are drawn at the size they print, 0.85\textwidth
+# (sections/4-6-shap.tex), with 8-9.5 pt text (scripts/figures/print_style.py);
+# drawn at 7.5-9 in and scaled down they printed at about 4-7 pt. Appearance only.
+sys.path.insert(0, str(REPO_ROOT / "scripts" / "figures"))
+from print_style import RC as PRINT_RC  # noqa: E402
+from print_style import LABEL_PT, TICK_PT, TITLE_PT, printed_width_in  # noqa: E402
+
+SHAP_FIG_W = printed_width_in(0.85)
+
+
+def _print_size(fn):
+    """Draw `fn`'s figure under the print-size rc, scoped to that call only."""
+    import functools
+
+    @functools.wraps(fn)
+    def wrapped(*args, **kwargs):
+        with plt.rc_context(PRINT_RC):
+            return fn(*args, **kwargs)
+    return wrapped
 _FA_MONTHS = ("ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن",
               "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر")
 
@@ -522,9 +542,10 @@ def _order(series: pd.Series) -> pd.Series:
     return series.sort_values(ascending=True)
 
 
+@_print_size
 def figure_global_importance(splits: pd.DataFrame, facts: dict) -> None:
     imp = _order(splits["hourly_all"])
-    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    fig, ax = plt.subplots(figsize=(SHAP_FIG_W, 3.6))
     ax.barh([_fa_feature(i) for i in imp.index], imp.to_numpy(), color="#2b6cb0")
     ax.set_xlabel(_fa("میانگین قدرمطلق مقدار شپلی (یورو بر مگاوات‌ساعت)"))
     ax.set_ylabel(_fa("خانواده ویژگی"))
@@ -533,12 +554,14 @@ def figure_global_importance(splits: pd.DataFrame, facts: dict) -> None:
         + "\n"
         + _fa(f"{fa_int(facts['n_test_days'])} روز آزمون دیده‌نشده "
               f"({fa_date(facts['test_start'])} تا {fa_date(facts['test_end'])})"),
-        fontsize=11,
+        fontsize=TITLE_PT,
     )
     ax.grid(axis="x", alpha=0.3)
+    fig.tight_layout()  # v08: keep the Persian labels inside the printed width
     _savefig(fig, FIG_DIR / "10_shap_global_importance_hourly.png")
 
 
+@_print_size
 def figure_beeswarm(beeswarm: pd.DataFrame, beeswarm_data: pd.DataFrame, facts: dict) -> None:
     import shap
 
@@ -549,29 +572,37 @@ def figure_beeswarm(beeswarm: pd.DataFrame, beeswarm_data: pd.DataFrame, facts: 
     )
     shap.plots.beeswarm(expl, max_display=20, show=False, color_bar_label=_fa("مقدار ویژگی"))
     fig = plt.gcf()
-    fig.set_size_inches(9, 6.5)
+    # all 20 features kept; the figure is made taller instead (v08 rule 5)
+    fig.set_size_inches(SHAP_FIG_W, 6.6)
     # shap draws the colour bar last, with two ticks labelled Low / High.
     cbar_ax = fig.axes[-1]
     cbar_ax.set_yticks(cbar_ax.get_yticks()[:2])
     cbar_ax.set_yticklabels([_fa("کم"), _fa("زیاد")])
     ax = fig.axes[0]
-    ax.set_xlabel(_fa("مقدار شپلی (یورو بر مگاوات‌ساعت)"))
+    ax.set_xlabel(_fa("مقدار شپلی (یورو بر مگاوات‌ساعت)"), fontsize=LABEL_PT)
     ax.set_title(
         _fa(f"سهم ویژگی‌ها در ساعت {fa_int(facts['beeswarm_hour'])} (اوج عصرگاهی)")
         + "\n"
-        + _fa(f"بیست ویژگی برتر، {fa_int(facts['n_test_days'])} روز آزمون دیده‌نشده")
+        + _fa(f"بیست ویژگی برتر، {fa_int(facts['n_test_days'])} روز آزمون دیده‌نشده"),
+        fontsize=TITLE_PT,
     )
+    # shap sets its own 11-13 pt sizes; bring every label to the print sizes
+    ax.tick_params(labelsize=TICK_PT)
+    cbar_ax.tick_params(labelsize=TICK_PT)
+    cbar_ax.yaxis.label.set_size(LABEL_PT)
+    fig.tight_layout()  # v08: keep the Persian labels inside the printed width
     _savefig(fig, FIG_DIR / "11_shap_beeswarm_hourly.png")
 
 
+@_print_size
 def figure_hour_profile(by_hour: pd.DataFrame, facts: dict) -> None:
     ordered = by_hour.loc[[g for g in FEATURE_GROUPS if g in by_hour.index]]
-    fig, ax = plt.subplots(figsize=(9, 4.5))
+    fig, ax = plt.subplots(figsize=(SHAP_FIG_W, 3.7))
     im = ax.imshow(ordered.to_numpy(), aspect="auto", cmap="viridis")
     ax.set_xticks(range(len(ordered.columns)))
-    ax.set_xticklabels([fa_int(h) for h in ordered.columns], fontsize=8)
+    ax.set_xticklabels([fa_int(h) for h in ordered.columns], fontsize=TICK_PT)
     ax.set_yticks(range(len(ordered.index)))
-    ax.set_yticklabels([_fa_feature(i) for i in ordered.index], fontsize=9)
+    ax.set_yticklabels([_fa_feature(i) for i in ordered.index], fontsize=TICK_PT)
     ax.set_xlabel(_fa("ساعت روز هدف"))
     ax.set_ylabel(_fa("خانواده ویژگی"))
     ax.set_title(
@@ -580,17 +611,19 @@ def figure_hour_profile(by_hour: pd.DataFrame, facts: dict) -> None:
         + _fa(f"{fa_int(facts['n_test_days'])} روز آزمون دیده‌نشده")
     )
     cbar = fig.colorbar(im, ax=ax)
-    cbar.set_label(_fa("میانگین قدرمطلق مقدار شپلی (یورو بر مگاوات‌ساعت)"))
+    cbar.set_label(_fa("میانگین قدرمطلق مقدار شپلی (یورو بر مگاوات‌ساعت)"), fontsize=8.5)
+    fig.tight_layout()  # v08: keep the Persian labels inside the printed width
     _savefig(fig, FIG_DIR / "12_shap_hour_profile.png")
 
 
+@_print_size
 def figure_calm_vs_stressed(splits: pd.DataFrame, facts: dict) -> None:
     order = _order(splits["hourly_all"]).index
     calm = splits.loc[order, "hourly_calm"]
     stressed = splits.loc[order, "hourly_stressed"]
 
     y = np.arange(len(order))
-    fig, ax = plt.subplots(figsize=(7.5, 5))
+    fig, ax = plt.subplots(figsize=(SHAP_FIG_W, 4.2))
     ax.barh(y - 0.2, calm.to_numpy(), height=0.4,
             label=_fa(f"آرام ({fa_int(facts['n_calm'])} روز)"), color="#2b6cb0")
     ax.barh(y + 0.2, stressed.to_numpy(), height=0.4,
@@ -607,6 +640,7 @@ def figure_calm_vs_stressed(splits: pd.DataFrame, facts: dict) -> None:
     )
     ax.legend()
     ax.grid(axis="x", alpha=0.3)
+    fig.tight_layout()  # v08: keep the Persian labels inside the printed width
     _savefig(fig, FIG_DIR / "13_shap_calm_vs_stressed.png")
 
 
