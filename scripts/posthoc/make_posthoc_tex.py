@@ -390,7 +390,10 @@ def main() -> None:
         r"هولم-بونفرونی بر چهار آزمون دوطرفه اعمال شده است.",
         "lllrrrr",
         r"بخش & روز & فرضیه & \lr{MAE} بهتر & \lr{MAE} دیگر & \lr{p} یک‌طرفه & \lr{p} هولم",
-        "\n".join(rows)))
+        "\n".join(rows))
+        # 2026-11-01: at \small / 5pt the table overflowed \textwidth by 29.6pt.
+        .replace("\\small\n", "\\footnotesize\n")
+        .replace(r"\tabcolsep}{5pt}", r"\tabcolsep}{3pt}"))
 
     # ---- 4-9: episode mix ---------------------------------------------------
     mix_rows = [
