@@ -3,7 +3,8 @@
 Source: reports/posthoc/b9_*.csv (scripts/posthoc/b9_economic_value.py),
 post-hoc on frozen forecasts; decisions settled at realised prices.
 
-  22_economic_value   (a) dot plot, one row per model: % of perfect-foresight
+  22_economic_value   two stacked panels at the printed width (15.5 cm):
+                      (a) dot plot, one row per model: % of perfect-foresight
                       value for the battery (1 MW / 2 MWh / 90 %, circles) and
                       the flexible load (squares)
                       (b) battery % of perfect foresight across the five
@@ -86,7 +87,9 @@ def main(lang: str) -> None:
                          "axes.unicode_minus": False, "pdf.fonttype": 42})
     fmt = (lambda v, _: f"{v:.0f}".translate(FA_DIGITS)) if lang == "fa" else (lambda v, _: f"{v:.0f}")
 
-    fig, (axa, axb) = plt.subplots(1, 2, figsize=(11.0, 4.4), gridspec_kw={"width_ratios": [1, 1.15]})
+    # 2026-11-02: stacked at the printed size (\textwidth = 15.5 cm = 6.1 in), so the
+    # 8-9.5 pt fonts below print at 8-9.5 pt; side by side at 11 in they printed at 4-5 pt
+    fig, (axa, axb) = plt.subplots(2, 1, figsize=(6.1, 7.4), gridspec_kw={"height_ratios": [1, 1.05]})
 
     # (a) dot plot: battery vs flexible load, one row per model (naive at the bottom)
     ys = range(len(ROWS))
@@ -98,7 +101,7 @@ def main(lang: str) -> None:
     axa.set_yticklabels([t["names"][m] for m in ROWS], fontsize=8.5)
     axa.set_xlim(70, 100)
     axa.set_xlabel(t["xa"], fontsize=9)
-    axa.set_title(t["ta"], fontsize=10)
+    axa.set_title(t["ta"], fontsize=9.5)
     axa.legend(fontsize=8, frameon=False, loc="lower right")
     axa.grid(axis="x", color="#EEEEEE", lw=0.6)
     axa.set_axisbelow(True)
@@ -111,7 +114,7 @@ def main(lang: str) -> None:
     axb.set_xticklabels(t["designs"], fontsize=8)
     axb.set_xlabel(t["xb"], fontsize=9)
     axb.set_ylabel(t["yb"], fontsize=9)
-    axb.set_title(t["tb"], fontsize=10)
+    axb.set_title(t["tb"], fontsize=9.5)
     axb.set_ylim(45, 100)
     axb.legend(fontsize=8, frameon=False, loc="lower left", ncol=2)
     axb.grid(axis="y", color="#EEEEEE", lw=0.6)

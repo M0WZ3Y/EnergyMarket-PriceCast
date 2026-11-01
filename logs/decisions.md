@@ -5683,3 +5683,16 @@ under reports/tables, data/processed, models/frozen or data/raw changed.
 
 Pages: not banked; the author updates thesis/page_ledger.csv after approving
 the EV units (deferral recorded here per the reconciliation rule).
+
+## 2026-11-02 — v06 cosmetic fixes (no numbers change)
+
+(1) Abstracts: OOD sentence shortened (EN mirrors FA); \enlargethispage 2 -> 1 in both;
+FA paragraph gaps .35cm -> .1cm. Measured on the PDF: the FA last keyword line now clears
+the page number by 24.4pt, one full line pitch (was 10.3pt; the shortened sentence alone
+saved one line but the keywords follow the text, so only the paragraph gaps could move
+them further). EN has no page number on its page; both abstracts fit one page.
+(2) Figure 22 stacked vertically at the printed width (prints at 155 mm, fonts 8-9.5 pt,
+previously 4-5 pt). Build: 188 pp (was 187: figure 22 now has its own float page), 0
+errors, 0 undefined references/citations, 0 BibTeX warnings; 4-10 printed pp. 125-131;
+Overfull only the two pre-existing 2-9-gap.tex ones. docs/audit/ added to
+.git/info/exclude (local ignore; .gitignore untouched).
