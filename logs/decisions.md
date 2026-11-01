@@ -5618,3 +5618,17 @@ saying otherwise is closed: the 1-3-questions.tex header comments,
 CHECKLIST.md (item ticked), the 1-3 row note in thesis/APPROVALS.md, and
 thesis/WRITING_HANDOFF.md §7 (status lines, RQ5 note, working-set paragraph)
 plus its §10/§11 echoes. Comments and docs only; no rendered text changed.
+
+## 2026-11-01 — b9 battery MILP solved at the exact optimum (author decision A)
+
+The reference values in docs/audit/thesis_economic_value_for_claude_code.md
+were produced with HiGHS's default relative MIP gap (1e-4). The thesis uses
+exact optima: scripts/posthoc/b9_economic_value.py sets mip_rel_gap = 0
+explicitly (scipy 1.17.1, bundled HiGHS 1.12.0). Only two near-zero-difference
+p-values in gate table V3 change, both regime-aware vs static ensemble:
+1 MW / 1 MWh, 90 %: 0.8277 -> 0.8015; 1 MW / 4 MWh, 90 %: 0.4343 -> 0.5358.
+The gate cells were updated in the audit file and in
+docs/audit/economic_value_gates/b9c_battery_sensitivity_reference.csv. All
+other gate values stay as published and reproduce within tolerance. No
+conclusion changes: the regime-aware ensemble adds no economic value under
+either setting.
