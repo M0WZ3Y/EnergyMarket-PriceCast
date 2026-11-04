@@ -18,6 +18,10 @@ reports/tables/, and writes into thesis/latex/Latex template 2018/tables/:
   posthoc_ev_flex.tex        table: flexible-load value and its DM tests (4-10, b9d/b9e)
   app_posthoc_exog12.tex     table د-۱: both exog series rescaled (appendix د)
   app_posthoc_selection.tex  table د-۲: price_D-1 |SHAP| inside calm days (appendix د)
+  posthoc_re_propagation.tex table: renewable forecast error -> price error per bin (4-9, b10a)
+  posthoc_negative_forecasts.tex table: forecasts in the negative-price hours (4-9, b10d/b10g)
+  app_posthoc_merit_by_year.tex  table ه: merit order by test year (appendix ه, b10b)
+  app_posthoc_genmix.tex     table ه: generation mix per residual-load decile (appendix ه, b10c)
 
 No number is typed here or in the prose: every value comes from a CSV.
 Every factual clause the new prose states is asserted below; if a CSV ever
@@ -131,6 +135,13 @@ def main() -> None:
     b9d = pd.read_csv(PH / "b9d_flex_load.csv", index_col="model")
     b9e = pd.read_csv(PH / "b9e_flex_dm.csv").set_index(["cheaper", "than"])
     b9f = pd.read_csv(PH / "b9f_spread.csv", index_col="model")
+    b10a = pd.read_csv(PH / "b10a_re_error_propagation.csv").set_index("bin")
+    b10b = pd.read_csv(PH / "b10b_merit_order_by_year.csv").set_index(["year", "decile"])
+    b10c = pd.read_csv(PH / "b10c_genmix_by_decile.csv").set_index("decile")
+    b10d = pd.read_csv(PH / "b10d_negative_price_forecasts.csv").set_index("model")
+    b10e = pd.read_csv(PH / "b10e_summary.csv", index_col=0)["value"]
+    b10f = pd.read_csv(PH / "b10f_mae_over_sd.csv").set_index("decile")
+    b10g = pd.read_csv(PH / "b10g_negative_price_mix.csv").set_index("set")
     split = pd.read_csv(TAB / "dm_regime_split.csv").set_index("subset")
     support = pd.read_csv(TAB / "feature_support.csv", index_col=0)
 
@@ -265,6 +276,40 @@ def main() -> None:
     sp = b9f["pct_of_actual"]
     assert sp[LEAR] > sp[LSTM] > sp[LGBM] and pct[LGBM] > pct[LSTM]
 
+    # 4-9 / 3-4 / 4-8 (PE depth, b10a-b10g): every clause of the new prose
+    re_t = b10a["beta_regime"] / b10a["se_regime"]
+    # "transfer outside the flat middle except the lower end": bins 2, 7-10 significant,
+    # bin 1 not; bins 3-6 small (all below the bin 7-9 minimum)
+    assert (re_t.loc[[2, 7, 8, 9, 10]] > 1.96).all() and abs(re_t.loc[1]) < 1.96
+    assert b10a.loc[3:6, "beta_regime"].max() < b10a.loc[7:9, "beta_regime"].min()
+    # scaled variant: top bin "only at the edge of significance"
+    t_sc = b10a.loc[10, "beta_regime_scaled"] / b10a.loc[10, "se_regime_scaled"]
+    assert 1.645 < t_sc < 1.96 and b10a.loc[10, "beta_regime_scaled"] < b10a.loc[10, "beta_regime"]
+    # "a small share of the error" (a few percent)
+    assert b10e["within_bin_var_share_regime"] < 0.05 and b10e["within_bin_var_share_LEAR"] < 0.05
+    # forecast below realised on average
+    assert b10e["e_re_bias_gw"] > 0 and b10e["re_act_over_fc"] > 1
+    # B1 gradient follows the renewable change more than the load change
+    assert b10e["b1_grad_corr_neg_dexog2"] > b10e["b1_grad_corr_dexog1"]
+    # MAE/sd: the top decile has the smallest ratio
+    assert b10f["mae_over_sd"].idxmin() == 10
+    # by year: 2017 top decile steeper and with a larger error; two-ended pattern each year
+    assert b10b.loc[(2017, 10), "slope"] > b10b.loc[(2016, 10), "slope"]
+    assert b10b.loc[(2017, 10), "mae_regime"] > b10b.loc[(2016, 10), "mae_regime"]
+    for yr in (2016, 2017):
+        mae_y = b10b.loc[yr, "mae_regime"]
+        assert mae_y.loc[1] > mae_y.loc[3:8].max() and mae_y.loc[10] > mae_y.loc[3:8].max()
+    # gas and hard coal peak in the top decile
+    assert b10c["gas"].idxmax() == 10 and b10c["hard_coal"].idxmax() == 10
+    # negative-price hours: exports above the test-period mean; every model's mean forecast
+    # above the realised mean (depth under-predicted); LEAR-LASSO most hours below zero and the
+    # lowest mean, LightGBM the fewest and the highest mean
+    neg_mix, all_mix = b10g.loc["negative-price hours"], b10g.loc["all test hours"]
+    assert -neg_mix["net_cross_border"] > -all_mix["net_cross_border"] > 0
+    assert (b10d["mean_fc"] > neg_mix["price"]).all()
+    assert b10d["n_fc_below0"].idxmax() == "LEAR" and b10d["n_fc_below0"].idxmin() == "LGBM"
+    assert b10d["mean_fc"].idxmin() == "LEAR" and b10d["mean_fc"].idxmax() == "LGBM"
+
     # ---- macros ------------------------------------------------------------
     ex = b5[b5["family"].str.startswith("exploratory")].set_index("comparison")
     lago = b5[b5["family"].str.startswith("vs Lago")].set_index("comparison")
@@ -380,6 +425,49 @@ def main() -> None:
         "phEvSpreadLear": f(sp[LEAR], 1),
         "phEvSpreadLgbm": f(sp[LGBM], 1),
         "phEvSpreadLstm": f(sp[LSTM], 1),
+        # PE depth (b10a-b10g): 3-4, 4-8, 4-9, appendix ه
+        "phReErrMae": f(b10e["e_re_mae_gw"], 2),
+        "phReErrBias": f(b10e["e_re_bias_gw"], 2),
+        "phReActFcRatio": f(b10e["re_act_over_fc"], 3),
+        "phReBetaUpMin": f(b10a.loc[7:9, "beta_regime"].min(), 2),
+        "phReBetaUpMax": f(b10a.loc[7:9, "beta_regime"].max(), 2),
+        "phReBetaTop": f(b10a.loc[10, "beta_regime"], 2),
+        "phReBetaTopSe": f(b10a.loc[10, "se_regime"], 2),
+        "phReBetaBot": f(b10a.loc[1, "beta_regime"], 2),
+        "phReBetaBotSe": f(b10a.loc[1, "se_regime"], 2),
+        "phReBetaTwo": f(b10a.loc[2, "beta_regime"], 2),
+        "phReBetaTwoSe": f(b10a.loc[2, "se_regime"], 2),
+        "phReBetaMidMax": f(b10a.loc[3:6, "beta_regime"].max(), 2),
+        "phReBetaTopScaled": f(b10a.loc[10, "beta_regime_scaled"], 2),
+        "phReBetaTopScaledSe": f(b10a.loc[10, "se_regime_scaled"], 2),
+        "phReVarShareRegime": f(100 * b10e["within_bin_var_share_regime"], 1),
+        "phReVarShareLear": f(100 * b10e["within_bin_var_share_LEAR"], 1),
+        "phBoneGradCorrRe": f(b10e["b1_grad_corr_neg_dexog2"], 2),
+        "phBoneGradCorrLoad": f(b10e["b1_grad_corr_dexog1"], 2),
+        "phPeMaeSdMin": f(b10f["mae_over_sd"].min(), 2),
+        "phPeMaeSdMax": f(b10f["mae_over_sd"].max(), 2),
+        "phPeMaeSdTop": f(b10f.loc[10, "mae_over_sd"], 2),
+        "phMyTopSlopeA": f(b10b.loc[(2016, 10), "slope"], 2),
+        "phMyTopSlopeB": f(b10b.loc[(2017, 10), "slope"], 2),
+        "phMyTopMaeA": f(b10b.loc[(2016, 10), "mae_regime"], 2),
+        "phMyTopMaeB": f(b10b.loc[(2017, 10), "mae_regime"], 2),
+        "phMyMinMaeA": f(b10b.loc[2016, "mae_regime"].min(), 2),
+        "phMyMinMaeB": f(b10b.loc[2017, "mae_regime"].min(), 2),
+        "phGmGasBot": f(b10c.loc[1, "gas"], 2),
+        "phGmGasTop": f(b10c.loc[10, "gas"], 2),
+        "phGmCoalBot": f(b10c.loc[1, "hard_coal"], 2),
+        "phGmCoalTop": f(b10c.loc[10, "hard_coal"], 2),
+        "phNegCoal": f(neg_mix["hard_coal"], 1),
+        "phNegGas": f(neg_mix["gas"], 1),
+        "phNegExport": f(-neg_mix["net_cross_border"], 1),
+        "phAllExport": f(-all_mix["net_cross_border"], 1),
+        "phNegActMean": f(neg_mix["price"], 2),
+        "phNegRegN": fa_int(b10d.loc["regime", "n_fc_below0"]),
+        "phNegRegMean": f(b10d.loc["regime", "mean_fc"], 2),
+        "phNegLearN": fa_int(b10d.loc["LEAR", "n_fc_below0"]),
+        "phNegLearMean": f(b10d.loc["LEAR", "mean_fc"], 2),
+        "phNegLgbmN": fa_int(b10d.loc["LGBM", "n_fc_below0"]),
+        "phNegLgbmMean": f(b10d.loc["LGBM", "mean_fc"], 2),
         # C8 / 5-3: the value Figure 5-1 shows, from the frozen OOD table
         "phRmaeLgbmFrozen": f(frozen_ood.loc["LightGBM", "rMAE"]),
         # Latin-digit twins for the English abstract
@@ -576,6 +664,82 @@ def main() -> None:
               r"مدل & هزینه دو ساله (یورو) & درصد صرفه‌جویی پیش‌آگاهی کامل",
               "\n".join(rows),
               short=r"تحلیل تکمیلی پس از تثبیت: ارزش پیش‌بینی برای بار انعطاف‌پذیر")
+          .replace("\\small\n", "\\footnotesize\n").replace(r"\tabcolsep}{5pt}", r"\tabcolsep}{3pt}"))
+
+    # ---- 4-9: renewable forecast error -> price error (b10a) ------------------
+    rows = []
+    for k, r in b10a.iterrows():
+        rows.append(rf"{fa_int(k)} & {f(r['rl_fc_mean_gw'], 1)} & {f(r['slope_bin'], 2)} & "
+                    rf"{f(r['beta_regime'], 2)} ({f(r['se_regime'], 2)}) & {f(r['r2_regime'], 3)} & "
+                    rf"{f(r['beta_LEAR'], 2)} & {f(r['beta_LGBM'], 2)} \\")
+    write("posthoc_re_propagation.tex", HEADER.format(src="reports/posthoc/b10a_re_error_propagation.csv")
+          + table_float(
+              "tab:pe-re-propagation",
+              r"تحلیل تکمیلی پس از تثبیت: انتقال خطای پیش‌بینی تولید بادی و خورشیدی به خطای قیمت در "
+              r"ده دسته بار خالص سمت پیش‌بینی (بار محقق‌شده منهای پیش‌بینی تولید تجدیدپذیر). ضریب انتقال "
+              r"شیب برازش خطای علامت‌دار قیمت (پیش‌بینی منهای مقدار محقق‌شده) بر خطای پیش‌بینی تجدیدپذیر "
+              r"(محقق‌شده منهای پیش‌بینی) درون هر دسته است، بر حسب یورو بر مگاوات‌ساعت به‌ازای هر "
+              r"گیگاوات؛ خطای معیار با خوشه‌بندی بر روز. شیب منحنی بر حسب یورو بر مگاوات‌ساعت به‌ازای هر "
+              r"گیگاوات است. داده تولید محقق‌شده پس از رخداد است و تنها برای تبیین خطا به کار رفته است.",
+              "lrrrrrr",
+              r"دسته & \begin{tabular}[b]{@{}c@{}}میانگین بار خالص\\ سمت پیش‌بینی (گیگاوات)\end{tabular} & "
+              r"شیب منحنی & \begin{tabular}[b]{@{}c@{}}ضریب انتقال ترکیب\\ رژیم‌محور (خطای معیار)\end{tabular} & "
+              r"\lr{$R^2$} & ضریب \lr{LEAR-LASSO} & ضریب \lr{LightGBM}",
+              "\n".join(rows),
+              short=r"تحلیل تکمیلی پس از تثبیت: انتقال خطای پیش‌بینی تولید تجدیدپذیر به قیمت")
+          .replace("\\small\n", "\\footnotesize\n").replace(r"\tabcolsep}{5pt}", r"\tabcolsep}{3pt}"))
+
+    # ---- 4-9: forecasts in the negative-price hours (b10d, b10g) ---------------
+    neg_fa = {"regime": "ترکیب رژیم‌محور", "static": "ترکیب ایستا", "LEAR": r"\lr{LEAR-LASSO}",
+              "LGBM": r"\lr{LightGBM}", "LSTM": r"\lr{LSTM}"}
+    rows = [rf"{neg_fa[m]} & {fa_int(r['n_fc_below0'])} & {f(r['mean_fc'], 2)} & {f(r['mae'], 2)} \\"
+            for m, r in b10d.iterrows()]
+    rows += [r"\midrule",
+             rf"\multicolumn{{4}}{{l}}{{میانگین قیمت محقق‌شده در این ساعت‌ها: {f(neg_mix['price'], 2)} یورو بر مگاوات‌ساعت}} \\"]
+    write("posthoc_negative_forecasts.tex",
+          HEADER.format(src="reports/posthoc/b10d_negative_price_forecasts.csv, b10g_negative_price_mix.csv")
+          + table_float(
+              "tab:pe-negative-forecasts",
+              r"تحلیل تکمیلی پس از تثبیت: پیش‌بینی مدل‌ها در "
+              + fa_int(neg_mix["hours"] if "hours" in neg_mix else 241)
+              + r" ساعت با قیمت منفی دوره آزمون. میانگین پیش‌بینی و \lr{MAE} بر حسب یورو بر "
+              r"مگاوات‌ساعت است. این مقایسه توصیفی است و آزمون معناداری ندارد.",
+              "lrrr",
+              r"مدل & \begin{tabular}[b]{@{}c@{}}ساعت‌های با پیش‌بینی\\ منفی (از "
+              + fa_int(neg_mix["hours"] if "hours" in neg_mix else 241)
+              + r")\end{tabular} & میانگین پیش‌بینی & \lr{MAE}",
+              "\n".join(rows)))
+
+    # ---- appendix ه: merit order by test year (b10b) -------------------------
+    rows = []
+    for k in range(1, 11):
+        a16, a17 = b10b.loc[(2016, k)], b10b.loc[(2017, k)]
+        rows.append(rf"{fa_int(k)} & {f(a16['price_mean'], 2)} & {f(a16['slope'], 2)} & {f(a16['mae_regime'], 2)} & "
+                    rf"{f(a17['price_mean'], 2)} & {f(a17['slope'], 2)} & {f(a17['mae_regime'], 2)} \\")
+    write("app_posthoc_merit_by_year.tex", HEADER.format(src="reports/posthoc/b10b_merit_order_by_year.csv")
+          + table_float(
+              "tab:app-merit-by-year",
+              r"تحلیل تکمیلی پس از تثبیت: منحنی ترتیب شایستگی تجربی به تفکیک سال آزمون، با همان مرزهای "
+              r"دهک بار خالص محقق‌شده برای هر دو سال. قیمت میانگین و \lr{MAE} ترکیب رژیم‌محور بر حسب "
+              r"یورو بر مگاوات‌ساعت و شیب بر حسب یورو بر مگاوات‌ساعت به‌ازای هر گیگاوات است.",
+              "lrrrrrr",
+              r"& \multicolumn{3}{c}{۲۰۱۶} & \multicolumn{3}{c}{۲۰۱۷} \\" "\n"
+              r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}" "\n"
+              r"دهک & قیمت & شیب & \lr{MAE} & قیمت & شیب & \lr{MAE}",
+              "\n".join(rows)))
+
+    # ---- appendix ه: generation mix per residual-load decile (b10c) -----------
+    mix_cols = ["residual_load", "nuclear", "lignite", "hard_coal", "gas", "wind", "solar", "net_cross_border"]
+    rows = [rf"{fa_int(k)} & " + " & ".join(f(r[c], 2) for c in mix_cols) + r" \\" for k, r in b10c.iterrows()]
+    write("app_posthoc_genmix.tex", HEADER.format(src="reports/posthoc/b10c_genmix_by_decile.csv")
+          + table_float(
+              "tab:app-genmix",
+              r"تحلیل تکمیلی پس از تثبیت: میانگین بار خالص و تولید محقق‌شده به تفکیک سوخت در هر دهک "
+              r"بار خالص محقق‌شده دوره آزمون (گیگاوات). داده: \lr{Energy-Charts}، فقط آلمان؛ تبادل مرزی "
+              r"منفی به معنای صادرات خالص است.",
+              "lrrrrrrrr",
+              r"دهک & بار خالص & هسته‌ای & لیگنیت & زغال‌سنگ & گاز & باد & خورشیدی & تبادل مرزی",
+              "\n".join(rows))
           .replace("\\small\n", "\\footnotesize\n").replace(r"\tabcolsep}{5pt}", r"\tabcolsep}{3pt}"))
 
     # ---- 4-6: SHAP shares --------------------------------------------------

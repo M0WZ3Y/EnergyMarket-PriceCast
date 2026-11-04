@@ -1,0 +1,17 @@
+,value
+within_bin_var_share_regime,0.020673651224623946
+spearman_beta_slope_regime,0.5030303030303029
+spearman_p_regime,0.13833369839449192
+within_bin_var_share_LEAR,0.010690147577455233
+spearman_beta_slope_LEAR,0.4424242424242424
+spearman_p_LEAR,0.2004226867119421
+within_bin_var_share_LGBM,0.020015444905875257
+spearman_beta_slope_LGBM,0.5030303030303029
+spearman_p_LGBM,0.13833369839449192
+n_hours,17470.0
+e_re_mae_gw,1.5608906004865484
+e_re_bias_gw,1.0176131758586149
+re_act_over_fc,1.0762196490719291
+r_re_act_fc,0.981245829479686
+b1_grad_corr_neg_dexog2,0.8124565429488279
+b1_grad_corr_dexog1,0.328888221133594

@@ -1,0 +1,6 @@
+model,n_fc_below0,mean_fc,mae
+regime,83,2.48,25.68
+static,84,2.44,25.65
+LEAR,115,-1.55,23.05
+LGBM,46,6.04,29.05
+LSTM,92,2.03,25.53
