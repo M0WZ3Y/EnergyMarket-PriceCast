@@ -478,7 +478,10 @@ def main() -> None:
         "phEpFrFlow": f(fr17, 2),
         # C8 / 5-3: the value Figure 5-1 shows, from the frozen OOD table
         "phRmaeLgbmFrozen": f(frozen_ood.loc["LightGBM", "rMAE"]),
+        # v13 (supervisor 1.5): calm-day p of the regime split (Table 4-7), both abstracts
+        "phRegCalmP": f(split.loc["calm", "DM p (HAC)"]),
         # Latin-digit twins for the English abstract
+        "phEnRegCalmP": f"{split.loc['calm', 'DM p (HAC)']:.4f}",
         "phEnEffAllPct": f"{100 * eff_all / split.loc['all', 'MAE static']:.2f}",
         "phEnShareDOneCalm": f"{100 * b4a.loc['price_D-1', 'hourly_calm']:.1f}",
         "phEnShareDOneStr": f"{100 * b4a.loc['price_D-1', 'hourly_stressed']:.1f}",
