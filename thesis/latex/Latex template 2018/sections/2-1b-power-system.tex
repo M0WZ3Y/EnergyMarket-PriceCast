@@ -19,6 +19,10 @@
 %   Crossref-checked entries (kirschen, sensfuss, cludius, hirth, nicolosi,
 %   delarue, denholm, EU ETS directive, 13th AtG amendment, EWI 2022 note);
 %   see logs/decisions.md 2026-10-25.
+%   v12 (2026-11-04, docs/audit/pe_polish_v12_for_claude_code.md P2): four
+%   institutional facts re-cited to primary sources, wording unchanged:
+%   EEG priority -> ketterer_impact_2014; SDAC and EUPHEMIA -> nemo_euphemia_2019;
+%   DE-AT-LU split -> graefe_effect_2023. The 12:00 gate closure keeps Trebbien.
 %  REPO FACTS: zone split 2018-10-01 (logs/decisions.md 2026-08-28,
 %   src/data/entsoe.py); exog_1 Amprion zonal load, exog_2 national wind+solar
 %   (src/data/entsoe.py, decisions 2026-08-27); four TSO areas (decisions
@@ -73,7 +77,7 @@
 \textbf{منحنی ترتیب شایستگی} (\lr{Merit-order curve}) نام دارد (\cref{fig:merit-order}).
 نیروگاه‌های بادی و خورشیدی هزینه سرمایه‌گذاری بالا اما هزینه متغیر نزدیک به صفر دارند و
 در ابتدای این منحنی قرار می‌گیرند؛ افزون بر این، در آلمان به حکم مقررات ملی (قانون
-انرژی‌های تجدیدپذیر، \lr{EEG}) در اولویت تأمین‌اند \cite{trebbien_explainable_2023}. پس از
+انرژی‌های تجدیدپذیر، \lr{EEG}) در اولویت تأمین‌اند \cite{ketterer_impact_2014}. پس از
 آن‌ها، در بازار آلمان نیروگاه‌های هسته‌ای و لیگنیتی کمترین هزینه نهایی را دارند و زودتر
 از دیگر واحدها وارد مدار می‌شوند، و در این تقریب نیروگاه‌های سوخت فسیلی، مانند زغال‌سنگ،
 گاز یا نفت، قیمت را تعیین می‌کنند \cite{kirschen_fundamentals_2004}. هزینه نهایی تک‌تک
@@ -266,11 +270,11 @@ $\eta_i$ بازده الکتریکی واحد، $e_i$ ضریب انتشار آن
 بازار روز-پیش آلمان بازاری جزیره‌ای نیست. بیشتر بازارهای روز-پیش اروپا از طریق سازوکار
 \lr{SDAC}\footnote{\lr{Single Day-Ahead Coupling}} به هم پیوسته‌اند؛ این سازوکار معامله
 را با رعایت ظرفیت‌های انتقال از مرز نواحی بازار فراتر می‌برد
-\cite{trebbien_explainable_2023}. این پیوند را جفت‌شدگی بازار
+\cite{nemo_euphemia_2019}. این پیوند را جفت‌شدگی بازار
 می‌نامند. الگوریتم \lr{EUPHEMIA} دفترهای سفارش بورس‌ها و قیود
 شبکه اعلام‌شده از سوی بهره‌برداران را دریافت می‌کند، رفاه اجتماعی (مجموع مازاد مصرف‌کننده،
 مازاد تولیدکننده و درآمد تراکم) را بیشینه می‌کند و قیمت همه نواحی و هر ۲۴ ساعت روز بعد
-را هم‌زمان محاسبه می‌کند \cite{trebbien_explainable_2023}. پیامد این ساختار آن است که
+را هم‌زمان محاسبه می‌کند \cite{nemo_euphemia_2019}. پیامد این ساختار آن است که
 قیمت آلمان تنها محل تلاقی منحنی‌های عرضه و تقاضای داخلی نیست و واردات و صادرات منحنی
 مؤثر را جابه‌جا می‌کنند؛ جریان‌های مرزی در دامنه ورودی‌های این پژوهش نیستند.
 
@@ -282,7 +286,7 @@ $\eta_i$ بازده الکتریکی واحد، $e_i$ ضریب انتشار آن
 قیمت روز-پیش برای هر \textbf{ناحیه پیشنهاددهی} (\lr{Bidding zone}) جداگانه تعیین می‌شود؛
 نواحی پیشنهاددهی به این دلیل وجود دارند که ظرفیت انتقال میان مناطق محدود است
 \cite{stoft_power_2002}. آلمان ناحیه پیشنهاددهی خود را با لوکزامبورگ مشترک دارد و
-تا یکم اکتبر ۲۰۱۸ اتریش نیز در آن سهیم بود \cite{trebbien_explainable_2023}. بنابراین
+تا یکم اکتبر ۲۰۱۸ اتریش نیز در آن سهیم بود \cite{graefe_effect_2023}. بنابراین
 تمام دوره بنچمارک در ناحیه \lr{DE-AT-LU} قرار می‌گیرد، در حالی که داده زنده از ناحیه
 \lr{DE-LU} گرفته شده است (\cref{sec:3-3-2}).
 

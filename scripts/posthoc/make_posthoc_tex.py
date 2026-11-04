@@ -142,6 +142,7 @@ def main() -> None:
     b10e = pd.read_csv(PH / "b10e_summary.csv", index_col=0)["value"]
     b10f = pd.read_csv(PH / "b10f_mae_over_sd.csv").set_index("decile")
     b10g = pd.read_csv(PH / "b10g_negative_price_mix.csv").set_index("set")
+    b11a = pd.read_csv(PH / "b11a_france_flow.csv").set_index("window")["france_to_de_gw"]
     split = pd.read_csv(TAB / "dm_regime_split.csv").set_index("subset")
     support = pd.read_csv(TAB / "feature_support.csv", index_col=0)
 
@@ -309,6 +310,10 @@ def main() -> None:
     assert (b10d["mean_fc"] > neg_mix["price"]).all()
     assert b10d["n_fc_below0"].idxmax() == "LEAR" and b10d["n_fc_below0"].idxmin() == "LGBM"
     assert b10d["mean_fc"].idxmin() == "LEAR" and b10d["mean_fc"].idxmax() == "LGBM"
+    # 4-9 (v12 P4, b11a): "mean physical flow from France to Germany fell from 2016 to 2017"
+    fr16 = b11a.loc["Jan-Feb 2016 (2016-01-04..2016-02-29)"]
+    fr17 = b11a.loc["Jan-Feb 2017 (2017-01-01..2017-02-28)"]
+    assert fr16 > fr17 > 0
 
     # ---- macros ------------------------------------------------------------
     ex = b5[b5["family"].str.startswith("exploratory")].set_index("comparison")
@@ -468,6 +473,9 @@ def main() -> None:
         "phNegLearMean": f(b10d.loc["LEAR", "mean_fc"], 2),
         "phNegLgbmN": fa_int(b10d.loc["LGBM", "n_fc_below0"]),
         "phNegLgbmMean": f(b10d.loc["LGBM", "mean_fc"], 2),
+        # v12 P4 (4-9, b11a): France -> Germany physical flow, Jan-Feb
+        "phEpFrFlowRef": f(fr16, 2),
+        "phEpFrFlow": f(fr17, 2),
         # C8 / 5-3: the value Figure 5-1 shows, from the frozen OOD table
         "phRmaeLgbmFrozen": f(frozen_ood.loc["LightGBM", "rMAE"]),
         # Latin-digit twins for the English abstract

@@ -5795,3 +5795,27 @@ Gates: N pass; M pass (no typed decimal in new text; the EN abstract keeps its e
 B pass (0 errors/undefined, 195 pp vs 191, both abstracts one page, FA keyword gap 24.4pt);
 A pass (nine units UNREVIEWED). Tests: tests/test_posthoc_pe_depth.py added;
 test_posthoc_b8_tex.py extended for the three \phPeMaeSd* macros.
+
+## 2026-11-04 — v12 polish (docs/audit/pe_polish_v12_for_claude_code.md, P1-P4)
+
+Post-hoc only; nothing refitted. P2: four institutional facts in 2-1b re-cited to primary
+sources, wording unchanged (EEG priority -> ketterer_impact_2014; SDAC and EUPHEMIA ->
+nemo_euphemia_2019; DE-AT-LU split -> graefe_effect_2023); the 12:00 gate closure keeps
+Trebbien (not verified in the new sources), leaving 7 Trebbien citations. P3: 3-3-1 paragraph
+on keeping the benchmark's Amprion load (examiner minor 6). P4: scripts/posthoc/b11_episode_flows.py
+-> reports/posthoc/b11a_france_flow.csv, mean Energy-Charts cbpf France->DE physical flow,
+read via snapshot.load_series (sha256-verified, DST duplicates keep='first'); Jan-Feb 2016
+1.264067 GW, 2017 0.675743 GW; gate N2 diff vs the raw-timestamp reference 0.000000 for both
+(1,368 / 1,416 hours). Macros \phEpFrFlowRef / \phEpFrFlow, clause asserted (2016 > 2017 > 0).
+Four refs added from docs/audit/pe_polish_refs.bib.
+
+P1 / gate F: [!htb] on the two appendix ه tables did not help. ه-4 (tab:app-genmix) is the
+last float of the appendix and does not fit on p. 171, so the end-of-unit \clearpage flushes it
+to its own float page whatever the specifier. The float package is not loaded and, per the
+author, was not added, so [H] is unavailable. Placement reverted to the v11 default [htbp];
+the float page for ه-4 (p. 172) is ACCEPTED BY AUTHOR.
+
+Gates: F accepted by author; N2 pass; C pass (0 undefined, 7 Trebbien in 2-1b, 4 new keys
+resolve); M pass (new 4-9 text macro-only; \fnum{2.553} the only literal in 3-3-1); B pass
+(0 errors/undefined, 196 pp); A pass (2-1b, 3-3-1, 4-9 UNREVIEWED). Pages: no new pages banked
+for this polish (net +1 pp from two short paragraphs); deferral, not a writing unit.
