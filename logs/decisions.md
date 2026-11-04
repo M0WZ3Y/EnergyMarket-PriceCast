@@ -5765,3 +5765,33 @@ includes >= 7.5 pt (min 7.60, figure 4-7); the two logos have no text layer
 G4: 0 errors, 0 undefined refs/cites, 0 BibTeX warnings, 190 pp (v08 190); 9 of 60 figures
 and tables moved 1-2 pages (3-9 p.51->50; 4-14 116->117; 4-16 123->125; 4-17 125->126;
 4-10 126->127; 4-18 129->130; 4-11 130->131; 4-19 131->132; 4-20 132->133).
+
+## 2026-11-04 — PE-depth package (examiner M1-M5, minor 2, minor 5): b10 and v11
+
+Executed docs/audit/pe_depth_package_for_claude_code.md. Post-hoc on the frozen v1.0-results
+forecasts; nothing refitted; realised generation used only to explain errors.
+
+b10 (scripts/posthoc/b10_pe_depth.py): gate N -- b10a-b10f equal docs/audit/pe_depth_gates/
+*_reference.csv to 1e-6; joins asserted (price = DE.csv Price exactly, ae_regime reproduced to
+1e-9, 17,470 hours). Added b10g_negative_price_mix.csv (no reference file): the package asks for
+\phNegCoal, \phNegGas, \phNegExport, \phAllExport, \phNegActMean but no listed output carries them.
+42 macros; make_posthoc_tex.py asserts every clause the new prose states. Four tables
+(tab:pe-re-propagation 4-16 p.127, tab:pe-negative-forecasts 4-19 p.130, tab:app-merit-by-year
+ه-3, tab:app-genmix ه-4); 4-16 needed two-line heads (35.5pt overflow on one line).
+
+Text: E1-E5, E7, E8 as specified (38 exact edits). E1/E2 rule: 18 «بار خالص» -> «شاخص بار خالص
+(بنچمارک)», 10 kept as the physical quantity; the B6/B1 target regimes (low_residual,
+steep_ramp) are built from exog_1/exog_2 (src/evaluation/regimes.py), so they take the index
+name. E3.1 adapted: 1-4 read «واحدهای اوج‌بار» (no «گازی و»); replaced by «واحدهای گازی و
+زغال‌سنگی» so gate T (no «اوج‌بار» in sections) holds. E6: of 24 Trebbien citations in 2-1b,
+13 textbook facts moved to kirschen_fundamentals_2004 / stoft_power_2002, 11 kept (Trebbien's
+own derivation, findings and their description of the post-2002 German/EU market set-up:
+EEG priority, SDAC/Euphemia, gate closure, the DE-AT-LU zone); the 25th match is a source
+comment. Four refs added (stoft_power_2002, brandstatt_how_2011, fanone_case_2013,
+schill_start-up_2017).
+
+Gates: N pass; M pass (no typed decimal in new text; the EN abstract keeps its existing
+"7.72\%"); T pass; C pass (0 undefined citations; remaining Trebbien citations all class b);
+B pass (0 errors/undefined, 195 pp vs 191, both abstracts one page, FA keyword gap 24.4pt);
+A pass (nine units UNREVIEWED). Tests: tests/test_posthoc_pe_depth.py added;
+test_posthoc_b8_tex.py extended for the three \phPeMaeSd* macros.

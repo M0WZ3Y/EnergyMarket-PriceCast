@@ -683,8 +683,10 @@ def main() -> None:
               r"گیگاوات است. داده تولید محقق‌شده پس از رخداد است و تنها برای تبیین خطا به کار رفته است.",
               "lrrrrrr",
               r"دسته & \begin{tabular}[b]{@{}c@{}}میانگین بار خالص\\ سمت پیش‌بینی (گیگاوات)\end{tabular} & "
-              r"شیب منحنی & \begin{tabular}[b]{@{}c@{}}ضریب انتقال ترکیب\\ رژیم‌محور (خطای معیار)\end{tabular} & "
-              r"\lr{$R^2$} & ضریب \lr{LEAR-LASSO} & ضریب \lr{LightGBM}",
+              r"\begin{tabular}[b]{@{}c@{}}شیب\\ منحنی\end{tabular} & \begin{tabular}[b]{@{}c@{}}ضریب انتقال ترکیب\\ رژیم‌محور (خطای معیار)\end{tabular} & "
+              # two-line heads: on one line the table overflowed \textwidth by 35.5pt
+              r"\lr{$R^2$} & \begin{tabular}[b]{@{}c@{}}ضریب\\ \lr{LEAR-LASSO}\end{tabular} & "
+              r"\begin{tabular}[b]{@{}c@{}}ضریب\\ \lr{LightGBM}\end{tabular}",
               "\n".join(rows),
               short=r"تحلیل تکمیلی پس از تثبیت: انتقال خطای پیش‌بینی تولید تجدیدپذیر به قیمت")
           .replace("\\small\n", "\\footnotesize\n").replace(r"\tabcolsep}{5pt}", r"\tabcolsep}{3pt}"))

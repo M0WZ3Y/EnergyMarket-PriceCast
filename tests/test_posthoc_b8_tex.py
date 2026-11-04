@@ -45,6 +45,7 @@ def expected() -> dict[str, str]:
     d = pd.read_csv(PH / "b8d_negative_price.csv").set_index("set")
     e = pd.read_csv(PH / "b8e_hourly_profile.csv")
     w = pd.read_csv(PH / "b8f_regime_weights.csv").set_index(["regime", "member"])["weight"]
+    sd = pd.read_csv(PH / "b10f_mae_over_sd.csv").set_index("decile")
     s, mid = a["slope_eur_mwh_per_gw"], a.loc[3:8]
     tl, tm, bt = b.loc["LEAR-LASSO better than LightGBM"], b.loc["LEAR-LASSO better than LSTM"], b.loc["LightGBM better than LEAR-LASSO"]
     e17, e16, rest = c.loc["Jan-Feb 2017"], c.loc["Jan-Feb 2016"], c.loc["rest of test"]
@@ -73,6 +74,9 @@ def expected() -> dict[str, str]:
         "phPeNegMae": f"{neg[RA]:.2f}", "phPeAllMae": f"{allh[RA]:.2f}",
         "phPeRampCorr": f"{e['r_mae_vs_abs_d_rl'].iloc[0]:.2f}", "phPeSdCorr": f"{e['r_mae_vs_price_std'].iloc[0]:.2f}",
         "phPeWCalmLear": f"{w.loc[('calm', 'LEAR-LASSO')]:.3f}", "phPeWStrLear": f"{w.loc[('stressed', 'LEAR-LASSO')]:.3f}",
+        # PE depth (b10f, 2026-11-04): MAE / sd(price) per realised-RL decile
+        "phPeMaeSdMin": f"{sd['mae_over_sd'].min():.2f}", "phPeMaeSdMax": f"{sd['mae_over_sd'].max():.2f}",
+        "phPeMaeSdTop": f"{sd.loc[10, 'mae_over_sd']:.2f}",
     }
 
 
