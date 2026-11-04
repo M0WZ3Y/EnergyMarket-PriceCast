@@ -1,0 +1,16 @@
+\begin{table}[t]\centering\small
+\caption{Frozen benchmark-era models applied without recalibration to live DE-LU data, 2026-01-08 to 2026-06-29 (173 days). rMAE $>1$ means worse than the weekly naive forecast. Rank columns order models by in-era (2016--17) and live rMAE.}\label{tab:ood}
+\begin{tabular}{lrrrcc}
+\toprule
+Model & MAE & RMSE & rMAE & Rank 2016--17 & Rank 2026\\
+\midrule
+Naive (similar day) & 29.18 & 48.73 & 0.808 & 7 & 1\\
+LEAR-LASSO & 39.27 & 65.31 & 1.087 & 4 & 2\\
+SARIMAX & 41.39 & 56.50 & 1.145 & 6 & 3\\
+Regime-aware ensemble & 42.17 & 53.38 & 1.167 & 1 & 4\\
+Static ensemble & 44.43 & 55.52 & 1.230 & 2 & 5\\
+LSTM & 54.93 & 67.51 & 1.520 & 3 & 6\\
+LightGBM & 66.06 & 77.35 & 1.828 & 5 & 7\\
+\bottomrule
+\end{tabular}
+\end{table}

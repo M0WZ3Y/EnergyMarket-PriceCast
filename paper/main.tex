@@ -1,0 +1,486 @@
+% Manuscript extracted from the MSc thesis (Amirkabir University of Technology).
+% Every result number is a macro from numbers.tex (generated from the frozen
+% result tables); tables are generated from the same CSVs. Do not type results.
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{lineno}
+\linenumbers
+\input{numbers}
+\newcommand{\eur}{EUR/MWh}
+
+\journal{Applied Energy}
+
+\begin{document}
+\begin{frontmatter}
+
+\title{Calm, stressed and out of distribution: a protocol-faithful evaluation of
+statistical, machine-learning and regime-aware ensemble forecasts of German
+day-ahead electricity prices}
+
+\author[aut]{[Author name]\corref{cor1}}
+\ead{[email]}
+\author[aut]{[Supervisor name]}
+\cortext[cor1]{Corresponding author.}
+\affiliation[aut]{organization={Department of Electrical Engineering, Amirkabir University of Technology (Tehran Polytechnic)},
+            city={Tehran}, country={Iran}}
+
+\begin{abstract}
+We evaluate five forecasting families (a similar-day naive rule, SARIMAX,
+LEAR-LASSO, LightGBM and LSTM) and two convex ensembles on the open EPEX-DE
+benchmark of \citet{lago_forecasting_2021}, keeping the benchmark's test period
+(728 daily origins, 2016--2017), its daily-recalibrated walk-forward
+protocol and its error metrics, and scoring the published reference forecasts
+with the same code. All five families share one 247-column, leakage-tested
+feature matrix. Differences are tested with HAC-corrected Diebold--Mariano tests
+and Holm correction. A regime-aware ensemble, whose weights switch on the
+previous day's realised peak price, attains the lowest MAE (\RegimeHMAE\ \eur;
+rMAE \RegimeHrMAE). It ties the strongest published DNN and LEAR variants but loses to
+the published DNN ensemble (\DnnEnsMAE\ \eur). LSTM and LEAR-LASSO are
+statistically indistinguishable. The regime-aware gain over a static ensemble is
+significant on its pre-specified test (HAC $p=\pRegAll$; stressed days
+$p=\pRegStr$) but does not survive Holm correction (\pRegHolm), and
+\EpShare\% of it accrues in a single winter episode. Averaging hourly forecasts
+beats direct daily-baseload modelling for LightGBM and LSTM only. TreeSHAP shows that
+LightGBM leans harder on the previous day's price under stress, but calm days with
+an equally atypical previous-day price show the same increase, so the shift is a
+response to atypical inputs, not to the regime. Finally, models
+frozen on the benchmark era and applied to 173 days of live 2026 DE-LU data all
+fall behind a weekly naive forecast, and the in-era ranking inverts: the most
+flexible learners degrade most, the linear model least.
+\end{abstract}
+
+\begin{keyword}
+Electricity price forecasting \sep Day-ahead market \sep EPEX-DE benchmark \sep
+Forecast combination \sep Diebold--Mariano test \sep SHAP \sep Covariate shift
+\end{keyword}
+
+\begin{highlights}
+\item Five model families evaluated on the open EPEX-DE benchmark with its original protocol.
+\item LSTM and a LASSO-estimated linear model are statistically tied in-sample.
+\item Regime-aware ensemble gain is real but concentrated in one winter episode.
+\item SHAP reliance on yesterday's price tracks input atypicality, not the regime.
+\item On 2026 data, frozen flexible learners degrade most; the ranking inverts.
+\end{highlights}
+
+\end{frontmatter}
+
+%======================================================================
+\section{Introduction}\label{sec:intro}
+
+Day-ahead electricity prices are set once a day in a uniform-price auction for each
+of the 24 delivery hours of the following day. Generators, retailers and storage
+operators submit bids against forecasts of those prices, and the forecasting
+literature that supports them is now large
+\citep{weron_electricity_2014,nowotarski_recent_2018,jedrzejewski_electricity_2022}.
+That literature has a known comparability problem. Studies differ in market,
+period, recalibration scheme and metric, so published accuracy numbers can rarely
+be set side by side \citep{lago_forecasting_2021}. \citet{lago_forecasting_2021}
+responded with an open benchmark: fixed datasets for five markets, fixed test
+periods, a reference implementation of two strong methods (the LASSO-estimated
+autoregressive model, LEAR, and a deep neural network, DNN), and the reference
+forecasts themselves.
+
+This paper uses that benchmark on the German market (EPEX-DE) to ask four
+questions that a single accuracy table does not answer.
+\begin{enumerate}
+\item Under an identical feature set and protocol, do gradient-boosted trees and a
+recurrent network actually outperform a regularised linear model, once serial
+correlation and multiple comparisons are accounted for?
+\item Can a forecast combination whose weights switch between calm and stressed
+market conditions, using only information available at the forecast origin,
+improve on a static combination, and how robust is any gain?
+\item For the daily baseload price, is it better to forecast the daily mean directly
+or to average 24 hourly forecasts?
+\item How do models fitted on the benchmark era behave when applied, unchanged, to
+a market whose price level has since roughly tripled?
+\end{enumerate}
+
+The contributions follow from these questions. First, we provide a protocol-faithful
+comparison of five families on one leakage-tested feature matrix, with the published
+reference forecasts re-scored by the same metric code (\cref{sec:results-hourly}).
+This also exposes a discrepancy between the benchmark's printed LEAR table and its
+shipped LEAR forecasts. Second, we propose a simple regime-aware convex ensemble
+and subject its gain to a confirmatory test, a multiplicity correction, a bootstrap
+sensitivity analysis and an episode-exclusion analysis
+(\cref{sec:results-regime}). Third, we test the direct and aggregated routes to the
+daily baseload price with paired significance tests (\cref{sec:results-daily}).
+Fourth, we interpret LightGBM with exact TreeSHAP on a model fitted strictly before
+the test period, and we control the calm-versus-stressed comparison for a selection
+effect that would otherwise be misread as a regime effect (\cref{sec:results-shap}).
+Fifth, we report an out-of-distribution stress test on live 2026 data, in which the
+in-era model ranking inverts (\cref{sec:ood}).
+
+%======================================================================
+\section{Related work}\label{sec:related}
+
+\paragraph{Benchmarks and linear models} Linear autoregressive models with
+exogenous load and renewable forecasts remain the reference point of
+day-ahead price forecasting \citep{weron_electricity_2014}. High-dimensional variants estimated
+with the LASSO \citep{tibshirani_regression_1996} select among many lagged
+prices and exogenous inputs and are competitive with far more complex models
+\citep{ziel_forecasting_2016,uniejewski_automated_2016,ziel_weron_2018}. LEAR, the
+benchmark's linear reference, uses this family with an information-criterion choice
+of the penalty \citep{efron_least_2004,lago_forecasting_2021}.
+
+\paragraph{Machine and deep learning} Gradient-boosted trees \citep{ke_lightgbm_2017}
+and recurrent networks \citep{hochreiter_long_1997} are now common in
+electricity price forecasting \citep{lago_forecasting_2018,ugurlu_electricity_2018,jedrzejewski_electricity_2022,oconnor_review_2025}.
+Comparisons are often made against weak baselines or under non-matching protocols,
+which is the problem the open benchmark was built to remove
+\citep{lago_forecasting_2021}.
+
+\paragraph{Combination and regimes} Combining forecasts usually beats the
+individual members \citep{bates_combination_1969,timmermann_forecast_2006}.
+Price dynamics also change between regimes \citep{hamilton_new_1989}, which suggests
+regime-dependent weights. Regime identification at forecast time must, however, use
+only information available at the origin. Otherwise the combination leaks the
+target's own state.
+
+\paragraph{Interpretability} SHAP attributes a prediction additively to its inputs
+\citep{lundberg_unified_2017}, and TreeSHAP computes the attributions exactly for tree
+ensembles \citep{lundberg_local_2020}. In electricity markets, SHAP has been used to
+relate price forecasts to load and renewable infeed \citep{trebbien_explainable_2023},
+consistent with the merit-order effect of renewables
+\citep{sensfuss_merit-order_2008,cludius_merit_2014,hirth_market_2013}.
+
+\paragraph{Dataset shift} A model fitted under one input distribution and applied
+under another faces covariate shift \citep{shimodaira_improving_2000} or, more
+generally, dataset shift \citep{quinonero_dataset_2008,morenotorres_unifying_2012}.
+When the conditional relation itself changes, the shift is concept drift
+\citep{gama_survey_2014}. European prices underwent such a shift after 2021
+\citep{arnold_record_2022}. We are not aware of a benchmark-era model set that has
+been stress-tested on post-crisis data without recalibration.
+
+%======================================================================
+\section{Data and evaluation protocol}\label{sec:data}
+
+\subsection{Benchmark data}
+We use the EPEX-DE dataset of the open benchmark \citep{lago_forecasting_2021}:
+52{,}416 hourly observations from 2012-01-09 to 2017-12-31 of the day-ahead price and
+two exogenous day-ahead forecasts, the control-area load forecast ($x^{(1)}$) and
+the aggregated wind and solar generation forecast ($x^{(2)}$). The benchmark era
+belongs to the joint DE-AT-LU bidding zone. The test period is the benchmark's:
+2016-01-04 to 2017-12-31, i.e.\ 728 daily forecast origins and 17{,}472 hours. The
+full-sample mean price is \TrainEraMeanPrice\ \eur. Negative prices occur
+in both splits, which rules out the plain MAPE (\cref{sec:metrics}). The raw
+file is pinned by a SHA-256 provenance record.
+
+\subsection{Features}
+All five model families consume one feature matrix of 247 columns per forecast day
+$D$: the 24 hourly prices of days $D-1$, $D-2$, $D-3$ and $D-7$ (96 columns); for each
+exogenous series, its 24 hourly values on $D-1$, $D-7$ and the target day $D$ itself
+(144 columns); and seven day-of-week indicators. The target-day exogenous values are
+legitimate inputs because both series are day-ahead forecasts published before gate
+closure. No feature reads a price of day $D$. This property, and the absence of network
+access in the feature code, are enforced by automated tests. The lag convention was
+checked line by line against the benchmark's LEAR implementation.
+
+\subsection{Walk-forward protocol and tuning}
+Every model is evaluated by rolling-origin walk-forward: at each origin it is fitted
+on the trailing 1092-day calibration window (the LEAR default) and forecasts the 24
+prices of the next day. LEAR-LASSO and LightGBM are recalibrated at every origin.
+SARIMAX and LSTM are fully refitted every seven days, with SARIMAX's state updated
+daily in between. This deviation was made for tractability, and forecasts are still
+issued at every origin. Hyperparameters of LightGBM and LSTM were tuned with 50
+Optuna trials \citep{akiba_optuna_2019} on a validation year (2015-01-05 to
+2016-01-03) strictly before the test period, with seed 42 throughout. The daily
+direct models were tuned separately, so that the direct-versus-aggregated comparison
+is not confounded by tuning effort.
+
+\subsection{Metrics}\label{sec:metrics}
+We report MAE, RMSE, sMAPE and the relative MAE (rMAE), computed with the benchmark's
+own metric code. rMAE divides a model's MAE by that of the weekly seasonal naive
+forecast ($\hat p_{D,h}=p_{D-7,h}$), matching the paper's rMAE. Re-scoring
+the shipped DNN-ensemble forecasts with this code reproduces the printed rMAE of
+\DnnEnsrMAE. Plain MAPE is not reported: with negative and near-zero prices it is undefined or explosive, and
+the benchmark paper itself flags it as unreliable on this market.
+
+\subsection{Significance testing}\label{sec:dm}
+Pairwise accuracy is compared with the Diebold--Mariano (DM) test
+\citep{diebold_comparing_1995} on the daily loss differential
+$d_D=\tfrac1{24}\sum_h|e^{A}_{D,h}|-\tfrac1{24}\sum_h|e^{B}_{D,h}|$, the multivariate
+form used by \citet{lago_forecasting_2021}. Because $d_D$ is serially correlated, its
+variance is estimated with the Newey--West HAC estimator \citep{newey_simple_1987}
+(automatic bandwidth $\lfloor 4(T/100)^{2/9}\rfloor=6$ for $T=728$). Results are
+cross-checked with a circular block bootstrap \citep{kunsch_jackknife_1989,politis_stationary_1994}
+over block lengths 3--10. We declare two families in advance of reporting. The \emph{confirmatory} family
+holds one hypothesis, that the regime-aware ensemble is more accurate than the static
+one. This hypothesis was recorded in the project plan before the regime-aware ensemble was built. It was a plan
+entry, not a formal registration. The \emph{exploratory} family holds the other 21
+pairwise comparisons among the seven configurations and is Holm-corrected
+\citep{holm_simple_1979}. All $p$-values are one-sided unless stated otherwise.
+
+%======================================================================
+\section{Models}\label{sec:models}
+
+\paragraph{Naive} A similar-day rule: Tuesday--Friday take the prices of $D-1$,
+Saturday and Sunday those of $D-7$, and Monday those of the previous Friday ($D-3$).
+This differs from the benchmark's standard naive, which uses $D-7$ for Monday. Ours is
+the stronger of the two on the test period (MAE \NaiveHMAE\ versus \NaiveStdMAE\
+\eur), so every ``beats naive'' statement below is made against the harder baseline.
+The naive rule enters only as a reference and receives zero weight in both
+ensembles.
+
+\paragraph{SARIMAX} Twenty-four per-hour SARIMAX$(1,1,1)(1,0,1)_7$ models with the
+target-day exogenous forecasts as regressors.
+
+\paragraph{LEAR-LASSO} The benchmark's LEAR: 24 per-hour LASSO regressions on the
+247 features, after median/arcsinh variance-stabilising scaling, with the penalty
+chosen by LassoLarsIC \citep{efron_least_2004,lago_forecasting_2021}.
+
+\paragraph{LightGBM} Twenty-four per-hour gradient-boosted tree regressors
+\citep{ke_lightgbm_2017} with an L1 objective (tuned: 963 trees, 15 leaves, learning
+rate 0.0245).
+
+\paragraph{LSTM} A two-branch network. The four price-lag days form a length-4
+sequence of 24-dimensional vectors fed to an LSTM layer \citep{hochreiter_long_1997}.
+All remaining features enter a static branch that is concatenated with the LSTM
+output and mapped by a dense head to the 24 hourly prices. The network is trained
+with an MAE loss (tuned: 29 units, 47 epochs, batch 32).
+
+\paragraph{Static ensemble} A convex combination $\hat p=\sum_m w_m\hat p^{(m)}$,
+$w_m\ge0$, $\sum_m w_m=1$, with weights minimising validation-year MAE (SLSQP). The
+fitted weights are SARIMAX \wStaSarimax, LEAR-LASSO \wStaLear, LightGBM \wStaLgbm,
+LSTM \wStaLstm\ and naive \wStaNaive. The weights were fitted on the same validation
+year on which LightGBM and LSTM were tuned, which may favour those two members.
+
+\paragraph{Regime-aware ensemble} Two convex weight sets, one for calm and one for
+stressed days, each fitted on the validation days of its regime. Day $D$ is
+\emph{stressed} if at least one realised hourly price of day $D-1$ exceeds
+$\tau=\mu+k\sigma=62.70$~\eur, where $\mu$ and $\sigma$ are computed on prices up to
+2015-01-04, before both the tuning and weight-fitting windows. $k=1.5$ was fixed by
+a validation-only rule: the largest $k\in\{3,2.5,2,1.5\}$ leaving at least 20 days
+in each regime of the validation year. The test period contains 651 calm and 77
+stressed days. Because the rule uses only day $D-1$, the regime label is known at the
+forecast origin. We verified that the test forecasts decompose exactly (residual
+$<10^{-12}$) into the two weight sets under this labelling. The stressed set shifts
+weight towards LEAR-LASSO (\wCalmLear\ to \wStrLear) and away from SARIMAX
+(\wCalmSarimax\ to \wStrSarimax).
+
+%======================================================================
+\section{Results}\label{sec:results}
+
+\input{tab_results}
+
+\subsection{Hourly accuracy and significance}\label{sec:results-hourly}
+\Cref{tab:results} reports the test-period accuracy. The regime-aware ensemble has
+the lowest MAE (\RegimeHMAE), sMAPE (\RegimeHsMAPE) and rMAE (\RegimeHrMAE). LEAR-LASSO
+has the lowest RMSE (\LearHRMSE): LightGBM's typical errors are smaller (lower sMAPE)
+but its largest errors are larger, so the ranking depends on the loss.
+
+The three individual learners are close: LSTM \LstmHMAE, LEAR-LASSO \LearHMAE\ and
+LightGBM \LgbmHMAE\ \eur. LSTM and LEAR-LASSO are statistically indistinguishable
+($p=\pLstmLear$). LSTM's advantage over LightGBM ($p=\pLstmLgbm$) does not survive Holm
+correction (\pLstmLgbmHolm). All three beat SARIMAX and all six fitted configurations
+beat the naive rule, robustly under Holm. Both ensembles beat every member, e.g.\ the
+static ensemble against LEAR-LASSO with $p=\pStaLear$. Under one feature matrix and
+one protocol, then, the recurrent network does not outperform the regularised linear
+model. Combining the families is what improves accuracy.
+
+\paragraph{Comparison with published forecasts} Scoring the benchmark's shipped
+forecasts with our metric code reproduces the paper's DNN figures exactly. It does
+\emph{not} reproduce the LEAR figures. The shipped LEAR-ensemble forecasts score MAE
+\LearEnsShippedMAE, against \LearEnsPaperMAE\ printed in the paper, and the single
+1092-day LEAR scores \LearTenShippedMAE\ against \LearTenPaperMAE. We therefore compare
+against the shipped forecasts, so that both sides are computed by one code path. On this basis, the regime-aware ensemble is significantly more
+accurate than the 1092-day LEAR ($p=\pRegVsLearTen$) and statistically tied with the
+best single DNN (DNN~4, MAE \DnnFourMAE; $p=\pRegVsDnnFour$) and the LEAR ensemble
+($p=\pRegVsLearEns$). It is significantly less accurate than the four-member DNN
+ensemble (MAE \DnnEnsMAE; $p=\pRegVsDnnEns$ for the DNN ensemble being better).
+
+\subsection{Regime-aware versus static combination}\label{sec:results-regime}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{fig_regime.pdf}
+\caption{(a) Test-period MAE of each fitted model on calm and stressed days; stressed
+days raise every model's error by a factor of 1.4--1.8. (b) Cumulative daily MAE gain
+of the regime-aware over the static ensemble across the 728 test days. Red markers are
+stressed days; the grey band marks January--February 2017.}
+\label{fig:regime}
+\end{figure*}
+
+The regime-aware ensemble improves on the static one by 0.017~\eur\ in MAE over all
+728 days (\RegimeHMAE\ versus \StaticHMAE). The confirmatory HAC DM test gives
+$p=\pRegAll$. The gain comes from the stressed days (MAE \MaeRegStr\ versus
+\MaeStaStr; $p=\pRegStr$); on calm days the two are indistinguishable (\MaeRegCalm\
+versus \MaeStaCalm; $p=\pRegCalm$). The calm-day null is a sanity check of the
+mechanism, since the calm weight set is close to the static one; it is not
+independent corroboration.
+
+Three analyses bound this result. First, if the comparison is placed in the
+exploratory family instead, the Holm-corrected value is \pRegHolm. Second, the block
+bootstrap $p$-value rises with block length and reaches \pBootMax\ at length 10,
+while the HAC value stays below 0.05 for every bandwidth from 0 to 10. Third, and most
+consequential, the gain is temporally concentrated
+(\cref{fig:regime}b). \EpShare\% of the cumulative gain accrues in January and
+February 2017, a period of \EpDays\ days containing \EpStr\ of the 77 stressed days.
+With these days excluded, the remaining gain is not significant ($p=\pRegExclEp$ over
+the other 669 days; $p=\pRegExclEpStr$ over the remaining 49 stressed days). The
+evidence therefore supports a narrower statement than ``regime-aware weighting
+helps''. Shifting weight towards the linear member on days following high prices
+paid off in one sustained winter high-price episode. Whether it generalises to
+other episodes cannot be established from a two-year test window.
+
+\subsection{Daily baseload: direct versus aggregated}\label{sec:results-daily}
+For the daily mean price, averaging the 24 hourly forecasts gives lower MAE than
+forecasting the mean directly for LEAR-LASSO, LightGBM and LSTM, and higher MAE for
+SARIMAX (\cref{tab:results}). Two-sided HAC DM tests with Holm correction over the
+four families show that the aggregated route is significantly better for LightGBM
+($p_{\text{Holm}}=\pAggHolmLgbm$) and LSTM ($p_{\text{Holm}}=\pAggHolmLstm$). For
+LEAR-LASSO the difference is not significant ($p=\pAggLear$). SARIMAX's direct
+advantage ($p=\pAggSarimax$) does not survive correction ($p_{\text{Holm}}=\pAggHolmSarimax$).
+Aggregation therefore helps the two nonlinear learners, for which the 24 hourly
+targets provide 24 times as many training signals, and is neutral for the linear
+model. The regime-aware ensemble, which has only an aggregated arm, gives the
+lowest daily MAE (\RegimeDaMAE).
+
+\subsection{What the tree model relies on, and when}\label{sec:results-shap}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{fig_shap.pdf}
+\caption{TreeSHAP attributions of the hourly LightGBM, fitted on the 1092 days ending
+2016-01-03 and explained on all 728 unseen test days. (a) Share of total mean $|$SHAP$|$
+per feature family on calm and stressed days. (b) Mean $|$SHAP$|$ of the previous-day
+price family in calm-day subsets and on stressed days. ``Most atypical'' is the top
+decile of calm days by distance of the $D-1$ mean price from the calm-day median.}
+\label{fig:shap}
+\end{figure*}
+
+We explain the hourly LightGBM with exact TreeSHAP \citep{lundberg_local_2020}. The
+production models are recalibrated at every origin, and the last of them has seen
+the whole test period. A separate interpretation model was therefore fitted on the 1092 days ending
+2016-01-03, so that every explained day is out of sample. This model is static, so its
+attributions describe a representative benchmark-era fit, not drift in the
+production models.
+
+The target-day wind and solar forecast is the largest attribution on both calm and stressed days
+(\cref{fig:shap}a), followed by the previous-day price and the target-day load
+forecast; day of week is negligible. The hour profile is consistent with the
+merit-order mechanism \citep{sensfuss_merit-order_2008,cludius_merit_2014}. The load
+forecast dominates the morning ramp (07:00), renewables dominate midday and the
+evening peak, and the previous day's prices carry the night hours.
+
+Under stress, the previous-day price share rises from \ShareDOneCalm\% to
+\ShareDOneStr\%. Read naively, this suggests the model ``switches to persistence''
+in stressed regimes, which would be a mechanism for the regime-aware ensemble.
+Stressed days, however, are defined by atypical previous-day prices, and a tree's
+attributions grow with distance from typical inputs. Within calm days only, the top
+decile by \emph{distance} of the previous-day mean price from the calm median shows
+the same rise as stressed days (5.96 versus 6.15~\eur; \cref{fig:shap}b). In ratio
+terms the subset reproduces \SelRatioDist\ times the calm-to-stressed difference. The
+top decile by price \emph{level}, by contrast, shows none of it (ratio \SelRatioLevel).
+The increase therefore reflects input atypicality, not a change of regime, and we do
+not use it as evidence for the regime-aware ensemble.
+
+%======================================================================
+\section{Out-of-distribution stress test}\label{sec:ood}
+
+\input{tab_ood}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.85\columnwidth]{fig_ood_inversion.pdf}
+\caption{rMAE of each configuration on the 2016--17 benchmark test and on 173 days of
+live 2026 DE-LU data with the benchmark-era models frozen. The dashed line is the
+weekly naive forecast.}
+\label{fig:ood}
+\end{figure}
+
+The models, frozen as trained through 2017-12-31, were applied without
+recalibration to live DE-LU data from Energy-Charts (Fraunhofer ISE; data CC BY 4.0)
+for 2026-01-08 to 2026-06-29 (173 days). The mean realised price in this window is
+\LiveMeanPrice\ \eur, against \FrozenWindowMeanPrice\ \eur\ over the frozen models'
+last calibration window. Every fitted model and both ensembles exceed rMAE 1, i.e.\
+they are worse than the weekly naive forecast (\cref{tab:ood}). Only the parameter-free
+similar-day rule stays below it (\NaiveOodrMAE). The ranking inverts
+(\cref{fig:ood}). The two flexible learners, LightGBM (\LgbmOodrMAE) and LSTM
+(\LstmOodrMAE), degrade most. LEAR-LASSO (\LearOodrMAE) and SARIMAX
+(\SarimaxOodrMAE), the two linear models, degrade least and move to the top among
+fitted models.
+
+Two features of the test qualify its reading. First, the live feed is a different
+bidding zone (DE-LU rather than DE-AT-LU), and its load series is national load while
+the benchmark's is a control-area forecast. The live load is on average
+\LoadFactor\ times the training load, and \LoadOutSupport\% of live load values lie
+above the training maximum. The shift is therefore partly a definition shift, not
+only a market shift. Rescaling the live load by the constant factor does not help. It
+makes every fitted model worse and its bias more negative, which indicates that the
+inflated load was partly offsetting an under-prediction of the 2026 price level.
+Second, \LiveStressShare\% of live days fall in the stressed regime, so the
+regime-aware ensemble's small edge over the static one (\RegimeOodrMAE\ versus
+\StaticOodrMAE) is the stressed weight set applied throughout. It is not evidence
+that regime switching works out of distribution.
+
+The inversion is consistent with, though not proven by, the inductive bias of each
+family. Tree predictions are bounded by the range of the training targets. A linear
+model extrapolates, even if imperfectly. The network's input and output scalers are
+fixed to the training distribution. The mean bias (forecast minus realised) separates the two
+groups: the linear models are close to unbiased or over-predict (LEAR-LASSO \(+2.52\),
+SARIMAX \(+11.29\)~\eur), whereas the nonlinear learners under-predict the 2026 level
+strongly (LSTM \(-43.29\), LightGBM \(-53.01\)~\eur). A
+practical corollary is that the in-sample tie between LSTM and LEAR-LASSO
+(\cref{sec:results-hourly}) is not a tie in robustness: the linear model is
+competitive in-sample and markedly less fragile out of it.
+
+%======================================================================
+\section{Discussion and limitations}\label{sec:discussion}
+
+\paragraph{What generalises} Three findings are robust within the benchmark. The
+recurrent network and the regularised linear model are tied. Combining families beats
+every member. Aggregating hourly forecasts helps the nonlinear learners on the daily
+target. The regime-aware gain is statistically real on its confirmatory test, but
+it rests on one episode and does not survive a multiplicity correction. We report it
+as a hypothesis-generating result.
+
+\paragraph{Limitations} The test window is two years of a single market, and all
+regime-level conclusions inherit the small number of stressed days. The naive
+baseline is a similar-day variant (\cref{sec:models}). The ensemble weights were
+fitted on the members' tuning year. The SHAP analysis explains a static
+interpretation model, not the recalibrated production models, and attributions under
+correlated inputs should be read as properties of the model, not of the market. The
+out-of-distribution test combines a price-level shift with a change of bidding zone
+and of load definition, so it measures fragility under realistic deployment, not
+the effect of any single shift.
+
+\paragraph{Practical implications} Benchmark-era accuracy is a poor guide to
+deployment accuracy after a structural change in price levels. A deployed system
+should recalibrate on recent data, monitor its rMAE against a parameter-free naive
+forecast, and fall back to it when the ratio exceeds one. Among frozen models, the
+regularised linear model is the safest default.
+
+%======================================================================
+\section{Conclusions}\label{sec:conclusions}
+On the open EPEX-DE benchmark, under one feature matrix and the benchmark's own
+protocol, LightGBM and LSTM do not outperform a LASSO-estimated linear model. A
+multi-family convex ensemble does, and ties the strongest published single models.
+Switching its weights on the previous day's peak price adds a small gain. The gain
+is significant on a confirmatory test but concentrated in one winter episode and
+fragile to multiplicity correction. The apparent shift of the tree model's reliance
+towards yesterday's price under stress is an atypical-input effect, not a regime
+effect. Applied unchanged to 2026 prices, every fitted model falls behind a naive
+forecast and the in-era ranking inverts in favour of the linear model. Future work
+should test regime-aware combination on longer and post-2021 windows with
+recalibration, and separate price-level, zone and input-definition shifts.
+
+%======================================================================
+\section*{Data and code availability}
+The benchmark data are public through the \texttt{epftoolbox} package
+\citep{lago_forecasting_2021}. Live data: Energy-Charts (Fraunhofer ISE) /
+Bundesnetzagentur SMARD.de, CC BY 4.0. Code, frozen forecasts and provenance records:
+[repository URL and archived release DOI, to be added].
+
+\section*{CRediT authorship contribution statement}
+[To be completed by the authors.]
+
+\section*{Declaration of competing interest}
+The authors declare no competing interests.
+
+\section*{Declaration of generative AI use}
+[Required by the journal; to be completed by the authors.]
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+\end{document}
