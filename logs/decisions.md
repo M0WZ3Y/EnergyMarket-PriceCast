@@ -5819,3 +5819,29 @@ Gates: F accepted by author; N2 pass; C pass (0 undefined, 7 Trebbien in 2-1b, 4
 resolve); M pass (new 4-9 text macro-only; \fnum{2.553} the only literal in 3-3-1); B pass
 (0 errors/undefined, 196 pp); A pass (2-1b, 3-3-1, 4-9 UNREVIEWED). Pages: no new pages banked
 for this polish (net +1 pp from two short paragraphs); deferral, not a writing unit.
+
+## 2026-11-04 — paper v2: corrections + merit-order and economic-value results (Applied Energy)
+
+paper/ v1 imported unchanged (commit 6560bbb). v1 numbers.tex had no generator in the repo and
+holds 155 macros (157 lines with the 2-line header; the brief said 157 macros). New
+scripts/paper/make_paper_numbers.py rebuilds all 155 from repo CSVs, no network; the static and
+naive ensemble weights, which no CSV carries, are recovered by exact convex decomposition of the
+frozen ensemble forecasts (as b8f does, naive included). Two v1 macros needed a source located:
+\FrozenWindowMeanPrice = mean price of the trailing 1092-day calibration window ending 2017-12-31;
+\LiveStressShare = share of the 173 live days labelled stressed by regime_labels (171/173).
+Gate P0: identical except the 5 intended corrections (\pRegExclEpStr 0.187->0.2145, \pRegExclEp
+0.375->0.3746, \EpShare 97->96.6, \wCalmNaive/\wStrNaive -0.000->0.000) and one markup-only change
+forced by the brief's own printing rule: \SelRatioLevel -0.15 -> \ensuremath{-}0.15 (same value).
+Gate P1: 87 new macros (thesis names) equal tables/posthoc_numbers.tex digit for digit. Gate T:
+tab_results.tex (56 cells) and tab_ood.tex (35) equal the CSVs (no generator; checked, not
+regenerated); new tab_negative.tex / tab_value.tex cells all appear in the thesis tables.
+tab_value: b9c has no SARIMAX column, so SARIMAX's cycling-cost cell is "--" (stated in caption).
+
+Check notes resolved from b9 / thesis 4-10: battery starts and ends each day empty (SoC 0);
+cycling cost = 5 EUR/MWh on every MWh charged and every MWh discharged, in the schedule and the
+settled profit; \phEvEnsNaivePerMWyr = (static ensemble - naive) profit / 2 years for the base
+1 MW / 2 MWh battery, i.e. EUR per MW of battery power per year. Text adjusted to say so.
+
+Abstract now 318 words; the official Applied Energy guide could not be fetched (403); third-party
+guides give 200. A 197-word cut was proposed to the author, not applied. Gates M, B, T, W pass
+(build 26 pp, 0 errors/undefined). No thesis pages banked: paper work, not a thesis unit.
