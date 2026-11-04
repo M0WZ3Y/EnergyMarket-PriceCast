@@ -32,7 +32,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from matplotlib.colors import LogNorm  # noqa: E402
+from matplotlib.colors import ListedColormap, LogNorm  # noqa: E402
 
 INK, MUTED = "#1F1F1F", "#6B6B6B"
 C_LGBM, C_LEAR, C_RA, C_NEG = "#C8541B", "#1F5FA8", "#1F1F1F", "#C8541B"
@@ -107,7 +107,11 @@ def main(lang: str) -> None:
     # 2026-11-02: stacked at the printed size (	extwidth = 15.5 cm = 6.1 in) so the
     # 8-9.5 pt fonts print at that size; side by side at 10.5 in they printed at ~5 pt
     fig, (axa, axb) = plt.subplots(2, 1, figsize=(6.1, 8.2))
-    hb = axa.hexbin(h["residual_load"], h["price"], gridsize=55, cmap="Greys", norm=LogNorm(), mincnt=1, linewidths=0)
+    # v09: Greys starts at white, so a hexbin holding one hour (count 1 = the LogNorm
+    # minimum) was invisible on paper -- including the negative-price hours. The map
+    # now starts at 20 % grey; the norm, its limits and the bins are unchanged.
+    greys = ListedColormap(plt.cm.Greys(np.linspace(0.2, 1.0, 256)))
+    hb = axa.hexbin(h["residual_load"], h["price"], gridsize=55, cmap=greys, norm=LogNorm(), mincnt=1, linewidths=0)
     axa.plot(dec["rl_mean_gw"], dec["price_mean"], "o-", color=C_LEAR, lw=1.6, ms=4, label=t["means"], zorder=5)
     s = dec["slope_eur_mwh_per_gw"]
     mid = s.loc[3:8]

@@ -599,8 +599,10 @@ def figure_hour_profile(by_hour: pd.DataFrame, facts: dict) -> None:
     ordered = by_hour.loc[[g for g in FEATURE_GROUPS if g in by_hour.index]]
     fig, ax = plt.subplots(figsize=(SHAP_FIG_W, 3.7))
     im = ax.imshow(ordered.to_numpy(), aspect="auto", cmap="viridis")
-    ax.set_xticks(range(len(ordered.columns)))
-    ax.set_xticklabels([fa_int(h) for h in ordered.columns], fontsize=TICK_PT)
+    # v09: at print size the 24 hour labels ran into each other (10-23); label every
+    # second hour. All 24 cells, the colour scale and the limits are unchanged.
+    ax.set_xticks(range(0, len(ordered.columns), 2))
+    ax.set_xticklabels([fa_int(h) for h in list(ordered.columns)[::2]], fontsize=TICK_PT)
     ax.set_yticks(range(len(ordered.index)))
     ax.set_yticklabels([_fa_feature(i) for i in ordered.index], fontsize=TICK_PT)
     ax.set_xlabel(_fa("ساعت روز هدف"))
@@ -644,13 +646,14 @@ def figure_calm_vs_stressed(splits: pd.DataFrame, facts: dict) -> None:
     _savefig(fig, FIG_DIR / "13_shap_calm_vs_stressed.png")
 
 
+@_print_size
 def figure_hourly_vs_daily(splits: pd.DataFrame, facts: dict) -> None:
     order = _order(splits["hourly_all"]).index
     hourly = splits.loc[order, "hourly_all"]
     daily = splits.loc[order, "daily_all"]
 
     y = np.arange(len(order))
-    fig, ax = plt.subplots(figsize=(7.5, 5))
+    fig, ax = plt.subplots(figsize=(SHAP_FIG_W, 4.2))  # v09: printed size
     ax.barh(y - 0.2, hourly.to_numpy(), height=0.4,
             label=_fa("افق ساعتی (۲۴ مدل تک‌ساعتی)"), color="#2b6cb0")
     ax.barh(y + 0.2, daily.to_numpy(), height=0.4,
@@ -666,12 +669,14 @@ def figure_hourly_vs_daily(splits: pd.DataFrame, facts: dict) -> None:
     )
     ax.legend()
     ax.grid(axis="x", alpha=0.3)
+    fig.tight_layout()  # v09: keep the Persian labels inside the printed width
     _savefig(fig, FIG_DIR / "14_shap_hourly_vs_daily.png")
 
 
 _REGIME_FA = {"stressed": "پرتنش", "calm": "آرام"}
 
 
+@_print_size
 def figure_waterfall(waterfall: pd.DataFrame, facts: dict) -> None:
     import shap
 
@@ -695,11 +700,44 @@ def figure_waterfall(waterfall: pd.DataFrame, facts: dict) -> None:
     )
     shap.plots.waterfall(expl, max_display=15, show=False)
     fig = plt.gcf()
-    # Narrow plot area: the labels sit outside it and set the printed text size.
-    fig.set_size_inches(7, 6)
-    # Larger text: at text width the default shap sizes print at ~6 pt.
+    # v09: drawn at the printed size (0.85\textwidth); all 14 features plus the
+    # "other features" row kept, the figure made taller instead of dropping rows.
+    fig.set_size_inches(SHAP_FIG_W, 5.4)
     for ax in fig.axes:
-        ax.tick_params(labelsize=15)
+        ax.tick_params(labelsize=TICK_PT)
+    # shap writes the bar values at 12 pt (about 4 pt once scaled): print size
+    for txt in fig.axes[0].texts:
+        txt.set_fontsize(TICK_PT)
+    # shap's Latin f(x) / E[f(X)] axis labels -> Persian. shap draws the name and
+    # its value as two ticks a hair apart; right-to-left they collide, so the value
+    # (shap's own string: same number, same precision) joins the name in ONE label.
+    _FX = {"$f(x)$": "پیش‌بینی مدل", "\n$E[f(X)]$": "\nمیانگین پیش‌بینی‌ها"}
+    for ax in fig.axes[1:]:
+        labels = [t.get_text() for t in ax.get_xticklabels()]
+        if len(labels) == 2 and labels[0] in _FX:
+            value = labels[1].replace("$", "").replace("\n", "").replace(" = ", "").strip()
+            ax.set_xticklabels([f"{_FX[labels[0]]} = {value}", ""], fontsize=LABEL_PT)
+    # shap chose white-inside-the-bar vs outside at 12 pt; at print size a white
+    # value that no longer fits inside its bar moves past the bar tip in the bar
+    # colour (same text, same number).
+    ax0 = fig.axes[0]
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    bars = [pt for pt in ax0.patches if hasattr(pt, "get_xy") and np.ndim(pt.get_xy()) == 2]
+    for txt in ax0.texts:
+        if matplotlib.colors.to_hex(txt.get_color()) != "#ffffff":
+            continue
+        tb = txt.get_window_extent(renderer)
+        ty = txt.get_position()[1]
+        for bar in bars:
+            xy = np.asarray(bar.get_xy())
+            if xy[:, 1].min() <= ty <= xy[:, 1].max():
+                bb = bar.get_window_extent(renderer)
+                if tb.width > 0.75 * bb.width:  # the arrow tip leaves ~3/4 usable
+                    txt.set_x(xy[:, 0].max() + 0.15)
+                    txt.set_ha("left")
+                    txt.set_color(bar.get_facecolor())
+                break
     # The title states the miss, it does not hide it: attribution explains what
     # the model DID, not what was right (see the 2026-09-20 note in git history).
     # shap labels the collapsed tail "N other features" on every twin axis.
@@ -711,19 +749,16 @@ def figure_waterfall(waterfall: pd.DataFrame, facts: dict) -> None:
                 if re.fullmatch(r"\d+ other features", s) else s
                 for s in ticks
             ])
+    # v09: one line (was three). It still states the miss: attribution explains what
+    # the model DID, not what was right (see the 2026-09-20 note in git history).
     plt.title(
-        _fa(f"پیش‌بینی مستقیم بار پایه برای {fa_date(facts['waterfall_day'])} "
-            f"(رژیم {_REGIME_FA[facts['waterfall_regime']]})، روزی که خود مدل "
-            f"بالاترین مقدار را برای آن پیش‌بینی کرد")
-        + "\n"
-        + _fa(f"مقدار پیش‌بینی‌شده {facts['waterfall_prediction']:.1f} در برابر مقدار "
-              f"محقق‌شده {facts['waterfall_baseload']:.1f} یورو بر مگاوات‌ساعت")
-        + "\n"
-        + _fa(f"میانگین خطای علامت‌دار در {fa_int(facts['n_top_decile'])} روز با بالاترین "
-              f"بار پایه: {facts['top_decile_bias']:.1f} یورو بر مگاوات‌ساعت"),
-        fontsize=13,
-        pad=18,
+        _fa(f"{fa_date(facts['waterfall_day'])} (رژیم {_REGIME_FA[facts['waterfall_regime']]}): "
+            f"پیش‌بینی {facts['waterfall_prediction']:.1f} در برابر محقق‌شده "
+            f"{facts['waterfall_baseload']:.1f} یورو بر مگاوات‌ساعت"),
+        fontsize=TITLE_PT,
+        pad=22,
     )
+    fig.tight_layout()
     _savefig(fig, FIG_DIR / "15_shap_waterfall_case_study.png")
 
 

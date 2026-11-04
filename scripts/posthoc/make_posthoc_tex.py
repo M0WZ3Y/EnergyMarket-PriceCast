@@ -517,8 +517,11 @@ def main() -> None:
               short=r"تحلیل تکمیلی پس از تثبیت: سود آربیتراژ باتری بر پایه پیش‌بینی هر مدل"))
 
     order = ["1h, 90%", "base", "4h, 90%", "2h, 80%", "2h, 90%, 5 EUR/MWh deg."]
-    design_fa = [r"۱ ساعت، ۹۰\%", r"۲ ساعت، ۹۰\% (پایه)", r"۴ ساعت، ۹۰\%", r"۲ ساعت، ۸۰\%",
-                 r"۲ ساعت، ۹۰\%، فرسایش ۵"]
+    # v09: one header cell per column, set on two lines with a nested tabular
+    # (makecell is not loaded and no package may be added)
+    design_fa = [r"۱ ساعت،\\ ۹۰\%", r"۲ ساعت، ۹۰\%\\ (پایه)", r"۴ ساعت،\\ ۹۰\%",
+                 r"۲ ساعت،\\ ۸۰\%", r"۲ ساعت، ۹۰\%،\\ فرسایش ۵"]
+    design_fa = [r"\begin{tabular}[b]{@{}c@{}}" + s + r"\end{tabular}" for s in design_fa]
     assert set(order) - {"base"} == set(b9c.index)
     base_col = {"perfect_eur": b9a.loc[PF, "profit_eur_2y"], **{m: pct[m] for m in [NAIVE, LEAR, LGBM, LSTM, ST, RA9]},
                 "p2 LEAR vs LGBM": b9b.loc[(LEAR, LGBM), "p_two_sided"],
@@ -530,9 +533,10 @@ def main() -> None:
     rows += [rf"{ev_fa[m]} (درصد) & " + " & ".join(f(sens.loc[c, m], 2) for c in order) + r" \\"
              for m in [NAIVE, LEAR, LGBM, LSTM, ST, RA9]]
     rows.append(r"\midrule")
-    for key, label in [("p2 LEAR vs LGBM", r"\lr{p}: \lr{LEAR-LASSO} و \lr{LightGBM}"),
-                       ("p2 LEAR vs LSTM", r"\lr{p}: \lr{LEAR-LASSO} و \lr{LSTM}"),
-                       ("p2 RA vs static", r"\lr{p}: ترکیب رژیم‌محور و ایستا")]:
+    # v09: "p (A در برابر B)"; the v08 form "p: A و B" came out in scrambled order
+    for key, label in [("p2 LEAR vs LGBM", r"\lr{p} (\lr{LEAR-LASSO} در برابر \lr{LightGBM})"),
+                       ("p2 LEAR vs LSTM", r"\lr{p} (\lr{LEAR-LASSO} در برابر \lr{LSTM})"),
+                       ("p2 RA vs static", r"\lr{p} (ترکیب رژیم‌محور در برابر ایستا)")]:
         rows.append(rf"{label} & " + " & ".join(p_cell(sens.loc[c, key]) for c in order) + r" \\")
     write("posthoc_ev_sensitivity.tex",
           HEADER.format(src="reports/posthoc/b9c_battery_sensitivity.csv (base column: b9a/b9b)")
@@ -542,15 +546,13 @@ def main() -> None:
               r"مگاوات است؛ سرستون‌ها ظرفیت انرژی (ساعت کارکرد با توان کامل)، بازده رفت‌وبرگشت و "
               r"هزینه فرسایش (یورو بر مگاوات‌ساعت) را نشان می‌دهند. درصدها نسبت به سود پیش‌آگاهی "
               r"کامل همان طرح است. \lr{p}ها دوطرفه و خام‌اند و تنها برای سنجش پایداری گزارش می‌شوند.",
-              "lrrrrr",
+              r"l@{\hspace{1.2em}}rrrrr",
               r"طرح باتری & " + " & ".join(design_fa),
               "\n".join(rows),
               short=r"تحلیل تکمیلی پس از تثبیت: حساسیت ارزش پیش‌بینی به طرح باتری")
-          # six columns of long Persian heads overflow \textwidth by 47pt even at
-          # \footnotesize / 3pt: scale the tabular to the text width
-          .replace("\\small\n", "\\footnotesize\n").replace(r"\tabcolsep}{5pt}", r"\tabcolsep}{3pt}")
-          .replace(r"\begin{tabular}", r"\resizebox{\textwidth}{!}{\begin{tabular}")
-          .replace(r"\end{tabular}", r"\end{tabular}}"))
+          # v09: two-line header cells make it fit at \footnotesize / 3pt without
+          # \resizebox (which set the RTL header as one left-to-right run)
+          .replace("\\small\n", "\\footnotesize\n").replace(r"\tabcolsep}{5pt}", r"\tabcolsep}{3pt}"))
 
     rows = [rf"{ev_fa[m]} & {eur(r['cost_eur_2y'])} & {f(r['pct_of_perfect_saving'], 2)} \\"
             for m, r in b9d.iterrows()]

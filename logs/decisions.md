@@ -5728,3 +5728,40 @@ pt (v07: 3.8-6.8 pt). Rule 5: beeswarm kept at 20 features, made taller; no capt
 G3: no .tex change. G4: 0 errors, 0 undefined refs/cites, 190 pp (v07 188); 17 of 24 figures
 moved 1-2 printed pages (knock-on), none reordered. Figures 4-6, 4-7 (14, 15) were out of
 scope and are unchanged.
+
+## 2026-11-04 — v09 figure and table fixes (appearance and layout only)
+
+Executed docs/audit/figure_table_fixes_v09_for_claude_code.md. No number, model output or
+result statement changed; nothing recomputed.
+
+(1) 4-4 hour axis: every second hour labelled; all 24 cells, colour scale and limits kept.
+(2) Re-drawn at the printed width, >= 8 pt: 4-6 (14), 4-7 (15: one-line title, Persian
+labels for f(x) / E[f(X)] with shap's own values, all 14 features + "233 other" kept; a
+white bar value that no longer fit inside its bar moved past the tip in the bar colour),
+4-8 (18) and 4-1 (19) in Persian with *_en variants. The global G2 check also flagged
+figure 2-1 (17_merit_order_schematic, p. 17) (6.81 pt, mathtext subscripts): enlarged to >= 8 pt,
+block labels given a white backing because the demand/price lines ran through them (they
+did in v08 too). Note: the 4-7 title's third line (mean signed error -9.6 EUR/MWh over the
+73 highest-baseload days) is no longer printed anywhere -- the prose does not report it.
+(3) Table 4-19: one header cell per column (two-line cells via nested tabular; no package
+added), extra space after the label column, p-row labels "p (A در برابر B)", and
+\resizebox removed (it set the RTL header as one left-to-right run and shrank the text).
+Gate T: the 66 printed cell values, extracted from the v08 and v09 PDFs
+(scripts/check_table_values.py), identical row by row.
+(4) Figure 3-9: no structural-break test is reported anywhere in Chapter 3, so the caption
+was changed to «کل سری قیمت ساعتی ۲۰۱۲ تا ۲۰۱۷؛ خط‌چین مرز آموزش و آزمون (۴ ژانویه ۲۰۱۶)»
+and the in-figure notebook title removed. NOT changed (G3): 3-3-3-eda.tex line ~189 still
+says the figure shows the series «همراه با شکست‌های ساختاری‌اش» -- flagged to the author.
+3-7: units, the 3-3-1 names of exog_1 (Amprion control-area load forecast) / exog_2, and
+«ضریب همبستگی پیرسون». Its panel values are train-only (0.645 / -0.341) while the prose
+quotes 0.6109 / -0.3885 -- a pre-existing mismatch, flagged, not changed. 3-6: lag axis label.
+Figures 3-1..3-10, 4-1 and 4-8 now Persian with Persian digits; *_en kept for paper/slides.
+(5) Optional, taken: 4-9(a) colormap starts at 20 % grey so single-hour hexbins, including
+the negative-price hours, are visible; norm, limits and bins unchanged.
+Gates: G1 plotted-array sha256 HEAD = working copy for all 35 figure files
+(docs/audit/figure_redraw_gates.csv, v09 rows). G2 whole document: all 23 text-bearing
+includes >= 7.5 pt (min 7.60, figure 4-7); the two logos have no text layer
+(docs/audit/figure_g2_v09.csv). G3: .tex diff = the 3-9 caption + table 4-19 only. T: pass.
+G4: 0 errors, 0 undefined refs/cites, 0 BibTeX warnings, 190 pp (v08 190); 9 of 60 figures
+and tables moved 1-2 pages (3-9 p.51->50; 4-14 116->117; 4-16 123->125; 4-17 125->126;
+4-10 126->127; 4-18 129->130; 4-11 130->131; 4-19 131->132; 4-20 132->133).

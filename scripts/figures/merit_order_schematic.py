@@ -5,6 +5,9 @@ arbitrary and chosen only so the picture shows the mechanism: a renewable
 infeed shift moves the stack right, and the same demand then clears on a
 cheaper marginal unit. In-figure text is English (export-results convention);
 the Farsi caption lives in the thesis.
+
+v09 (2026-11-04): all text >= 8 pt where it prints; the P_L / P_H subscripts were
+6.3 pt (9 pt mathtext x 0.7) and are now about 8.4 pt. Appearance only.
 """
 from __future__ import annotations
 
@@ -49,7 +52,9 @@ def main() -> None:
     x = 0.0
     for name, w, lvl, col in BLOCKS:
         ax.add_patch(Rectangle((x, 0), w, lvl, fc=col, ec="white", lw=1.5, alpha=0.9))
-        ax.text(x + w / 2, lvl + 0.12, name, ha="center", va="bottom", fontsize=7.5)
+        # white backing: the demand and price lines used to run through these labels
+        ax.text(x + w / 2, lvl + 0.12, name, ha="center", va="bottom", fontsize=8.5, zorder=7,
+                bbox=dict(boxstyle="square,pad=0.1", fc="white", ec="none", alpha=0.85))
         x += w
     # dashed copy: renewable block widened by SHIFT, everything else shifted right
     x = BLOCKS[0][1] + SHIFT
@@ -68,16 +73,16 @@ def main() -> None:
         ax.text(d, 8.7, lab, ha="center", va="bottom", fontsize=8, weight="bold")
         for p, lbl, c in ((p0, rf"$P_{tag}$", INK), (p1, rf"$P_{tag}'$", GREEN)):
             ax.plot([-0.15, d], [p, p], color=c, lw=1.0, ls=":")
-            ax.plot([d], [p], "o", color=c, ms=5, zorder=5)
-            ax.text(-0.3, p, lbl, ha="right", va="center", fontsize=9, color=c)
+            ax.plot([d], [p], "o", color=c, ms=5, zorder=8)  # above the label backing
+            ax.text(-0.3, p, lbl, ha="right", va="center", fontsize=12, color=c)
     ax.set_xlim(0, 13.8)
     ax.set_ylim(0, 12.4)
     ax.set_xticks([])
     ax.set_yticks([])
     ax.set_xlabel("Cumulative capacity, ordered by SRMC (schematic, not to scale)", fontsize=8.5)
-    ax.set_ylabel("SRMC / clearing price", fontsize=8.5, labelpad=32)
+    ax.set_ylabel("SRMC / clearing price", fontsize=8.5, labelpad=38)
     ax.text(13.7, 9.4, "Dashed: stack after the renewable infeed shift\n"
-            "P' < P: lower clearing price", ha="right", va="bottom", fontsize=7.5,
+            "P' < P: lower clearing price", ha="right", va="bottom", fontsize=8.5,
             color=MUTED, linespacing=1.5)
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIG_DIR / "17_merit_order_schematic.pdf", bbox_inches="tight")
