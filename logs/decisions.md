@@ -5863,3 +5863,14 @@ pipeline (B Nazanin + Tahoma fallback, no reshaper; Persian digits); English kep
 glitch found by rendering: «(هزینه نهایی ≈ ۰)» left the opening parenthesis unmirrored, so the
 label reads «(هزینه نزدیک صفر)». Printed text >= 8.83pt. Build 196 pp, 0 errors/undefined.
 No pages banked: revision items, not new units.
+
+## 2026-11-05 — v14: unit 14 fixes (docs/audit/unit14_fixes_v14_for_claude_code.md, F1-F5)
+
+Wording only, five files: 4-6 \powerreading box (F1: the steep-curve reading is stated, then
+rejected by the section's own selection-effect control), 4-1 structure lists 4-9/4-10 (F2), 1-2
+points its mechanisms to the test in 4-9 (F3), 3-2 carbon price was used in the ablation (F4), 1-1
+two textbook facts re-cited to Kirschen plus one pointer to 4-9 (F5; the negative-price sentence is
+in 1-1's third paragraph, not the second as the brief said; anchored on the quoted text). Gates:
+G3 pass (only the five files; the one \fnum in the additions is the existing 76.5); B pass (196 pp,
+0 errors/undefined); Map: no page moved (all 65 bookmarks equal v13), map regenerated, only the
+build name changed; A pass (one UNREVIEWED line). No pages banked: revision, not new content.
