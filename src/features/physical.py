@@ -70,7 +70,7 @@ def _hour_cols(wide: pd.DataFrame, series: str) -> pd.DataFrame:
     return out
 
 
-def residual_load_frame(wide: pd.DataFrame) -> pd.DataFrame:
+def residual_load_frame(wide: pd.DataFrame, scale: float = 1.0) -> pd.DataFrame:
     """Target-day residual load, 24 columns h00..h23.
 
     residual_load = forecast_load - forecast_wind_solar = exog_1 - exog_2.
@@ -78,9 +78,17 @@ def residual_load_frame(wide: pd.DataFrame) -> pd.DataFrame:
     Both operands are day-ahead forecasts, so this is a D0 (target-day)
     quantity that is legal at the forecast origin. Shared helper: several
     blocks below build on it, and they must all mean the same thing.
+
+    `scale` multiplies the load term only (scale * exog_1 - exog_2). It puts the
+    benchmark's control-area load on a national scale for the b12 sensitivity
+    analysis A (post hoc, docs/audit/sensitivity_b12_phase1.md); the constant is
+    a training-era ratio, never estimated from test or live data. The default
+    1.0 skips the multiplication entirely, so the existing path is unchanged.
     """
     load = _hour_cols(wide, "exog_1")
     res = _hour_cols(wide, "exog_2")
+    if scale != 1.0:
+        load = load * scale
     return load - res
 
 
@@ -127,7 +135,7 @@ def residual_load_block(wide: pd.DataFrame, lag_days: tuple[int, ...] = (1,)) ->
     return pd.concat(parts, axis=1)
 
 
-def residual_load_gradient_block(wide: pd.DataFrame) -> pd.DataFrame:
+def residual_load_gradient_block(wide: pd.DataFrame, scale: float = 1.0) -> pd.DataFrame:
     """Hour-to-hour residual-load ramp on the target day, plus its extremes.
 
     The gradient at hour h is residual_load[h] - residual_load[h-1]. Hour 00
@@ -142,8 +150,10 @@ def residual_load_gradient_block(wide: pd.DataFrame) -> pd.DataFrame:
     resload_ramp_max_D0       steepest up-ramp of the day
     resload_ramp_min_D0       steepest down-ramp of the day
     resload_ramp_absmax_D0    largest ramp magnitude either direction
+
+    `scale` is passed to residual_load_frame (B1 only; see there).
     """
-    rl = residual_load_frame(wide)
+    rl = residual_load_frame(wide, scale=scale)
     grad = rl.diff(axis=1)
     # h00's predecessor is the previous day's h23.
     grad[HOURS[0]] = rl[HOURS[0]] - rl[HOURS[-1]].shift(1)

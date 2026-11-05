@@ -73,6 +73,11 @@ VARIANTS: dict[str, tuple[dict, dict]] = {
     "baseline": ({}, {}),
     # Block 1 (keyless) — best performer from the earlier screen.
     "B1_ramp": ({"residual_load_gradient_block": True}, {}),
+    # b12 sensitivity A (post hoc, docs/audit/sensitivity_b12_phase1.md): B1 with
+    # the load term on a national scale, k * exog_1 - exog_2. The sentinel is
+    # resolved in build_variant to K_2015 (national_load_scale_2015), a
+    # training-era constant; never the 2026 factor 2.553.
+    "B1_scaled": ({"residual_load_gradient_block": {"scale": "K_2015"}}, {}),
     # Block 2 — explicit merit order / marginal technology.
     "B2_merit_explicit": ({}, {"merit_order_explicit_block": True,
                                "capacity_structure_block": True}),
@@ -204,6 +209,7 @@ TARGET_REGIME = {
     # Block 1: ramps, and the high-RES / low-residual-load hours the residual
     # load construct is about.
     "B1_ramp": ("steep_ramp", "high_res", "low_residual"),
+    "B1_scaled": ("steep_ramp", "high_res", "low_residual"),
     # Block 2: which technology is setting the price -> gas-marginal hours.
     "B2_merit_explicit": ("gas_marginal",),
     # Block 3: carbon shifts the coal/gas switching point -> gas-marginal.
@@ -297,10 +303,37 @@ PROXY_BLOCKS = {
 }
 
 
+def national_load_scale_2015() -> tuple[float, int]:
+    """k = mean(Energy-Charts Load) / mean(exog_1) over calendar 2015, hourly join.
+
+    Training era only (the test period starts 2016-01-04). Reads the pinned,
+    sha256-verified snapshot and the benchmark file; no network. Duplicate DST
+    hours in the snapshot are dropped keep='first', as everywhere else.
+    Returns (k, n_hours).
+    """
+    ec = snapshot.load_series("ec_public_power")["Load"].astype(float)
+    ec = ec[~ec.index.duplicated(keep="first")]
+    df_train, df_test = BenchmarkLoader(load_config()).load()
+    x1 = pd.concat([df_train, df_test])["exog_1"].astype(float)
+    j = pd.concat([ec.rename("ec"), x1.rename("x1")], axis=1, join="inner").dropna()
+    j = j[(j.index >= "2015-01-01") & (j.index < "2016-01-01")]
+    return float(j["ec"].mean() / j["x1"].mean()), len(j)
+
+
+def _resolve(blocks: dict) -> dict:
+    """Replace the "K_2015" sentinel with the computed training-era constant."""
+    out = {}
+    for name, setting in blocks.items():
+        if isinstance(setting, dict) and setting.get("scale") == "K_2015":
+            setting = {**setting, "scale": national_load_scale_2015()[0]}
+        out[name] = setting
+    return out
+
+
 def build_variant(df, physical: dict, exog: dict):
     """Build (X, Y) for one variant without touching the config file."""
     cfg = dict(load_feature_config())
-    cfg["physical_blocks"] = physical
+    cfg["physical_blocks"] = _resolve(physical)
     cfg["exog_blocks"] = exog
     lg.clear_registry()
     X, Y = build_features(df, cfg)

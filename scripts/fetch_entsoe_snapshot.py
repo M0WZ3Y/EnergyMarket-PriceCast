@@ -59,6 +59,9 @@ CHECK = ("entsoe_check_2015_2017", "2015-01-01", "2017-12-31")
 EC_EXT = ("ec_as_served_ext", "2026-06-20", "2026-10-01")
 EXTRA = ("entsoe_extra_2019_2026", "2019-01-01", "2026-09-30")
 SDAC = ("entsoe_de_2019_2026_sdac", "2019-01-01", "2026-09-30")
+# b12 analysis B (post hoc, docs/audit/sensitivity_b12_phase1.md): national load
+# forecast and actual load over the benchmark era. Diagnostic only, never an input.
+LOAD_DE = ("entsoe_load_de_2015_2017", "2015-01-01", "2017-12-31")
 
 ENTSOE_URL = "https://web-api.tp.entsoe.eu/api"
 ENTSOE_LICENCE = "ENTSO-E Transparency Platform terms of use (attribution required)"
@@ -143,6 +146,36 @@ def fetch_extra(force: bool) -> None:
          f"A75/A16 B16+B18+B19 {DE_LU} are REALIZED values: diagnostic (test D) only.", force)
 
 
+def fetch_load_de(force: bool) -> None:
+    """A65 day-ahead total load forecast (A01) and actual total load (A16), Germany.
+
+    Country area first (10Y1001A1001A83F). Only if it returns no data, the
+    DE-AT-LU bidding zone, recorded in the notes and the column names; the two
+    areas are never mixed.
+    """
+    key, start, end = LOAD_DE
+    print(f"[{key}] {start} .. {end}")
+    L = EntsoeLoader()
+    area, used = DE, "DE country area"
+    try:
+        fc = L.fetch_load_forecast(start, end, domain=DE)
+        act = L.fetch_load_actual(start, end, domain=DE)
+        if fc.notna().sum() == 0 or act.notna().sum() == 0:
+            raise ValueError("country area returned no data")
+    except Exception as exc:  # noqa: BLE001 -- an empty area is a result, reported
+        print(f"    country area {DE}: {exc}; falling back to bidding zone {DE_AT_LU}")
+        area, used = DE_AT_LU, "DE-AT-LU bidding zone (country area returned no data)"
+        fc = L.fetch_load_forecast(start, end, domain=DE_AT_LU)
+        act = L.fetch_load_actual(start, end, domain=DE_AT_LU)
+    df = pd.DataFrame({"load_fc": fc, "load_act": act})
+    df.index.name = "timestamp"
+    _report(df)
+    _pin(key, df, "ENTSO-E Transparency Platform", ENTSOE_URL, ENTSOE_LICENCE,
+         f"A65 processType A01 (day-ahead total load forecast) and A16 (actual total load), "
+         f"outBiddingZone {area} = {used}. MW, local Europe/Berlin naive, benchmark DST rule "
+         "(src/data/entsoe.py). Post hoc diagnostic (b12 analysis B); never a model input.", force)
+
+
 def with_price(old: pd.DataFrame, price: pd.Series) -> pd.DataFrame:
     """`old` with only its price column replaced; same index, exog untouched."""
     price = price.reindex(old.index)
@@ -194,11 +227,11 @@ def fetch_ec_ext(force: bool) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", choices=[MAIN[0], CHECK[0], EC_EXT[0], EXTRA[0], SDAC[0]])
+    ap.add_argument("--only", choices=[MAIN[0], CHECK[0], EC_EXT[0], EXTRA[0], SDAC[0], LOAD_DE[0]])
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     jobs = {MAIN[0]: fetch_main, CHECK[0]: fetch_check, EC_EXT[0]: fetch_ec_ext, EXTRA[0]: fetch_extra,
-            SDAC[0]: fetch_sdac}
+            SDAC[0]: fetch_sdac, LOAD_DE[0]: fetch_load_de}
     for key, job in jobs.items():
         if args.only and key != args.only:
             continue

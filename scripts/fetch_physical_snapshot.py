@@ -194,6 +194,36 @@ def fetch_energy_charts(start: str, end: str) -> dict[str, prov.ProvenanceRecord
     return records
 
 
+def fetch_energy_charts_at(start: str, end: str) -> dict[str, prov.ProvenanceRecord]:
+    """Austria public_power, for the b12 sensitivity analysis C (post hoc).
+
+    Same endpoint, chunking, timestamp handling (tz-naive local) and DST
+    de-duplication (keep='first') as ec_public_power.csv. Never part of the
+    default run; refuses to overwrite an existing pin.
+    """
+    path = prov.SNAPSHOT_DIR / "ec_public_power_at.csv"
+    if path.exists():
+        raise SystemExit(f"{path} is already pinned; refusing to overwrite")
+    ec = EnergyChartsClient()
+    parts = []
+    for a, b in _year_chunks(start, end):
+        d = ec.public_power("at", a, b)
+        print(f"    public_power AT {a}..{b}  {len(d):>6} rows x {d.shape[1]}")
+        if len(d):
+            parts.append(d)
+    if not parts:
+        print("    Energy-Charts serves no Austrian public_power for this range.")
+        return {}
+    pp = pd.concat(parts).sort_index()
+    pp = pp[~pp.index.duplicated(keep="first")]
+    return {"ec_public_power_at": _pin(
+        pp, "ec_public_power_at", "ec_public_power_at.csv", ec.source,
+        "https://api.energy-charts.info/public_power?country=at", ec.licence,
+        "REALIZED generation and load, Austria. Post hoc only (b12 analysis C, "
+        "docs/audit/sensitivity_b12_phase1.md); never a model input.",
+    )}
+
+
 def fetch_eex_carbon() -> dict[str, prov.ProvenanceRecord]:
     c = EEXCarbonClient()
     df = c.eua_auction_prices().set_index("date")
@@ -215,9 +245,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--start", default=DEFAULT_START)
     ap.add_argument("--end", default=DEFAULT_END)
     ap.add_argument("--only", nargs="*", default=None,
-                    choices=["energy_charts", "eex", "entsoe"])
+                    choices=["energy_charts", "eex", "entsoe", "energy_charts_at"])
     args = ap.parse_args(argv)
 
+    # energy_charts_at (b12 analysis C) runs only when asked for explicitly.
     want = set(args.only) if args.only else {"energy_charts", "eex", "entsoe"}
     records: dict[str, prov.ProvenanceRecord] = {}
 
@@ -228,6 +259,10 @@ def main(argv: list[str] | None = None) -> int:
     if "energy_charts" in want:
         print("\n[Tier A] Energy-Charts (keyless, CC BY 4.0)")
         records.update(fetch_energy_charts(args.start, args.end))
+
+    if "energy_charts_at" in want:
+        print("\n[Tier A] Energy-Charts public_power, Austria (b12 analysis C)")
+        records.update(fetch_energy_charts_at(args.start, args.end))
 
     if "eex" in want:
         print("\n[Tier A] EEX EU ETS primary auction archive (public)")

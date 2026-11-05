@@ -68,5 +68,19 @@
     "sha256": "46162365c277cea6b9380b83b4e7d41331434a0f05e29339eefe448f105545ba",
     "source": "ENTSO-E Transparency Platform",
     "url": "https://web-api.tp.entsoe.eu/api"
+  },
+  "entsoe_load_de_2015_2017": {
+    "date_end": "2017-12-31 23:00:00",
+    "date_start": "2015-01-01 00:00:00",
+    "fetched_at_utc": "2026-11-05T03:59:17Z",
+    "filename": "entsoe_load_de_2015_2017.csv",
+    "key": "entsoe_load_de_2015_2017",
+    "licence": "ENTSO-E Transparency Platform terms of use (attribution required)",
+    "n_cols": 2,
+    "n_rows": 26304,
+    "notes": "A65 processType A01 (day-ahead total load forecast) and A16 (actual total load), outBiddingZone 10Y1001A1001A83F = DE country area. MW, local Europe/Berlin naive, benchmark DST rule (src/data/entsoe.py). Post hoc diagnostic (b12 analysis B); never a model input.",
+    "sha256": "d00aea3a41039f18ada83f55366777f2b2b4a04a1a2cf06f7d8900dd36d66e17",
+    "source": "ENTSO-E Transparency Platform",
+    "url": "https://web-api.tp.entsoe.eu/api"
   }
 }

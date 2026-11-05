@@ -69,6 +69,20 @@
     "source": "Energy-Charts",
     "url": "https://api.energy-charts.info/public_power"
   },
+  "ec_public_power_at": {
+    "date_end": "2018-01-01 23:00:00",
+    "date_start": "2015-01-01 01:00:00",
+    "fetched_at_utc": "2026-11-05T03:54:50Z",
+    "filename": "ec_public_power_at.csv",
+    "key": "ec_public_power_at",
+    "licence": "CC BY 4.0",
+    "n_cols": 17,
+    "n_rows": 26327,
+    "notes": "REALIZED generation and load, Austria. Post hoc only (b12 analysis C, docs/audit/sensitivity_b12_phase1.md); never a model input.",
+    "sha256": "cd9dd37dbd8ccf79201bdba7dab9e2b263dfba2a6c1f327a7178972ba6c08962",
+    "source": "Energy-Charts",
+    "url": "https://api.energy-charts.info/public_power?country=at"
+  },
   "eex_eua_auctions": {
     "date_end": "2025-12-15 00:00:00",
     "date_start": "2012-01-03 00:00:00",
