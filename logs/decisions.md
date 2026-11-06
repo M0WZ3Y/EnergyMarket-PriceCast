@@ -5970,3 +5970,16 @@ negative/ood/zone/windows, SHAP and window appendices. Claim discipline as EPSR 
 0 undefined refs/cites, 0 ??, 0 overfull), P6 (5 pages), A (164), M (CC BY 4.0 allowed as in EPSR), T, R (23 keys),
 X pass. Not yet: author names/affiliation, conference-specific copyright notice, repository DOI. No thesis pages
 banked: journal/conference article work.
+
+## 2026-11-06 — paper IEEE conference version v2: filled to the 6-page limit, visuals first (author request)
+
+Author: "its 5 pages, max it to 6, visuals priority". Seven more column-width figures from frozen CSVs via
+scripts/paper/make_ieee_figs.py (each gated against macros/reference CSVs before drawing): regime-aware combination
+(calm vs stressed MAE + cumulative gain; 77 stressed days, dm_regime_split, tau, 2 stress ratios), scheduling value
+(battery, battery + cycling cost, flexible load; 10 macros; replaces tab_value, which was removed from paper_ieee/),
+forecast-error transfer (3 macros + binning identity), negative-price system state (5 macros), stress by decile
+(63.7 / 26.0 % verified shares), model ranks (equals docs/audit/paper_v3_gates/fig_ranks_reference.csv) and TreeSHAP
+(4 macros). Exports reports/figures/30-36_*_col_en. Text: one cross-reference clause per figure, a TreeSHAP
+paragraph with the selection-effect control, a ranks sentence opening the Conclusions. IEEE gate X now scans only
+the tables the paper inputs. Gates B (0 errors/undefined/??/overfull), P6 (6 pages, page 6 full), A (164), M, T,
+R (24 keys), X (11 labels) pass. No thesis pages banked: conference article work.
