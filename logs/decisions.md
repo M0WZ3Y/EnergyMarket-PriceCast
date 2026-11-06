@@ -5911,3 +5911,12 @@ citations name the authors in text; (4) uniejewski_vst_2026 cited for variance-s
 (its title), not for "recalibration", to stay title-level. Body is ~3.6k words against ~5.9k of section
 budgets; within limits, room to expand. elsarticle defaults to US Letter (textwidth 15.6 cm). main.pdf
 not committed (same as paper/). No thesis pages banked: journal-article work, not thesis text.
+
+## 2026-11-06 — paper EPSR v1.1 (docs/audit/paper_epsr_fixes_v1.md, F1 + F2)
+
+F1: section 4.7 LEAR-LASSO vs LightGBM value claim corrected (significant in the base and 1-MWh designs,
+not at 4 MWh, 80 % or with cycling cost); checked against reports/posthoc/b9c_battery_sensitivity.csv
+("p2 LEAR vs LGBM": 1h 0.000054; 4h 0.073; 80 % 0.164; deg. 0.150). F2: section 4.3 now reports bin 2
+(\phReBetaTwo, SE \phReBetaTwoSe). F3 (A4) not applied, pending author decision. No new macros. Gates B, A,
+H, W (body 3648, captions 1192, appendix 240, total 5080), M, T, F, R pass; 28 pp. PDF snapshots v1 and v1.1
+in Thesis_wiring/versions/ (local only). No thesis pages banked: journal-article work.

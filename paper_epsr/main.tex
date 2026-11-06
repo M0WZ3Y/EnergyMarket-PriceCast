@@ -280,8 +280,8 @@ hours, as the merit-order mechanism implies (\cref{app:shap}).
 \subsection{Do system forecast errors reach the price?}\label{sec:transfer}
 The renewable forecast error has an MAE of \phReErrMae~GW and a bias of \phReErrBias~GW;
 part of the bias is a difference between data sources (ratio of means \phReActFcRatio).
-Its coefficient on the signed price error is at most \phReBetaMidMax~\eur\ per GW in the
-middle bins of forecast-side residual load, \phReBetaUpMin--\phReBetaUpMax\ in bins 7 to 9
+Its coefficient on the signed price error is at most \phReBetaMidMax~\eur\ per GW in bins 3 to 6 of forecast-side residual load,
+\phReBetaTwo\ (SE \phReBetaTwoSe) in bin 2, \phReBetaUpMin--\phReBetaUpMax\ in bins 7 to 9
 and \phReBetaTop\ (SE \phReBetaTopSe) in the top bin. No transfer is detected in the bottom
 bin (\phReBetaBot, SE \phReBetaBotSe). The transfer thus grows towards the steep upper end,
 as the slope of the curve would suggest, but it is small. Within bins, the renewable
@@ -386,8 +386,8 @@ The static and regime-aware ensembles achieve \phEvStaticPct\% and \phEvRegimePc
 perfect-foresight value (\cref{fig:value,tab:value}), LEAR-LASSO \phEvLearPct\%, LightGBM
 \phEvLgbmPct\%, LSTM \phEvLstmPct\% and the naive rule \phEvNaivePct\%. Value and accuracy
 rank the models differently. LSTM and LEAR-LASSO tie on MAE, yet LEAR-LASSO achieves
-\phEvLearLstmRel\% more value, and it does so in every battery design tested. Its advantage
-over LightGBM is significant only in the base design (Holm $p=\phEvLearLgbmHolm$). The two
+\phEvLearLstmRel\% more value, and it does so in every battery design tested. Its advantage over LightGBM is significant in the base design (Holm $p=\phEvLearLgbmHolm$)
+and in the 1-MWh design, but not in the 4-MWh, 80\% efficiency or cycling-cost designs. The two
 ensembles are not distinguishable ($p=\phEvRaStaticP$). A battery is scheduled on the
 daily price spread, and LEAR-LASSO preserves on average \phEvSpreadLear\% of the realised
 daily spread, against \phEvSpreadLgbm\% for LightGBM and \phEvSpreadLstm\% for LSTM. A
