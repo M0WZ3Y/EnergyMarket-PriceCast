@@ -11,6 +11,7 @@
 \usepackage{lineno}\linenumbers
 \input{numbers}
 \input{numbers_v3}
+\input{numbers_v4}
 \newcommand{\eur}{EUR/MWh}
 \journal{Electric Power Systems Research}
 \begin{document}
@@ -94,8 +95,8 @@ online while every model under-forecasts the depth of the price
 \item An ex-ante test of one physical input, the hourly ramp of residual load, in a
 separate and narrower ablation study (\cref{sec:ramp}).
 \item The scheduling value of the forecasts for a battery under its technical constraints
-and for a flexible load. Value ranks models that tie on accuracy differently
-(\cref{sec:value}).
+and for a flexible load. Value separates models whose accuracy is not significantly
+different (\cref{sec:value}).
 \item A structural-change test on 2026 data, which shows that the failure of frozen
 models is mainly a bias in the price level (\cref{sec:ood}).
 \end{enumerate}
@@ -127,19 +128,25 @@ automated tests.
 \subsection{Walk-forward protocol, metrics and tests}\label{sec:dm}
 Every model is evaluated by rolling-origin walk-forward. At each origin it is fitted on
 the trailing 1092-day calibration window and forecasts the 24 prices of the next day.
-LEAR-LASSO and LightGBM are recalibrated at every origin; SARIMAX and LSTM are refitted
-every seven days and still forecast at every origin. LightGBM and LSTM were tuned with
+LEAR-LASSO (the benchmark's autoregressive model estimated with the least absolute
+shrinkage and selection operator, LASSO) and LightGBM are recalibrated at every origin;
+SARIMAX (a seasonal autoregressive integrated moving-average model with exogenous
+regressors) and LSTM (a long short-term memory network) are refitted every seven days and
+still forecast at every origin. LightGBM and LSTM were tuned with
 50 Optuna trials \citep{akiba_optuna_2019} on the validation year 2015-01-05 to
-2016-01-03, strictly before the test period, with seed 42. We report MAE, RMSE, sMAPE and
-rMAE, the MAE relative to the weekly naive forecast $\hat p_{D,h}=p_{D-7,h}$, computed with
+2016-01-03, strictly before the test period, with seed 42. We report the mean absolute error
+(MAE), the root mean squared error (RMSE), the symmetric mean absolute percentage error
+(sMAPE) and rMAE, the MAE relative to the weekly naive forecast $\hat p_{D,h}=p_{D-7,h}$, computed with
 the benchmark's metric code. Plain MAPE is undefined or explosive at near-zero and
 negative prices and is not used. Accuracy differences are tested with the Diebold--Mariano
 (DM) test \citep{diebold_comparing_1995} on the daily mean absolute loss differential,
-with a Newey--West variance \citep{newey_simple_1987} and the bandwidth
-$\lfloor 4(T/100)^{2/9}\rfloor=6$ for $T=728$. One hypothesis, that the regime-aware
-ensemble of \cref{sec:models} beats the static one, was recorded in the project plan
-before that ensemble was built and forms the confirmatory family. The other 21 pairwise
-comparisons are exploratory and Holm-corrected \citep{holm_simple_1979}. A circular block
+with a heteroskedasticity- and autocorrelation-consistent (HAC) Newey--West variance
+\citep{newey_simple_1987} and the bandwidth $\lfloor 4(T/100)^{2/9}\rfloor=6$ for $T=728$.
+One hypothesis, that the regime-aware ensemble of \cref{sec:models} beats the static one,
+was recorded in the project plan before that ensemble was built and forms the confirmatory
+family. All 21 pairwise comparisons among the seven configurations form a second,
+exploratory family with Holm correction \citep{holm_simple_1979}; the confirmatory
+comparison is also reported inside it. A circular block
 bootstrap over block lengths 3 to 10 \citep{kunsch_jackknife_1989,politis_stationary_1994}
 serves as a cross-check. All $p$-values are one-sided unless stated otherwise.
 
@@ -156,16 +163,19 @@ change any conclusion below (\cref{app:zone}). The ENTSO-E day-ahead load foreca
 Germany is used for one purpose only: to measure the national load-forecast error, which
 none of the models sees.
 
-Hours are split into ten deciles of realised residual load. The OLS slope of price on
+Hours are split into ten deciles of realised residual load. The ordinary least squares
+(OLS) slope of price on
 residual load within a decile is the slope of the empirical merit order. Accuracy
 differences within a decile are tested by DM tests on the daily mean loss over the hours
 of that decile, with Holm correction over a family of four segment tests. To test whether
-renewable forecast errors reach the price, the renewable forecast error (realised minus
-day-ahead forecast wind and solar generation, the latter being the model input) is
-regressed against the signed price error within ten bins of \emph{forecast-side} residual
-load, that is, realised load minus forecast renewables, with standard errors clustered by
-day. Binning on the forecast side avoids conditioning on the error that is being tested.
-All system-state analyses were defined after the forecasts were frozen and refit no model.
+renewable forecast errors reach the price, the signed price error is regressed on the
+renewable forecast error (realised minus day-ahead forecast wind and solar generation, the
+latter being the model input) within ten bins of \emph{forecast-side} residual load, that
+is, realised load minus forecast renewables, with standard errors clustered by day. Binning
+on the forecast side avoids conditioning on the error that is being tested. All
+system-state analyses were defined after the forecasts were frozen and refit no model. The
+DE+AT zone, national load-forecast and rescaled-ramp sensitivity analyses were
+pre-registered: their plan was committed before they were run.
 
 \subsection{Live 2026 data}\label{sec:livedata}
 For the structural-change test, the models, frozen as trained through 2017-12-31, are
@@ -219,10 +229,10 @@ depends on the loss. LSTM and LEAR-LASSO are statistically indistinguishable
 against LEAR-LASSO with $p=\pStaLear$. Under one feature matrix and one protocol the
 recurrent network does not outperform the regularised linear model, in line with the
 case for enhanced linear models over complex deep-learning models made by
-Mao et al.~\citep{mao_simplicity_2025}. Scored with the same code, the regime-aware ensemble ties
-with the best published single network, DNN~4 ($p=\pRegVsDnnFour$), and with the
-published LEAR ensemble ($p=\pRegVsLearEns$), and loses to the published DNN ensemble
-($p=\pRegVsDnnEns$). The printed and shipped LEAR-ensemble results of the benchmark differ
+Mao et al.~\citep{mao_simplicity_2025}. Scored with the same code, the regime-aware ensemble is not
+significantly different from the best published single network, DNN~4
+($p=\pRegVsDnnFour$), or from the published LEAR ensemble ($p=\pRegVsLearEns$), and is
+less accurate than the published DNN ensemble ($p=\pRegVsDnnEns$). The printed and shipped LEAR-ensemble results of the benchmark differ
 (MAE \LearEnsPaperMAE\ versus \LearEnsShippedMAE), so the comparison uses the shipped
 forecasts. For the daily baseload price, averaging the 24 hourly forecasts beats direct
 daily models for LightGBM and LSTM (Holm \pAggHolmLgbm\ and \pAggHolmLstm).
@@ -262,7 +272,12 @@ $p=\phPeTopPHolm$, \phPeTopDays\ days). In the bottom decile the order reverses
 LEAR-LASSO's advantage over LSTM in the top decile does not survive the correction (Holm
 $p=\phPeTopLstmPHolm$). With the residual load of the DE+AT zone the two end-dependent
 results hold (Holm \phZnTopHolm\ and \phZnBotHolm), and the comparison with LSTM again
-does not (Holm \phZnTopLstmHolm; \cref{app:zone}).
+does not (Holm \phZnTopLstmHolm; \cref{app:zone}). Binned instead on forecast-side
+residual load (\cref{sec:systemdata}), which replaces realised by forecast renewables, the
+U shape remains (ensemble MAE \fsMaeBot, \fsMaeMidMin--\fsMaeMidMax\ and \fsMaeTop~\eur)
+and LEAR-LASSO keeps its advantage in the top bin (\fsTopLear\ versus \fsTopLgbm), but
+the bottom-end reversal disappears (LEAR-LASSO \fsBotLear, LightGBM \fsBotLgbm). These
+hourly comparisons are descriptive.
 
 \begin{figure}[tbp]\centering
 \includegraphics[width=\textwidth]{fig_genmix.pdf}
@@ -282,18 +297,22 @@ ensemble's top-decile MAE from \phMyTopMaeA\ to \phMyTopMaeB~\eur. The U-shaped 
 profile appears in each year separately, with minimum decile MAE \phMyMinMaeA\ and
 \phMyMinMaeB. One plausible but untested reading of the end-dependent ranking is that tree
 predictions are bounded by the range of training targets, whereas the linear model can
-extrapolate along a steep segment. TreeSHAP attributions of LightGBM point the same way:
+extrapolate along a steep segment. TreeSHAP attributions (SHapley Additive exPlanations
+computed exactly for trees) of LightGBM point the same way:
 the load forecast dominates the morning ramp and the renewable forecast the midday
 hours, as the merit-order mechanism implies (\cref{app:shap}).
 
 \subsection{Do system forecast errors reach the price?}\label{sec:transfer}
 The renewable forecast error has an MAE of \phReErrMae~GW and a bias of \phReErrBias~GW;
 part of the bias is a difference between data sources (ratio of means \phReActFcRatio).
-Its coefficient on the signed price error is at most \phReBetaMidMax~\eur\ per GW in bins 3 to 6 of forecast-side residual load,
+The coefficient of the signed price error on it is at most \phReBetaMidMax~\eur\ per GW in bins 3 to 6 of forecast-side residual load,
 \phReBetaTwo\ (SE \phReBetaTwoSe) in bin 2, \phReBetaUpMin--\phReBetaUpMax\ in bins 7 to 9
-and \phReBetaTop\ (SE \phReBetaTopSe) in the top bin. No transfer is detected in the bottom
-bin (\phReBetaBot, SE \phReBetaBotSe). The transfer thus grows towards the steep upper end,
-as the slope of the curve would suggest, but it is small (\cref{fig:transfer}).
+and \phReBetaTop\ (SE \phReBetaTopSe) in the top bin. The bottom-bin coefficient
+(\phReBetaBot, SE \phReBetaBotSe) is not significant and its interval is wide, so a transfer
+there can be neither shown nor excluded. The transfer thus grows towards the steep upper
+end, as the slope of the curve would suggest, but it is small (\cref{fig:transfer}). Within
+bins, the renewable forecast error explains \phReVarShareRegime\% of the variance of the
+ensemble's error (\phReVarShareLear\% for LEAR-LASSO).
 
 \begin{figure}[tbp]\centering
 \includegraphics[width=\textwidth]{fig_transfer.pdf}
@@ -302,9 +321,7 @@ renewable forecast error and, in a separate regression, to the national load-for
 (ENTSO-E), within ten bins of forecast-side residual load. Points are OLS coefficients; bars are
 95\% intervals from day-clustered standard errors.}
 \label{fig:transfer}
-\end{figure} Within bins, the renewable
-forecast error explains \phReVarShareRegime\% of the variance of the ensemble's error
-(\phReVarShareLear\% for LEAR-LASSO).
+\end{figure}
 
 The national load forecast (ENTSO-E), which the models never see, has an error with an MAE
 of \phLeMae~GW that is mostly a level offset (bias \phLeBias~GW). Renewable and load
@@ -350,7 +367,7 @@ $k=\phBsK$ estimated on 2015 leaves the result unchanged (\phBsPct\%, Holm \phBs
 two-sided $p=\phBsVsBoneP$ against the unscaled ramp). Hour-to-hour changes in the net
 demand on the dispatchable fleet thus carry information that the price lags do not.
 
-\subsection{Stress-conditioned combination}\label{sec:regime}
+\subsection{Regime-aware combination}\label{sec:regime}
 
 \begin{figure}[tbp]\centering
 \includegraphics[width=\textwidth]{fig_regime.pdf}
@@ -364,8 +381,8 @@ January--February 2017.}
 \end{figure}
 
 The regime-aware ensemble improves on the static one by \RegGainMAE~\eur\ in MAE over all
-728 days. The confirmatory test gives $p=\pRegAll$. The gain comes from the stressed days
-($p=\pRegStr$), whereas on calm days the two ensembles are indistinguishable
+728 days (\cref{fig:regime}). The confirmatory test gives $p=\pRegAll$. The gain comes from the stressed days
+($p=\pRegStr$), whereas on calm days the two ensembles do not differ significantly
 ($p=\pRegCalm$). The result is bounded in three ways. Placed in the exploratory family, it
 does not survive Holm correction (\pRegHolm). The block bootstrap $p$-value reaches
 \pBootMax\ at the longest block. And the gain sits in one episode: \EpShare\% of it accrues
@@ -420,8 +437,9 @@ The analysis assumes a price-taker that trades in the day-ahead market only.
 The static and regime-aware ensembles achieve \phEvStaticPct\% and \phEvRegimePct\% of the
 perfect-foresight value (\cref{fig:value,tab:value}), LEAR-LASSO \phEvLearPct\%, LightGBM
 \phEvLgbmPct\%, LSTM \phEvLstmPct\% and the naive rule \phEvNaivePct\%. Value and accuracy
-rank the models differently. LSTM and LEAR-LASSO tie on MAE, yet LEAR-LASSO achieves
-\phEvLearLstmRel\% more value, and it does so in every battery design tested. Its advantage over LightGBM is significant in the base design (Holm $p=\phEvLearLgbmHolm$)
+rank the models differently. LSTM and LEAR-LASSO do not differ significantly in MAE, yet
+LEAR-LASSO achieves \phEvLearLstmRel\% more value (Holm $p=\phEvLearLstmHolm$), and it does
+so in every battery design tested (two-sided $p\le\phEvLearLstmDesPMax$). Its advantage over LightGBM is significant in the base design (Holm $p=\phEvLearLgbmHolm$)
 and in the 1-MWh design, but not in the 4-MWh, 80\% efficiency or cycling-cost designs. The two
 ensembles are not distinguishable ($p=\phEvRaStaticP$). A battery is scheduled on the
 daily price spread, and LEAR-LASSO preserves on average \phEvSpreadLear\% of the realised
@@ -454,7 +472,8 @@ biases separate the families. LEAR-LASSO ($+$\OodBiasLear~\eur) and SARIMAX
 ($+$\OodBiasSarimax) over-forecast the 2026 level, LSTM (\OodBiasLstm) and LightGBM
 (\OodBiasLgbm) under-forecast it.
 
-The raw ranking, which favours the linear models, does not survive a level correction.
+The raw ranking, which favours the linear models, does not survive a level correction
+(\cref{fig:ood}).
 After the \OodRecalWindow-day rolling bias correction (\OodRecalDays\ days), the
 regime-aware ensemble reaches \RegimeOodRecal, the static ensemble \StaticOodRecal, LSTM
 \LstmOodRecal, LightGBM \LgbmOodRecal\ and SARIMAX \SarimaxOodRecal. LEAR-LASSO
@@ -495,8 +514,9 @@ value. The naive rule is last on both benchmark criteria and first on both 2026
 criteria. Four implications follow for forecasts that feed power-system operation. First,
 forecasts should be evaluated conditional on the system state, by forecast-side residual
 load, because average accuracy hides errors concentrated at the two steep ends of the
-merit order. Second, the end-dependent ranking suggests choosing or weighting models by the
-expected system state rather than by the previous day's price. Third, a storage scheduler
+merit order. Second, the top-end ranking, which also holds when the hours are binned on
+forecast renewables, suggests choosing or weighting models by the expected system state
+rather than by the previous day's price; the bottom-end ranking does not support this. Third, a storage scheduler
 should value the preservation of the daily price spread over average error. Fourth, after
 a structural change an operator should monitor the rolling level bias and the rMAE
 against a naive forecast, and correct the level before trusting the ordering.
@@ -513,11 +533,13 @@ tuning year, which may favour the tuned members.
 \section{Conclusions}\label{sec:conclusions}
 The error of day-ahead price forecasts depends on the operating state of the power system.
 On the German benchmark, errors rise several-fold at both steep ends of the empirical
-merit order, the linear model is more accurate at high and the tree model at low residual
-load, renewable and load forecast errors explain little of this, and in negative-price
+merit order, the linear model is more accurate at high and the tree model at low realised
+residual load (only the first holds when binned on forecast renewables), renewable and
+load forecast errors explain little of this, and in negative-price
 hours inflexible and fossil units stay online while every model under-forecasts the
 depth. In a separate, narrower ablation, the residual-load ramp is an input that lowers
-the linear model's error. Models that tie on accuracy differ in battery scheduling value.
+the linear model's error. Models whose accuracy is not significantly different differ in
+battery scheduling value.
 Frozen models fail on 2026 data mainly through a level bias. Future work should build
 regime labels from the forecast-side position on the merit order, recalibrate on
 post-2021 windows, add cross-border inputs \citep{mascarenhas_leveraging_2026}, move to

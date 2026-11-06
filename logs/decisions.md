@@ -5935,3 +5935,23 @@ with the dataviz validator (fuel set passes; contrast WARN relieved by direct la
 13.6 cm, 7-8 pt text. Text: one cross-reference clause per figure; "Nuclear output barely changes across
 the deciles, whereas ..." added in 4.2. Gates B, A, H, W (body 3661, captions 1518, appendix 240, total
 5419), M, T, F, R pass; 30 pp. No thesis pages banked: journal-article work.
+
+## 2026-11-06 — paper EPSR v1.3: review fixes (docs/audit/paper_epsr_review_v1.2.md)
+
+Pre-submission review with the newly installed skills (paper-audit quick-audit + gate offline; peer-review intake
+BLOCKED, EPSR review model unconfirmed, so its scripts did not run; academic-paper-reviewer full panel run as a
+sequential single-agent, not independent reviewers; scientific-writing and cover-letter checklists). Applied, author
+"go on": A1 Fig. 5 and Fig. 9 now cited (were never cited; new gate X catches uncited fig/tab labels, verified to fail
+on v1.2); A2 §2.4 regression direction corrected (price error on renewable error); A3 exploratory family is all 21
+pairs incl. the confirmatory one (b5_two_sided.csv), not "the other 21"; A4 MAE/RMSE/sMAPE/LASSO/SARIMAX/LSTM/HAC/OLS/
+SHAP expanded; B1 "tie" -> "not significantly different" in body (abstract kept verbatim, author decision pending);
+B2 LEAR vs LSTM value test reported (Holm 1.5e-10; all four designs p <= 8.4e-04); B3 bottom-bin non-result worded as
+inconclusive; B4(a) forecast-side bins (b10a): U-shape and top-end LEAR advantage hold, bottom-end reversal does not;
+Discussion and Conclusions narrowed accordingly. Correction to the review file: forecast-side residual load is
+realised load minus forecast renewables, so it is NOT fully known at the origin; the text says "binned on forecast
+renewables". B6 b12 sensitivity analyses stated as pre-registered (d421ea5); C3 section 4.6 renamed "Regime-aware
+combination"; mid-paragraph float moved. New generator scripts/paper/make_paper_numbers_v4.py -> numbers_v4.tex
+(10 macros; gates C, H, S, W, R; negative control fails as intended); \input{numbers_v4} added to the preamble.
+Cover letter (docs/audit, untracked) D1-D4 updated. Not done: C1 (EUR/MW-yr macro), C2 (contributions as prose),
+abstract wording. Gates B, A, H, W (body 3858, captions 1518, appendix 240, total 5616), M, T, F, R, X pass; 30 pp.
+No thesis pages banked: journal-article work.
