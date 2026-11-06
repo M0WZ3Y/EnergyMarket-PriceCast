@@ -264,7 +264,16 @@ $p=\phPeTopLstmPHolm$). With the residual load of the DE+AT zone the two end-dep
 results hold (Holm \phZnTopHolm\ and \phZnBotHolm), and the comparison with LSTM again
 does not (Holm \phZnTopLstmHolm; \cref{app:zone}).
 
-The generation mix shows which units operate at the steep upper end. Across the deciles,
+\begin{figure}[tbp]\centering
+\includegraphics[width=\textwidth]{fig_genmix.pdf}
+\caption{Post hoc. Mean realised output of nuclear, lignite, hard-coal and gas units in each
+decile of realised residual load over the test period (Germany only). Realised generation is
+used only to explain errors.}
+\label{fig:genmix}
+\end{figure}
+
+The generation mix shows which units operate at the steep upper end (\cref{fig:genmix}).
+Nuclear output barely changes across the deciles, whereas
 gas output rises from \phGmGasBot\ to \phGmGasTop~GW and hard-coal output from
 \phGmCoalBot\ to \phGmCoalTop~GW, so gas and coal units are the likely marginal units at the
 top. The curve also moved within the test period. With the same decile boundaries, the
@@ -284,7 +293,16 @@ Its coefficient on the signed price error is at most \phReBetaMidMax~\eur\ per G
 \phReBetaTwo\ (SE \phReBetaTwoSe) in bin 2, \phReBetaUpMin--\phReBetaUpMax\ in bins 7 to 9
 and \phReBetaTop\ (SE \phReBetaTopSe) in the top bin. No transfer is detected in the bottom
 bin (\phReBetaBot, SE \phReBetaBotSe). The transfer thus grows towards the steep upper end,
-as the slope of the curve would suggest, but it is small. Within bins, the renewable
+as the slope of the curve would suggest, but it is small (\cref{fig:transfer}).
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=\textwidth]{fig_transfer.pdf}
+\caption{Post hoc. Response of the regime-aware ensemble's signed price error to the
+renewable forecast error and, in a separate regression, to the national load-forecast error
+(ENTSO-E), within ten bins of forecast-side residual load. Points are OLS coefficients; bars are
+95\% intervals from day-clustered standard errors.}
+\label{fig:transfer}
+\end{figure} Within bins, the renewable
 forecast error explains \phReVarShareRegime\% of the variance of the ensemble's error
 (\phReVarShareLear\% for LEAR-LASSO).
 
@@ -300,8 +318,16 @@ data.
 
 \input{tab_negative}
 
-The test period contains \phPeNegHours\ negative-price hours. In them, nuclear and lignite
-output (\phPeNegInflex~GW) roughly equalled residual load (\phPeNegRL~GW). Hard coal
+\begin{figure}[tbp]\centering
+\includegraphics[width=\textwidth]{fig_negative.pdf}
+\caption{Post hoc. System state in the negative-price hours of the test period against all
+test hours: mean realised residual load, nuclear plus lignite output, wind output, hard-coal and
+gas output, and net exports (Germany only). Labels give the negative-price-hour means.}
+\label{fig:negative}
+\end{figure}
+
+The test period contains \phPeNegHours\ negative-price hours (\cref{fig:negative}). In them,
+nuclear and lignite output (\phPeNegInflex~GW) roughly equalled residual load (\phPeNegRL~GW). Hard coal
 (\phNegCoal~GW) and gas (\phNegGas~GW) nevertheless stayed online, and net exports
 reached \phNegExport~GW. Combined heat and power, units held for reserves, start-up costs
 \citep{schill_start-up_2017}, renewable support that weakens the incentive to curtail
@@ -349,8 +375,17 @@ remaining days, \pRegExclEpStr\ over the remaining stressed days). The gain of
 regime-aware weighting is therefore significant on its pre-specified test, does not
 survive Holm correction, and sits in one winter episode.
 
-In system terms, stressed days lie mostly on the upper part of the merit order, where
-LEAR-LASSO is the more accurate model (\cref{sec:merit}), and the stressed weight set
+\begin{figure}[tbp]\centering
+\includegraphics[width=\textwidth]{fig_stress_deciles.pdf}
+\caption{Post hoc. Distribution of the hours of calm and stressed days over the deciles of
+realised residual load (shares within each regime). The regime label uses only the previous
+day's peak price ($\tau=\RegTau$~\eur); the deciles use realised data and are not known at the
+forecast origin.}
+\label{fig:stressdec}
+\end{figure}
+
+In system terms, stressed days lie mostly on the upper part of the merit order
+(\cref{fig:stressdec}), where LEAR-LASSO is the more accurate model (\cref{sec:merit}), and the stressed weight set
 raises the LEAR-LASSO weight from \phPeWCalmLear\ to \phPeWStrLear. This is consistent
 with \cref{sec:merit} but not proof of a mechanism, because the label uses the previous
 day's price rather than the expected position on the curve. A label built on

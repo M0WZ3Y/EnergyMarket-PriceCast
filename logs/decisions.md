@@ -5920,3 +5920,18 @@ not at 4 MWh, 80 % or with cycling cost); checked against reports/posthoc/b9c_ba
 (\phReBetaTwo, SE \phReBetaTwoSe). F3 (A4) not applied, pending author decision. No new macros. Gates B, A,
 H, W (body 3648, captions 1192, appendix 240, total 5080), M, T, F, R pass; 28 pp. PDF snapshots v1 and v1.1
 in Thesis_wiring/versions/ (local only). No thesis pages banked: journal-article work.
+
+## 2026-11-06 — paper EPSR v1.2: four system-state figures (author request "add more visuals")
+
+Author chose all four proposed figures, in the main text. New generator scripts/paper/make_epsr_figs_v12.py
+(frozen post hoc CSVs only; no refits, no network) writes reports/figures/23_generation_mix_by_decile_en,
+24_forecast_error_transfer_en, 25_negative_price_system_state_en, 26_stress_by_residual_load_decile_en
+(.pdf/.png) and copies the PDFs to paper_epsr/ as fig_genmix (4.2), fig_transfer (4.3), fig_negative (4.4),
+fig_stress_deciles (4.6). Gate in the script: 18 plotted values equal their macros at printed precision
+(genmix 4, transfer 9, negative 5), tau equals \RegTau, stressed-hour shares equal the values verified in
+paper_epsr_fixes_v1.md (63.7 / 38.6 / 26.0 %). Transfer figure uses the b10 binning for both renewable and
+national-load coefficients (b12b binning=b10 reproduces b10a's renewable betas exactly). Palettes checked
+with the dataviz validator (fuel set passes; contrast WARN relieved by direct labels + legend). Native width
+13.6 cm, 7-8 pt text. Text: one cross-reference clause per figure; "Nuclear output barely changes across
+the deciles, whereas ..." added in 4.2. Gates B, A, H, W (body 3661, captions 1518, appendix 240, total
+5419), M, T, F, R pass; 30 pp. No thesis pages banked: journal-article work.
