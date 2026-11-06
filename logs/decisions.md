@@ -5955,3 +5955,23 @@ combination"; mid-paragraph float moved. New generator scripts/paper/make_paper_
 Cover letter (docs/audit, untracked) D1-D4 updated. Not done: C1 (EUR/MW-yr macro), C2 (contributions as prose),
 abstract wording. Gates B, A, H, W (body 3858, captions 1518, appendix 240, total 5616), M, T, F, R, X pass; 30 pp.
 No thesis pages banked: journal-article work.
+
+## 2026-11-06 — paper EPSR v1.3: review-driven fixes (docs/audit/paper_epsr_review_v1.2.md)
+
+Review of v1.2 with paper-audit (offline quick-audit + gate), academic-paper-reviewer (full; sequential
+single-agent, five role-separated seats, not independent), scientific-writing and cover-letter; peer-review's
+intake stayed BLOCKED (EPSR review model unverified) so its scripts did not run. Applied, author-approved:
+A1 Fig. 5 and Fig. 9 now cited; A2 transfer regression direction corrected (price error regressed on renewable
+error); A3 exploratory family = all 21 pairs incl. the confirmatory one (reports/posthoc/b5_two_sided.csv);
+A4 MAE/RMSE/sMAPE/HAC/OLS/LASSO/SARIMAX/LSTM/SHAP expanded; B1 "tie"/"indistinguishable" -> "not
+significantly different" in the body (abstract kept verbatim per brief, author decision pending); B2 LEAR vs LSTM
+value test reported; B3 bottom transfer bin worded as inconclusive; B4(a) forecast-side bin check added (U shape
+and top-end LEAR advantage hold, bottom-end reversal does not; descriptive) and Discussion/Conclusions narrowed;
+B6 b12 analyses stated as pre-registered (d421ea5); C3 section 4.6 renamed "Regime-aware combination".
+New generator scripts/paper/make_paper_numbers_v4.py -> paper_epsr/numbers_v4.tex (10 macros), gates C H S W R,
+negative control verified (corrupted b10a fails R, writes nothing); \input{numbers_v4} added to the preamble.
+Correction to the review: forecast-side residual load is realised load minus forecast renewables, not fully
+known at the origin; the text says exactly that. New gate X (every fig/tab label cited) fails on v1.2 and passes
+on v1.3. Gates B, A (243), H, W (body 3858, captions 1518, appendix 240, total 5616), M, T, F, R, X pass; 30 pp;
+sha256 d8e5883df54621cbce8aa9c66e224553f6b23dbdde90b31dc51390200f4b7904. Cover letter draft (docs/audit, untracked) updated: counts, ramp ablation scope, 2026 correction
+claim, forecast-side qualifier. No thesis pages banked: journal-article work.
