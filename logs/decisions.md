@@ -6002,3 +6002,13 @@ reference list of BOTH papers; the field was renamed to x-note (ignored by BibTe
 paper_ieee/references.bib and paper_epsr/references.bib; paper/ (v2) not modified. Gates IEEE: B, P6 (6 pages,
 page 6 full), A (164), M, T, R (28 keys), X pass. EPSR rebuilt: 30 pages, 0 errors/undefined, no note leak.
 No thesis pages banked: article work.
+
+## 2026-11-06 — affiliation wording (IEEE v3.1, EPSR v1.3.2)
+
+Author accepted the recommendation to use the university's established English form: "Department of Electrical
+Engineering, Amirkabir University of Technology (Tehran Polytechnic), Tehran, Iran" (Persian دانشکده is rendered
+"Department" in AUT's English usage; "Faculty" reads as a multi-department unit to IEEE readers). IEEE author blocks
+changed from "Faculty of Electrical Engineering / Amirkabir University of Technology". EPSR placeholders replaced:
+Mohammad Azimpour (corresponding, m.azimpour@aut.ac.ir), S. Hossein Hosseinian (hosseinian@aut.ac.ir). Author to
+confirm against the supervisor's recent papers so the affiliation string is identical everywhere. Builds: IEEE 6 pp,
+EPSR 30 pp, 0 errors/undefined/??/overfull. No text or numbers changed.
