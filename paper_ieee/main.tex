@@ -18,17 +18,17 @@
 \title{Day-Ahead Price Forecast Errors Along the Merit Order: System State, Storage Scheduling and
 Structural Change in Germany}
 
-\author{\IEEEauthorblockN{[Author name]}
-\IEEEauthorblockA{\textit{Department of Electrical Engineering} \\
-\textit{Amirkabir University of Technology (Tehran Polytechnic)}\\
+\author{\IEEEauthorblockN{Mohammad Azimpour}
+\IEEEauthorblockA{\textit{Faculty of Electrical Engineering} \\
+\textit{Amirkabir University of Technology}\\
 Tehran, Iran \\
-{[email or ORCID]}}
+m.azimpour@aut.ac.ir}
 \and
-\IEEEauthorblockN{[Supervisor name]}
-\IEEEauthorblockA{\textit{Department of Electrical Engineering} \\
-\textit{Amirkabir University of Technology (Tehran Polytechnic)}\\
+\IEEEauthorblockN{S. Hossein Hosseinian}
+\IEEEauthorblockA{\textit{Faculty of Electrical Engineering} \\
+\textit{Amirkabir University of Technology}\\
 Tehran, Iran \\
-{[email or ORCID]}}
+hosseinian@aut.ac.ir}
 }
 
 \maketitle
@@ -49,8 +49,8 @@ fitted models fall behind a naive forecast, mainly through a price-level bias.
 %%ABSTRACT-END
 
 \begin{IEEEkeywords}
-Day-ahead electricity market, merit order, residual load, forecast evaluation, battery energy storage,
-Diebold--Mariano test, structural change
+Electricity price forecasting, machine learning, battery energy storage, demand response, merit order,
+residual load, Diebold--Mariano test, structural change
 \end{IEEEkeywords}
 
 %%BODY-BEGIN
@@ -59,8 +59,11 @@ A day-ahead market clears a uniform-price auction for each delivery hour, and th
 marginal accepted offer on the merit order of the generation fleet~\cite{kirschen_fundamentals_2004}. Wind and
 solar generation enters that order at close to zero marginal cost and shifts the residual demand served by the
 dispatchable fleet~\cite{sensfuss_merit-order_2008,cludius_merit_2014}. Storage, flexible demand and generators
-commit day-ahead schedules against forecasts of this price~\cite{dong_bess_2021,wessel_riskaware_2024}, so a
-price forecast reaches power-system operation through the schedules built on it.
+commit day-ahead schedules against forecasts of this price~\cite{dong_bess_2021,wessel_riskaware_2024}, and the
+flexibility the system will need is itself forecast~\cite{coudray_flexibility_2025}. In a smart grid, the
+data-driven price forecaster is therefore one component of a decision-support chain: battery management,
+demand response and dynamic-pricing schemes act on its output, so it reaches power-system operation through the
+schedules built on it, and it should be judged by them as well as by its average error.
 
 Price forecasts are nevertheless compared almost only by their average accuracy over a test
 period~\cite{weron_electricity_2014,lago_forecasting_2021}. How the error depends on the system state, and
@@ -128,7 +131,11 @@ The regime-aware ensemble has the lowest MAE (\RegimeHMAE~\eur) and LEAR-LASSO t
 \cref{tab:results}). The LSTM and LEAR-LASSO are statistically indistinguishable ($p=\pLstmLear$), and both
 ensembles beat every member (static versus LEAR-LASSO, $p=\pStaLear$). The regime-aware ensemble is not
 significantly different from the best published single network ($p=\pRegVsDnnFour$) or the published LEAR
-ensemble ($p=\pRegVsLearEns$), and is less accurate than the published DNN ensemble ($p=\pRegVsDnnEns$).
+ensemble ($p=\pRegVsLearEns$), and is less accurate than the published DNN ensemble ($p=\pRegVsDnnEns$). The
+benchmark's printed and shipped LEAR-ensemble results differ (MAE \LearEnsPaperMAE\ versus \LearEnsShippedMAE), so
+these comparisons use the shipped forecasts scored with one code path. For the daily baseload price, averaging the
+24 hourly forecasts beats direct daily models for LightGBM and the LSTM (Holm \pAggHolmLgbm\ and \pAggHolmLstm),
+whereas for LEAR-LASSO the two routes do not differ significantly.
 
 \subsection{Errors along the merit order}\label{sec:merit}
 \begin{figure}[t]\centering
@@ -205,7 +212,10 @@ the static ensemble; red markers are stressed days ($\tau=\RegTau$~\eur), grey b
 
 The regime-aware ensemble improves on the static one by \RegGainMAE~\eur\ ($p=\pRegAll$; stressed days
 $p=\pRegStr$, calm days $p=\pRegCalm$). The gain does not survive Holm correction (\pRegHolm), and \EpShare\% of
-it accrues in January--February 2017 (\cref{fig:regime}b). Stressed days lie mostly on the upper merit order
+it accrues in January--February 2017 (\cref{fig:regime}b), a period of \EpDays\ days with \EpStr\ stressed days;
+without it, the remaining gain is not significant ($p=\pRegExclEp$), and the block-bootstrap $p$-value reaches
+\pBootMax. The gain is therefore significant on its pre-specified test only, does not survive Holm correction,
+and sits in one winter episode. Stressed days lie mostly on the upper merit order
 (\cref{fig:stressdec}), where LEAR-LASSO is more accurate, which is consistent with, but not proof of, the stressed
 weight shift, because the label uses the previous day's price, not the position on the curve.
 
@@ -250,7 +260,14 @@ the perfect-foresight value (\phEvPerfEur~EUR over the test period). The ensembl
 LEAR-LASSO achieves \phEvLearLstmRel\% more value (Holm $p=\phEvLearLstmHolm$), in every battery design tested
 (two-sided $p\le\phEvLearLstmDesPMax$). It preserves \phEvSpreadLear\% of the realised daily price spread, against
 \phEvSpreadLstm\% for the LSTM. For the flexible load, the static ensemble achieves \phEvFlexStaticPct\% of the
-perfect-foresight saving.
+perfect-foresight saving and beats the best single model (Holm $p=\phEvFlexStaticLstmHolm$), while the LSTM and
+LEAR-LASSO do not differ (Holm $p=\phEvFlexLstmLearHolm$): a demand-response schedule depends only on the ordering
+of hours, whereas a battery also needs the size of the daily spread. A cycling cost of 5~\eur\ per MWh widens the
+gaps, to \phEvNaiveDegPct\% for the naive rule, \phEvLearDegPct\% for LEAR-LASSO and \phEvStaticDegPct\% for the
+static ensemble, so degradation-aware storage management raises the value of an accurate forecast. LEAR-LASSO's
+value advantage over LightGBM is significant in the base design (Holm $p=\phEvLearLgbmHolm$) and the 1-MWh design
+only. For a storage operator, the static ensemble's advantage over the naive rule is worth about
+\phEvEnsNaivePerMWyr~EUR per MW of battery power and year in this two-hour design.
 
 \subsection{Structural change: frozen models on 2026 data}\label{sec:ood}
 \begin{figure}[t]\centering
@@ -269,7 +286,15 @@ level. A \OodRecalWindow-day rolling bias correction reverses the raw ranking (\
 reach \RegimeOodRecal\ and \StaticOodRecal, below the naive benchmark, while every single model stays above it
 and LEAR-LASSO becomes worse (\LearOodRecal). The models still order the hours but miss the level, which is
 consistent with a vertical shift of the generation-cost stack after the 2021--22 gas and carbon price
-rise~\cite{arnold_record_2022}; this interpretation is not tested.
+rise~\cite{arnold_record_2022}; this interpretation is not tested. The correction is not sensitive to its window:
+the regime-aware ensemble's corrected rMAE stays within \OodRecalRegMin--\OodRecalRegMax\ for windows of 3 to 60
+days. Part of the shift is a change of input definition: the live load series is national load, on average
+\LoadFactor\ times the benchmark's control-area forecast, with \LoadOutSupport\% of values outside the training
+range. Rescaling the load alone worsens every fitted model (rMAE \OodRescRmaeMin--\OodRescRmaeMax), but combined
+with the bias correction it helps (\RegimeOodRecalResc\ versus \RegimeOodRecal). Because \LiveStressShare\% of
+live days are stressed under the benchmark-era label, this test carries no evidence about regime switching out of
+distribution; variance-stabilising transformations for volatile periods~\cite{uniejewski_vst_2026} and averaging
+across calibration windows~\cite{hubicka_note_2019} are natural remedies to test.
 
 \section{Conclusions}\label{sec:conclusions}
 \begin{figure}[t]\centering
@@ -286,10 +311,16 @@ both steep ends of the empirical merit order, the more accurate model depends on
 advantage survives binning on forecast renewables), and system forecast errors explain little of this. Models of
 statistically indistinguishable accuracy differ in battery scheduling value, and frozen models fail on 2026 data
 mainly through a level bias. Forecasts used in operation should therefore be evaluated conditional on the system
-state, and a deployed forecaster should monitor its rolling level bias against a naive benchmark. Limitations
+state, and a deployed forecaster should monitor its rolling level bias against a naive benchmark. For decision-support tools in smart grids, three practical rules
+follow: report forecast error by residual-load segment and not only as one average; select or weight models by the
+expected position on the merit order, since the linear model is the more accurate one at the upper end; and evaluate a
+forecaster for storage by the daily price spread it preserves, since spread drives battery value while the ordering
+of hours alone drives demand-response value. Limitations
 are one market and a two-year test window, ex-post and Germany-only system data, a price-taking battery, and
 analyses added after the results were frozen. Future work should build regime labels from the forecast-side
-position on the merit order and use probabilistic forecasts~\cite{marcjasz_distributional_2023}.
+position on the merit order, add cross-border inputs~\cite{mascarenhas_leveraging_2026} and use probabilistic
+forecasts~\cite{marcjasz_distributional_2023}, so that storage and demand-response schedulers in smart-grid
+decision-support tools can weigh price risk explicitly.
 %%BODY-END
 
 \section*{Data and Code Availability}

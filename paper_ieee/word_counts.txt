@@ -1,5 +1,5 @@
 IEEE conference version word counts (texcount; paper_ieee/main.tex)
 abstract: 164
-body (Introduction to Conclusions, text + headings): 1809
+body (Introduction to Conclusions, text + headings): 2265
 captions in body: 323
 pages: 6 (limit 6 incl. references)

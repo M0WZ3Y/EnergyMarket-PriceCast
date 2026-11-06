@@ -5983,3 +5983,22 @@ forecast-error transfer (3 macros + binning identity), negative-price system sta
 paragraph with the selection-effect control, a ranks sentence opening the Conclusions. IEEE gate X now scans only
 the tables the paper inputs. Gates B (0 errors/undefined/??/overfull), P6 (6 pages, page 6 full), A (164), M, T,
 R (24 keys), X (11 labels) pass. No thesis pages banked: conference article work.
+
+## 2026-11-06 — paper IEEE v3 (conference scope, authors, full 6 pages) + reference-note leak fix (IEEE and EPSR)
+
+Author supplied the conference call (Farsi; smart-grid conference). Best-fit tracks: 7 (data mining, machine
+learning, AI) primary; 4 (storage management/optimisation), 5 (DSM/DR, dynamic pricing) and 6 (energy markets and
+economics) secondary. Authors added as given: Mohammad Azimpour (m.azimpour@aut.ac.ir) and S. Hossein Hosseinian
+(hosseinian@aut.ac.ir), Faculty of Electrical Engineering, Amirkabir University of Technology, Tehran. Framing:
+introduction and keywords now present the forecaster as part of a smart-grid decision-support chain (battery
+management, demand response, dynamic pricing); claims unchanged. Content added to fill page 6, all from existing
+macros: printed-vs-shipped LEAR note and daily-baseload aggregation (Holm); regime-gain bounds (episode exclusion,
+bootstrap, three qualifiers per rule 7); flexible-load/DR results, cycling cost, LEAR vs LightGBM per design, EUR per
+MW-year (\phEvEnsNaivePerMWyr, first use); 2026 correction-window robustness, load-definition mismatch and
+rescaling, stressed-label caveat, two remedies (title-level citations); three practical rules for decision-support
+tools; cross-border future work. "Safer choice" reworded to "more accurate" (rule 8 spirit). Found while reading the
+last page: holm_simple_1979 and ke_lightgbm_2017 printed their internal note "No DOI; verify against ..." in the
+reference list of BOTH papers; the field was renamed to x-note (ignored by BibTeX, note kept) in
+paper_ieee/references.bib and paper_epsr/references.bib; paper/ (v2) not modified. Gates IEEE: B, P6 (6 pages,
+page 6 full), A (164), M, T, R (28 keys), X pass. EPSR rebuilt: 30 pages, 0 errors/undefined, no note leak.
+No thesis pages banked: article work.
