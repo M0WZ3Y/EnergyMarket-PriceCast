@@ -5874,3 +5874,19 @@ in 1-1's third paragraph, not the second as the brief said; anchored on the quot
 G3 pass (only the five files; the one \fnum in the additions is the existing 76.5); B pass (196 pp,
 0 errors/undefined); Map: no page moved (all 65 bookmarks equal v13), map regenerated, only the
 build name changed; A pass (one UNREVIEWED line). No pages banked: revision, not new content.
+
+## 2026-11-06 — v15: b12 phase 2 thesis text (docs/audit/sensitivity_b12_phase2_for_claude_code.md)
+
+Post-hoc text for the pre-registered sensitivity analyses A/B/C (results commit 3a06b6e). 21 macros
+added to make_posthoc_tex.py from reports/posthoc/b12*.csv, each clause asserted; three appendix ه
+tables (tab:app-b1-scaled, tab:app-load-error, tab:app-zone; [!htb]); insertions T1-T6 exactly as
+specified (T6 included). Rounding: two "expected" values in the brief were double-rounded from the
+phase-1 report and do not equal the CSV rounded once: LEAR-LASSO share 1.447 % prints 1.4 (brief
+1.5) and the same-decile share 81.345 % prints 81.3 (brief 81.4); gate P1 is "CSV value, rounded
+only", so the macros carry 1.4 and 81.3. Holm p-values print at 4 dp (0.0222, 0.0335, 0.1114) to
+match the DE-only values in 4-9; \phBsHolm 0.0002 matches the 4-dp B1 Holm cell of tab:phys-ablation.
+T2: the brief anchors the replacement "after" the outages sentence, but in the text the load
+sentence precedes it; the sentence was replaced in place and the outages sentence follows unchanged.
+Gates: P1, M (only ۲۰۱۵ typed), T, G3, B (197 pp, 0 errors/undefined; body still 1-154), map
+regenerated (4-10 and the English abstract moved one page), A (seven UNREVIEWED lines). No pages
+banked: revision of existing units, awaiting author review.

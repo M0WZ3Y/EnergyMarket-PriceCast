@@ -22,6 +22,9 @@ reports/tables/, and writes into thesis/latex/Latex template 2018/tables/:
   posthoc_negative_forecasts.tex table: forecasts in the negative-price hours (4-9, b10d/b10g)
   app_posthoc_merit_by_year.tex  table ه: merit order by test year (appendix ه, b10b)
   app_posthoc_genmix.tex     table ه: generation mix per residual-load decile (appendix ه, b10c)
+  app_b12_b1_scaled.tex      table ه: B1 with national-scale load (appendix ه, b12a; v15)
+  app_b12_load_error.tex     table ه: national load-forecast error, variance shares (appendix ه, b12b; v15)
+  app_b12_zone.tex           table ه: DE+AT price-zone residual load vs DE-only (appendix ه, b12c/b8a; v15)
 
 No number is typed here or in the prose: every value comes from a CSV.
 Every factual clause the new prose states is asserted below; if a CSV ever
@@ -143,8 +146,14 @@ def main() -> None:
     b10f = pd.read_csv(PH / "b10f_mae_over_sd.csv").set_index("decile")
     b10g = pd.read_csv(PH / "b10g_negative_price_mix.csv").set_index("set")
     b11a = pd.read_csv(PH / "b11a_france_flow.csv").set_index("window")["france_to_de_gw"]
+    b12a = pd.read_csv(PH / "b12a_b1_scaled.csv").set_index("variant")
+    b12b = pd.read_csv(PH / "b12b_summary.csv", index_col=0)["value"]  # mixed column: area_code is text
+    b12b_area = b12b["area_code"]
+    b12b = pd.to_numeric(b12b.drop("area_code"))
+    b12c = pd.read_csv(PH / "b12c_zone_deciles.csv").set_index("decile")
+    b12d = pd.read_csv(PH / "b12c_zone_segment_dm.csv").set_index("hypothesis")
     split = pd.read_csv(TAB / "dm_regime_split.csv").set_index("subset")
-    support = pd.read_csv(TAB / "feature_support.csv", index_col=0)
+    support =pd.read_csv(TAB / "feature_support.csv", index_col=0)
 
     raw = b1[b1["arm"] == "raw"].set_index("model")
     resc = b1[b1["arm"] == "exog1"].set_index("model")
@@ -315,6 +324,33 @@ def main() -> None:
     fr17 = b11a.loc["Jan-Feb 2017 (2017-01-01..2017-02-28)"]
     assert fr16 > fr17 > 0
 
+    # b12 phase 2 (v15; pre-registered sensitivity analyses A, B, C; post hoc): every clause of T1-T6
+    bs_base, bs_b1, bs_sc = b12a.loc["baseline"], b12a.loc["B1_ramp"], b12a.loc["B1_scaled"]
+    bs_vs = b12a.loc["B1_scaled vs B1_ramp (two-sided DM)"]
+    # T1: "the % change stays the same", "significant after Holm", "not distinguishable"
+    assert round(bs_sc["pct_vs_base"], 2) == round(bs_b1["pct_vs_base"], 2)
+    assert bs_sc["p_holm_family8"] < 0.05 and bs_vs["p_two_sided"] > 0.05
+    # B1 row reproduces 4-8 (Table phys-ablation): MAE 5.7811, Holm 0.0003
+    assert round(bs_b1["mae"], 4) == 5.7811 and round(bs_b1["p_holm_family7"], 4) == 0.0003
+    assert bs_b1["p_holm_family8"] == bs_b1["p_holm_family7"]
+    # T2: "most of it is a level offset"; "at most X % ... (regime is the largest)"; small share
+    assert b12b["e_load_bias_gw"] > 0.9 * b12b["e_load_mae_gw"]
+    sh_both = {m: float(b12b[f"share_both_{m}_entsoe_bins"]) for m in ("regime", "LEAR", "LGBM")}
+    assert max(sh_both, key=sh_both.get) == "regime" and max(sh_both.values()) < 0.05
+    assert b12b_area == "10Y1001A1001A83F"
+    # T3: flat middle, two steep ends; regime-aware error the same; both end rankings survive Holm
+    zs, zmid = b12c["slope_eur_mwh_per_gw"], b12c.loc[3:8]
+    zra = "mae_Ensemble (regime-aware)"
+    assert zs.loc[1] > zmid["slope_eur_mwh_per_gw"].max() and zs.loc[10] > zmid["slope_eur_mwh_per_gw"].max()
+    assert b12c.loc[1, zra] > zmid[zra].max() and b12c.loc[10, zra] > zmid[zra].max()
+    assert float(b12c["r_mae_regime_vs_slope"].iloc[0]) > 0.9
+    z_top, z_lstm = b12d.loc["LEAR-LASSO better than LightGBM"], b12d.loc["LEAR-LASSO better than LSTM"]
+    z_bot = b12d.loc["LightGBM better than LEAR-LASSO"]
+    assert z_top["p_holm_two_sided_zone"] < 0.05 and z_bot["p_holm_two_sided_zone"] < 0.05
+    assert z_lstm["p_holm_two_sided_zone"] > 0.05
+    for h in b12d.index:  # the DE-only columns are b8b's own values
+        assert abs(b12d.loc[h, "p_holm_two_sided_de_only"] - b8b.loc[h, "p_holm_two_sided"]) < 1e-12
+
     # ---- macros ------------------------------------------------------------
     ex = b5[b5["family"].str.startswith("exploratory")].set_index("comparison")
     lago = b5[b5["family"].str.startswith("vs Lago")].set_index("comparison")
@@ -476,6 +512,30 @@ def main() -> None:
         # v12 P4 (4-9, b11a): France -> Germany physical flow, Jan-Feb
         "phEpFrFlowRef": f(fr16, 2),
         "phEpFrFlow": f(fr17, 2),
+        # b12 phase 2 (v15): A -- B1 with national-scale load (4-8 T1)
+        "phBsK": f(bs_sc["k"], 3),
+        "phBsPct": f(bs_sc["pct_vs_base"], 2),
+        "phBsHolm": p_cell(bs_sc["p_holm_family8"]),
+        "phBsVsBoneP": f(bs_vs["p_two_sided"], 3),
+        # B -- national load-forecast error (4-9 T2)
+        "phLeMae": f(b12b["e_load_mae_gw"], 2),
+        "phLeBias": f(b12b["e_load_bias_gw"], 2),
+        "phLeShareRegime": f(100 * sh_both["regime"], 1),
+        "phLeShareLear": f(100 * sh_both["LEAR"], 1),
+        "phLeShareLgbm": f(100 * sh_both["LGBM"], 1),
+        # C -- DE+AT price-zone residual load (4-9 T3)
+        "phZnSame": f(100 * b12c["c1_same_decile_share"].iloc[0], 1),
+        "phZnSlopeBot": f(zs.loc[1], 2),
+        "phZnSlopeMidMin": f(zmid["slope_eur_mwh_per_gw"].min(), 2),
+        "phZnSlopeMidMax": f(zmid["slope_eur_mwh_per_gw"].max(), 2),
+        "phZnSlopeTop": f(zs.loc[10], 2),
+        "phZnMaeBot": f(b12c.loc[1, zra], 2),
+        "phZnMaeMidMin": f(zmid[zra].min(), 2),
+        "phZnMaeMidMax": f(zmid[zra].max(), 2),
+        "phZnMaeTop": f(b12c.loc[10, zra], 2),
+        "phZnTopHolm": f(z_top["p_holm_two_sided_zone"]),
+        "phZnBotHolm": f(z_bot["p_holm_two_sided_zone"]),
+        "phZnTopLstmHolm": f(z_lstm["p_holm_two_sided_zone"]),
         # C8 / 5-3: the value Figure 5-1 shows, from the frozen OOD table
         "phRmaeLgbmFrozen": f(frozen_ood.loc["LightGBM", "rMAE"]),
         # v13 (supervisor 1.5): calm-day p of the regime split (Table 4-7), both abstracts
@@ -753,6 +813,87 @@ def main() -> None:
               "lrrrrrrrr",
               r"دهک & بار خالص & هسته‌ای & لیگنیت & زغال‌سنگ & گاز & باد & خورشیدی & تبادل مرزی",
               "\n".join(rows))
+          .replace("\\small\n", "\\footnotesize\n").replace(r"\tabcolsep}{5pt}", r"\tabcolsep}{3pt}"))
+
+    # ---- appendix ه (v15, b12 phase 2): three sensitivity tables, placement [!htb] ----
+    def two(s: str) -> str:
+        return r"\begin{tabular}[b]{@{}c@{}}" + s + r"\end{tabular}"
+
+    rows = [rf"مبنا & {f(bs_base['mae'])} & & & \\",
+            rf"\lr{{B1}} & {f(bs_b1['mae'])} & {f(bs_b1['pct_vs_base'], 2)} & "
+            rf"{p_cell(bs_b1['p_one_sided_vs_base'])} & {p_cell(bs_b1['p_holm_family8'])} \\",
+            rf"\lr{{B1}} در مقیاس سراسری & {f(bs_sc['mae'])} & {f(bs_sc['pct_vs_base'], 2)} & "
+            rf"{p_cell(bs_sc['p_one_sided_vs_base'])} & {p_cell(bs_sc['p_holm_family8'])} \\",
+            r"\midrule",
+            rf"\multicolumn{{5}}{{l}}{{ضریب \lr{{k}}: {f(bs_sc['k'], 3)}؛ \lr{{p}} دوطرفه \lr{{B1}} در مقیاس سراسری "
+            rf"در برابر \lr{{B1}}: {f(bs_vs['p_two_sided'], 3)}}} \\"]
+    write("app_b12_b1_scaled.tex", HEADER.format(src="reports/posthoc/b12a_b1_scaled.csv")
+          + table_float(
+              "tab:app-b1-scaled",
+              r"تحلیل تکمیلی پس از تثبیت: بلوک \lr{B1} با بار ناحیه‌ای که با ضریب ثابت \lr{k} به مقیاس "
+              r"سراسری برده شده است؛ \lr{k} نسبت میانگین بار سراسری \lr{Energy-Charts} به میانگین پیش‌بینی "
+              r"بار بنچمارک تنها در سال ۲۰۱۵ است. مدل حامل، پنجره ۸۰ روز و آزمون دیبولد-ماریانوی یک‌طرفه "
+              r"«گونه بهتر از مبناست» همان \cref{tab:phys-ablation} است؛ تصحیح هولم بر هفت گونه آن جدول "
+              r"به‌همراه گونه مقیاس‌شده (هشت آزمون) اعمال شده و \lr{p} هولم \lr{B1} با مقدار آن جدول برابر "
+              r"است. سطر آخر مقایسه مستقیم دو گونه است. \lr{MAE} بر حسب یورو بر مگاوات‌ساعت است.",
+              "lrrrr",
+              r"گونه & \lr{MAE} & " + two(r"تغییر نسبت\\ به مبنا (درصد)") + r" & \lr{p} یک‌طرفه & \lr{p} هولم",
+              "\n".join(rows),
+              short=r"تحلیل تکمیلی پس از تثبیت: بلوک \lr{B1} با بار در مقیاس سراسری")
+          .replace("[htbp]", "[!htb]"))
+
+    le_fa = {"regime": "ترکیب رژیم‌محور", "LEAR": r"\lr{LEAR-LASSO}", "LGBM": r"\lr{LightGBM}"}
+    rows = [rf"{le_fa[m]} & " + " & ".join(f(100 * b12b[f"share_{s}_{m}_entsoe_bins"], 1)
+                                            for s in ("re", "load", "both")) + r" \\" for m in le_fa]
+    write("app_b12_load_error.tex", HEADER.format(src="reports/posthoc/b12b_summary.csv")
+          + table_float(
+              "tab:app-load-error",
+              r"تحلیل تکمیلی پس از تثبیت: سهم واریانس خطای علامت‌دار قیمت (درصد) که درون ده دسته بار "
+              r"خالص سمت پیش‌بینی توضیح داده می‌شود، با خطای پیش‌بینی تولید تجدیدپذیر، با خطای پیش‌بینی "
+              r"بار سراسری و با هر دو. خطای بار، بار محقق‌شده منهای پیش‌بینی روز-پیش \lr{ENTSO-E} برای "
+              r"ناحیه آلمان است، پیش‌بینی‌ای که مدل‌های بنچمارک آن را ندیده‌اند؛ دسته‌ها بر پایه همین "
+              r"پیش‌بینی بار منهای پیش‌بینی تولید تجدیدپذیر ساخته شده‌اند. میانگین خطای مطلق بار "
+              + f(b12b["e_load_mae_gw"], 2) + r" و اریبی آن " + f(b12b["e_load_bias_gw"], 2)
+              + r" گیگاوات است؛ پس بیشتر این خطا جابه‌جایی سطح است. داده محقق‌شده پس از رخداد است و "
+              r"تنها برای تبیین خطا به کار رفته است.",
+              "lrrr",
+              r"مدل & " + two(r"خطای پیش‌بینی\\ تولید تجدیدپذیر") + " & "
+              + two(r"خطای پیش‌بینی\\ بار سراسری") + r" & هر دو",
+              "\n".join(rows),
+              short=r"تحلیل تکمیلی پس از تثبیت: سهم خطای پیش‌بینی بار سراسری در خطای قیمت")
+          .replace("[htbp]", "[!htb]"))
+
+    rows = []
+    for k in range(1, 11):
+        z, d = b12c.loc[k], b8a.loc[k]
+        rows.append(rf"{fa_int(k)} & {f(z['rl_mean_gw'], 1)} & {f(d['rl_mean_gw'], 1)} & "
+                    rf"{f(z['slope_eur_mwh_per_gw'], 2)} & {f(d['slope_eur_mwh_per_gw'], 2)} & "
+                    rf"{f(z[zra], 2)} & {f(d[ra], 2)} \\")
+    rows += [r"\midrule",
+             r"\multicolumn{7}{l}{\textbf{آزمون دیبولد-ماریانو در دو انتها (\lr{p} هولم؛ ناحیه و آلمان)}} \\"]
+    for h, r in b12d.iterrows():
+        rows.append(rf"\multicolumn{{5}}{{l}}{{{seg_fa[int(r['decile'])]}: {FA_MODEL[r['better']]} بهتر از "
+                    rf"{FA_MODEL[r['other']]}}} & {p_cell(r['p_holm_two_sided_zone'])} & "
+                    rf"{p_cell(r['p_holm_two_sided_de_only'])} \\")
+    write("app_b12_zone.tex", HEADER.format(src="reports/posthoc/b12c_zone_deciles.csv, b12c_zone_segment_dm.csv, "
+                                                "b8a_merit_order_deciles.csv")
+          + table_float(
+              "tab:app-zone",
+              r"تحلیل تکمیلی پس از تثبیت: منحنی ترتیب شایستگی تجربی با بار خالص کل ناحیه قیمتی (آلمان و "
+              r"اتریش؛ بار منهای تولید بادی و خورشیدی هر دو کشور) در کنار بار خالص فقط آلمان "
+              r"(\cref{fig:pe-merit-order}). لوکزامبورگ، با حدود یک درصد بار ناحیه، کنار گذاشته شده است؛ "
+              r"داده اتریش از \lr{Energy-Charts} است. دهک‌ها برای هر ستون جداگانه ساخته شده‌اند. شیب بر "
+              r"حسب یورو بر مگاوات‌ساعت به‌ازای هر گیگاوات و \lr{MAE} بر حسب یورو بر مگاوات‌ساعت است. "
+              r"بخش دوم همان چهار آزمون \cref{tab:pe-segment-dm} است، با تصحیح هولم-بونفرونی بر چهار "
+              r"آزمون دوطرفه.",
+              "lrrrrrr",
+              r"& \multicolumn{2}{c}{" + two(r"میانگین بار خالص\\ (گیگاوات)") + r"} & \multicolumn{2}{c}{شیب منحنی} & "
+              r"\multicolumn{2}{c}{" + two(r"\lr{MAE} ترکیب\\ رژیم‌محور") + r"} \\" "\n"
+              r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}" "\n"
+              r"دهک & ناحیه & آلمان & ناحیه & آلمان & ناحیه & آلمان",
+              "\n".join(rows),
+              short=r"تحلیل تکمیلی پس از تثبیت: منحنی ترتیب شایستگی با بار خالص کل ناحیه قیمتی")
+          .replace("[htbp]", "[!htb]")
           .replace("\\small\n", "\\footnotesize\n").replace(r"\tabcolsep}{5pt}", r"\tabcolsep}{3pt}"))
 
     # ---- 4-6: SHAP shares --------------------------------------------------
