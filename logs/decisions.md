@@ -5955,3 +5955,18 @@ combination"; mid-paragraph float moved. New generator scripts/paper/make_paper_
 Cover letter (docs/audit, untracked) D1-D4 updated. Not done: C1 (EUR/MW-yr macro), C2 (contributions as prose),
 abstract wording. Gates B, A, H, W (body 3858, captions 1518, appendix 240, total 5616), M, T, F, R, X pass; 30 pp.
 No thesis pages banked: journal-article work.
+
+## 2026-11-06 — paper IEEE conference version v1 (author request: IEEE Xplore template, stay within free pages)
+
+Author supplied the IEEE conference LaTeX template (IEEE-conference-template-062824, IEEEtran.cls v1.8b) and
+IEEEtranBST2 (IEEEtran.bst); both zips identical to their Extracted Papers copies. Author chose: 6 pages including
+references, venue "IEEE Xplore" (no specific conference). New folder paper_ieee/ (paper_epsr/ untouched), condensed
+from EPSR v1.3: same macros (numbers, numbers_v3, numbers_v4 copied), same bib, tab_results and tab_value only;
+new 164-word abstract (IEEE format; the EPSR abstract was too long for 6 pages). Three figures redrawn at one-column
+width (8.8 cm, 7-7.5 pt text) by scripts/paper/make_ieee_figs.py from frozen CSVs (gate: 24 plotted values equal
+macros) -> reports/figures/27-29_*_col_en and paper_ieee/fig_*_col.pdf; the EPSR figures would print near 5 pt in a
+column. Dropped for length: regime figure, stress-decile, transfer, negative-price, value and ranks figures, tab
+negative/ood/zone/windows, SHAP and window appendices. Claim discipline as EPSR (rules 2-11). Gates: B (0 errors,
+0 undefined refs/cites, 0 ??, 0 overfull), P6 (5 pages), A (164), M (CC BY 4.0 allowed as in EPSR), T, R (23 keys),
+X pass. Not yet: author names/affiliation, conference-specific copyright notice, repository DOI. No thesis pages
+banked: journal/conference article work.
