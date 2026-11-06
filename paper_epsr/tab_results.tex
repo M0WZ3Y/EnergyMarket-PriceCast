@@ -1,0 +1,19 @@
+\begin{table*}[t]\centering\small
+\caption{Test-period accuracy on EPEX-DE (2016-01-04 to 2017-12-31; 728 daily origins, 17{,}472 hours). MAE and RMSE in EUR/MWh; sMAPE in \%; rMAE relative to the weekly naive forecast. Daily baseload is the mean of the 24 hourly prices; \emph{direct} models forecast it as a scalar target, \emph{aggregated} averages the 24 hourly forecasts. Ensembles combine hourly members and therefore have no direct arm. Best value per column in bold.}\label{tab:results}
+\begin{tabular}{l rrrr @{\hspace{14pt}} rr @{\hspace{14pt}} rr}
+\toprule
+ & \multicolumn{4}{c}{Hourly (24-vector)} & \multicolumn{2}{c}{Daily, direct} & \multicolumn{2}{c}{Daily, aggregated}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Model & MAE & RMSE & sMAPE & rMAE & MAE & rMAE & MAE & rMAE\\
+\midrule
+Naive (similar day) & 7.750 & 13.257 & 28.595 & 0.849 & 6.357 & 0.795 & 6.357 & 0.795\\
+SARIMAX & 4.351 & 7.117 & 18.035 & 0.477 & 3.198 & 0.400 & 3.269 & 0.409\\
+LEAR-LASSO & 3.899 & \textbf{6.475} & 16.657 & 0.427 & \textbf{2.899} & \textbf{0.362} & 2.839 & 0.355\\
+LightGBM & 3.968 & 7.502 & 15.722 & 0.435 & 3.301 & 0.413 & 2.993 & 0.374\\
+LSTM & 3.873 & 7.020 & 15.599 & 0.424 & 3.175 & 0.397 & 2.780 & 0.348\\
+\midrule
+Static ensemble & 3.574 & 6.610 & 14.671 & 0.392 & -- & -- & 2.677 & 0.335\\
+Regime-aware ensemble & \textbf{3.557} & 6.557 & \textbf{14.644} & \textbf{0.390} & -- & -- & \textbf{2.648} & \textbf{0.331}\\
+\bottomrule
+\end{tabular}
+\end{table*}

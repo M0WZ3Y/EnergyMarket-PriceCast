@@ -5890,3 +5890,24 @@ sentence precedes it; the sentence was replaced in place and the outages sentenc
 Gates: P1, M (only ۲۰۱۵ typed), T, G3, B (197 pp, 0 errors/undefined; body still 1-154), map
 regenerated (4-10 and the English abstract moved one page), A (seven UNREVIEWED lines). No pages
 banked: revision of existing units, awaiting author review.
+
+## 2026-11-06 — paper EPSR v1 (docs/audit/paper_epsr_for_claude_code.md, T0-T7)
+
+Target journal moved to Electric Power Systems Research; new manuscript in paper_epsr/, paper/ (Applied
+Energy v2) untouched. Framing is system-operation first (merit-order state, flexibility scheduling,
+structural change); model comparison is the evaluation basis. Abstract and five highlights verbatim
+from the brief section 4.2. Numbers: numbers.tex (v2, copied) + numbers_v3.tex (make_paper_numbers_v3.py,
+61 macros); tables generated (tab_ood_v3, tab_zone, tab_ood_windows new). Figures: make_paper_figs_v3.py,
+make_fig_ranks.py, make_epsr_graphical_abstract.py; all five renders pixel-identical to
+docs/audit/reference; fig_ranks_values.csv equals the reference (max abs diff 0). Bibliography merged by
+key (41 + 15 + 9 = 65, no duplicates). Gates: P2/P1/C, fig_regime, fig_ranks, B, A (243), H, W (body 3629,
+captions 1192, appendix 240, total 5061), M, T, F, R all pass. Judgment calls: (1) gate M allows two prose
+decimals outside rule 1's literal list, "CC BY 4.0" (licence version, required by the brief) and the
+k-grid {3,2.5,2,1.5} (design constant of the validation rule); (2) layout-only additions not in the given
+preamble: \emergencystretch=3em, local \tabcolsep (2.5pt tab_results, 3pt tab_zone) around \input,
+fig_merit capped at height 0.84\textheight (prints at ~0.90 of native, smallest font ~7.2 pt) because at
+\textwidth it was 44 pt too tall for the page; (3) numeric \citet prints no author names, so those three
+citations name the authors in text; (4) uniejewski_vst_2026 cited for variance-stabilising transformations
+(its title), not for "recalibration", to stay title-level. Body is ~3.6k words against ~5.9k of section
+budgets; within limits, room to expand. elsarticle defaults to US Letter (textwidth 15.6 cm). main.pdf
+not committed (same as paper/). No thesis pages banked: journal-article work, not thesis text.

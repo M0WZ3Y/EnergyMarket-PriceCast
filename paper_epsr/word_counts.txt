@@ -1,0 +1,6 @@
+EPSR word counts (texcount; paper_epsr/main.tex)
+(a) body text, Introduction to Conclusions (text + headings, no captions/tables): 3629
+(b) captions (figures and generated tables, body + appendix): 1192
+(c) appendix text (text + headings, no captions/tables): 240
+(a)+(b)+(c): 5061  (limit 7000; (a) limit 6000)
+abstract (not included above): 243  (limit 250)

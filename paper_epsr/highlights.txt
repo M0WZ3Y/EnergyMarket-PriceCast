@@ -1,0 +1,5 @@
+Price forecast errors peak at both steep ends of the German merit order
+The linear model wins at high residual load, the tree model at low residual load
+Renewable and load forecast errors explain at most 3% of the error variance
+Statistically tied forecasters differ in battery scheduling value
+Frozen models fail on 2026 data mainly through a price-level bias
