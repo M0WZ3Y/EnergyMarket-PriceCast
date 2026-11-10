@@ -6028,3 +6028,20 @@ mhnazari@nri.ac.ir) added as the middle IEEEtran author block, matching EPSR v1.
 split in two ("Amirkabir University of Technology" / "(Tehran Polytechnic)") so the three blocks sit in one row
 instead of wrapping. Front matter only; 6 pp unchanged; 0 errors, 0 undefined references/citations, 0 overfull;
 sha256 fce34378c82248b78713e434c05ed56ed91183b19448bccbe87be193c745be42. The two pre-existing "Font shape OT1/ptm/m/scit undefined" warnings are unchanged from HEAD.
+
+## 2026-11-10 — SGC2026 conference deliverables: LaTeX package and Word version (author request)
+
+The author supplied the conference templates in "Extracted Papers/Confrence template/" (IEEE conference LaTeX
+template 062824, whose IEEEtran.cls is byte-identical to paper_ieee's, and the IEEE A4 Word template with the
+"16th Smart Grid Conference (SGC2026)" header). Delivered there, not in git (public repo):
+(1) SGC2026_Azimpour_Nazari_Hosseinian_LaTeX/ (+ .zip): paper_ieee sources (main.tex, cls, bst, bib, bbl,
+numbers*.tex, tab_results.tex, ten fig_*_col.pdf) and the compiled PDF; test-compiled from a clean copy without the
+.bbl: 0 errors, 0 undefined, 6 pp, PDF text identical to paper_ieee/main.pdf.
+(2) SGC2026_Azimpour_Nazari_Hosseinian.docx built by the new scripts/paper/make_ieee_docx.py inside the Word
+template (its styles, Strict OOXML namespaces, A4 margins, 1/3/2-column sections; Table I in a one-column band as
+the template instructs). Numbers are the macros expanded verbatim; figure/table/section numbers from main.aux and
+citation numbers + reference list from main.bbl, so they match the PDF; figures are the column PDFs at 300 dpi.
+Script gate: exits non-zero on any unresolved label/citation or leftover LaTeX command. Opened and exported by MS Word
+(COM): 6 pages, rendered and inspected page by page; fixed a figure caption split across columns (keepLines) and the
+first author block offset. The template's first-page copyright footer placeholder is left for the conference.
+The EPSR Word version is not made yet (conference first, per author).
