@@ -6070,3 +6070,10 @@ table: competitors LGBM/SVR/KNN/BPNN, PJM 2018-2019, 28 test days; docx: CNN-LST
 framework (abstract supports the hybrid/probabilistic part); Poggi — old: SARIMA/ARIMA/XGBoost/LSTM,
 data on request; docx: wavelet + ARIMA/SARIMA + neural nets, short test windows. The paragraph after
 the table still speaks of «این شش جنبه / این شش معیار», which referred to the old table's columns.
+
+## 2026-11-10 — Table 2-1 back to portrait (author)
+
+Author: landscape pages not wanted. Table 2-1 is now three portrait longtables under one number
+(study column + columns 2-6, 7-11, 12-15), pp. 34-39; pdflscape removed. 203 pp (body +6 vs v15).
+Narrow-column fixes only: Markov-Switching -> Markov Switching, ARIMA/SARIMA and GBT/LightGBM -> 'و',
+SARIMAX orders split into two math groups, Llorente's (Encoder-Decoder/Self-Attention) given in Persian.
