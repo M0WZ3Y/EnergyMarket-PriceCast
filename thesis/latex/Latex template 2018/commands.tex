@@ -17,6 +17,10 @@
 % loaded before it.
 \usepackage{booktabs}
 \usepackage{multirow}
+% 2026-11-10: longtable/pdflscape for the landscape table 2-1 (before xepersian).
+% Do not add `array`: this bidi version then fails on \UseMathForPositioningText in every tabular.
+\usepackage{longtable}
+\usepackage{pdflscape}
 \usepackage{color}
 %بسته‌ای برای تنظیم فاصله عمودی خط‌های متن
 \usepackage{setspace}

@@ -6045,3 +6045,28 @@ Script gate: exits non-zero on any unresolved label/citation or leftover LaTeX c
 (COM): 6 pages, rendered and inspected page by page; fixed a figure caption split across columns (keepLines) and the
 first author block offset. The template's first-page copyright footer placeholder is left for the conference.
 The EPSR Word version is not made yet (conference first, per author).
+
+## 2026-11-10 — Table 2-1 (tab:gap) rebuilt from LITREV.docx
+
+Author request: rewrite table 2-1 (p. 34) with the headers of LITREV.docx. The docx table (15 columns,
+13 studies incl. this thesis) replaces the old 7-column, 7-study table. 15 columns cannot fit a portrait
+page, so it is set as two landscape longtables (pdflscape + longtable, loaded before xepersian; `array`
+deliberately NOT loaded: with this bidi version it breaks every tabular on \UseMathForPositioningText),
+single-spaced, footnotesize, parbox cells. Part 1 = study + columns 2-8, part 2 = study + columns 9-15,
+one table number. Body grows by 8 pages (pp. 34-41 landscape; 197 -> 205 pp); every page after p. 33
+moves by +8, so Thesis_wiring/RESPONSE_LETTER_PAGE_MAP.md is stale until the next snapshot reruns
+make_response_page_map.py.
+Cleaning only, no new claims: "[cite: n]" and trailing " 1 ." chatbot artefacts removed; Word OMML
+equations restored (L_1, lambda, d-1..d-7, S_12, R^2, simplex weights, tau); bracketed numbers mapped to
+\cite keys; typos (سالaه, درصدي, پرُبُعد, ۱بعدی); en dash -> «تا» (no glyph in B Nazanin);
+«جدول د-۲» -> \cref{tab:app-shap-selection}. Decimals from frozen files: 3.5569 / 2.6484
+results_canonical.csv, 3.4135 lago_comparison.csv (our recomputation), 62.6989 evaluation.yaml,
+\phEffStrPct. Correction: the docx lists LEAR Ensemble 3.6091 as a Lago 2021 reported result; the paper
+prints 3.955 and 3.6091 is this thesis's recomputation (4-5-2), so the number was dropped and DNN Ensemble
+uses the printed 3.413.
+NOT verified against the papers (author's content). Conflicts with the old, approved table to check:
+Ghelasi & Ziel — old table lists MLP and XGBoost, docx says no tree/neural models; Zhang 2020 — old
+table: competitors LGBM/SVR/KNN/BPNN, PJM 2018-2019, 28 test days; docx: CNN-LSTM point + interval
+framework (abstract supports the hybrid/probabilistic part); Poggi — old: SARIMA/ARIMA/XGBoost/LSTM,
+data on request; docx: wavelet + ARIMA/SARIMA + neural nets, short test windows. The paragraph after
+the table still speaks of «این شش جنبه / این شش معیار», which referred to the old table's columns.
