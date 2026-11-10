@@ -6012,3 +6012,11 @@ changed from "Faculty of Electrical Engineering / Amirkabir University of Techno
 Mohammad Azimpour (corresponding, m.azimpour@aut.ac.ir), S. Hossein Hosseinian (hosseinian@aut.ac.ir). Author to
 confirm against the supervisor's recent papers so the affiliation string is identical everywhere. Builds: IEEE 6 pp,
 EPSR 30 pp, 0 errors/undefined/??/overfull. No text or numbers changed.
+
+## 2026-11-10 — paper EPSR v1.4: second author added (author request)
+
+Mohammad Hassan Nazari added as the middle author (order: Azimpour, Nazari, Hosseinian), affiliation
+"Smart Control Systems Department, Niroo Research Institute (NRI), Tehran, Iran", e-mail mhnazari@nri.ac.ir,
+as given by the author. Front matter only; no text or number changed. Built on 23d1f5e (EPSR author names from
+another session). Gates B, A, H, W (5616), M, T, R, X pass; 30 pp; sha256 39848f7ae3909b1825a613999ffc9197b657f8165d6007edbcb99f55c3d8b283. The CRediT statement and the
+IEEE conference version are not changed (author decision). No thesis pages banked: journal-article work.
