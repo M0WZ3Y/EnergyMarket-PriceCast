@@ -6020,3 +6020,11 @@ Mohammad Hassan Nazari added as the middle author (order: Azimpour, Nazari, Hoss
 as given by the author. Front matter only; no text or number changed. Built on 23d1f5e (EPSR author names from
 another session). Gates B, A, H, W (5616), M, T, R, X pass; 30 pp; sha256 39848f7ae3909b1825a613999ffc9197b657f8165d6007edbcb99f55c3d8b283. The CRediT statement and the
 IEEE conference version are not changed (author decision). No thesis pages banked: journal-article work.
+
+## 2026-11-10 — paper IEEE v3.2: second author added (author request)
+
+Mohammad Hassan Nazari (Smart Control Systems Department, Niroo Research Institute (NRI), Tehran, Iran;
+mhnazari@nri.ac.ir) added as the middle IEEEtran author block, matching EPSR v1.4. The AUT affiliation line is
+split in two ("Amirkabir University of Technology" / "(Tehran Polytechnic)") so the three blocks sit in one row
+instead of wrapping. Front matter only; 6 pp unchanged; 0 errors, 0 undefined references/citations, 0 overfull;
+sha256 fce34378c82248b78713e434c05ed56ed91183b19448bccbe87be193c745be42. The two pre-existing "Font shape OT1/ptm/m/scit undefined" warnings are unchanged from HEAD.
