@@ -87,6 +87,18 @@ def test_writing_ahead_buys_slack(tmp_path):
     assert not blocked
 
 
+def test_debt_is_evaluated_as_of_now_ignoring_rows_dated_after_it(tmp_path):
+    """`now` is a point in time: pages banked after it did not exist yet.
+    Counting them let a later 40-page row erase debt retroactively, which is
+    what broke the repo-ledger check below once pages were banked."""
+    path = _ledger(tmp_path, BLOCKED + [("2026-09-01", 40.0, "written later")])
+    ledger = ledger_gate.read_ledger(path)
+    assert ledger_gate.page_debt(ledger, NOW) == 6.0
+    blocked, why = ledger_gate.evaluate(ledger, now=NOW)
+    assert blocked and "0 banked" in why
+    assert ledger_gate.page_debt(ledger, datetime(2026, 9, 2, 12, 0)) < 0
+
+
 def test_the_repo_ledger_is_blocking_today():
     """The state that motivated the gate must actually trip it.
 

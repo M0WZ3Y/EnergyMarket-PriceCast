@@ -6096,3 +6096,18 @@ Fixes found while checking the app:
 Pre-existing failures, not from this change: test_regressions_hygiene stress-threshold check
 (scripts/thesis/make_litrev_table.py hardcodes 62.6989) and test_ledger_gate repo-ledger check.
 Pages: no thesis pages banked — tool maintenance, nothing for the thesis text.
+
+## 2026-11-26 — Two failing tests fixed (both were real defects)
+
+- Ledger gate: page_debt() took the LAST ledger row's running total whatever `now` was, so
+  evaluating a past date credited pages banked later. test_the_repo_ledger_is_blocking_today
+  (pinned to 2026-08-27, 0 pages then) had failed since the first pages were banked
+  (2026-09-06). New banked_as_of(ledger, now) uses the latest row dated on/before `now`; the
+  block reason reports the same value. Live behaviour today is unchanged (not blocked, 154 banked).
+  New test: rows dated after `now` are ignored.
+- scripts/thesis/make_litrev_table.py hardcoded the regime threshold 62.6989 (T3 hygiene rule).
+  It now reads configs/evaluation.yaml; the FIX match against the docx text doubles as a check
+  that LITREV.docx agrees with the config. Verified: run on LITREV.docx, both the committed and
+  the new script write a lit_review_comparison.tex byte-identical to the tracked one.
+Suite: 640 passed offline (7 network deselected), 0 failed.
+Pages: none banked — test/tooling maintenance.

@@ -109,7 +109,17 @@ def page_debt(ledger: list[dict], now: datetime | None = None) -> float:
     if not ledger:
         return WEEKLY_PAGE_QUOTA * DEBT_BLOCK_WEEKS
     weeks = max(0, (now.date() - ledger[0]["date"]).days // 7)
-    return WEEKLY_PAGE_QUOTA * weeks - ledger[-1]["pages_banked"]
+    return WEEKLY_PAGE_QUOTA * weeks - banked_as_of(ledger, now)
+
+
+def banked_as_of(ledger: list[dict], now: datetime) -> float:
+    """The running total on the latest row dated on or before `now`.
+
+    Rows dated after `now` are ignored: evaluating a past date must not
+    credit pages that were banked later.
+    """
+    past = [r for r in ledger if r["date"] <= now.date()]
+    return past[-1]["pages_banked"] if past else 0.0
 
 
 def evaluate(ledger: list[dict], now: datetime | None = None) -> tuple[bool, str]:
@@ -137,7 +147,7 @@ def evaluate(ledger: list[dict], now: datetime | None = None) -> tuple[bool, str
         return True, (
             f"{debt:g} template pages behind quota "
             f"({WEEKLY_PAGE_QUOTA:g}/week accruing since {ledger[0]['date']}; "
-            f"{ledger[-1]['pages_banked']:g} banked)"
+            f"{banked_as_of(ledger, now):g} banked)"
         )
 
     return False, ""
