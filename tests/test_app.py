@@ -405,3 +405,16 @@ def test_loaded_model_predicts_what_the_fitted_one_did(tmp_path, model):
         forecast_for_day(df, target, model).forecast,
         forecast_for_day(df, target, restored).forecast,
     )
+
+
+def test_the_streamlit_page_runs_end_to_end_on_the_demo_source():
+    """Executes app/pricecast.py itself (offline, demo source). The helper tests
+    above never import the page module, so a syntax or wiring error there --
+    e.g. a broken string literal -- would otherwise pass the whole suite."""
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app" / "pricecast.py"),
+                           default_timeout=120)
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert len(at.metric) >= 1

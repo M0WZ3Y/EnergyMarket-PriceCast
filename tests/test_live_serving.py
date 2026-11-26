@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from app.forecast_service import forecast_for_day
-from app.live_service import PREV_DAY_PRICE, ServedModel, staleness_days
+from app.live_service import PREV_DAY_PRICE, ServedModel, is_in_sample, staleness_days
 
 Y_COLS = [f"y_h{h:02d}" for h in range(24)]
 
@@ -110,3 +110,27 @@ def test_exante_forecast_ignores_target_day_wind_solar():
     # and the same member on the shadow variant DOES see it (the test can fail)
     shadow = ServedModel(rung="R3", model="E", kind="single", members={"E": [_EchoAllFeatures()]})
     assert not forecast_day(published, target, shadow).forecast.equals(a)
+
+
+def _fitted_through(fit_end: str) -> ServedModel:
+    return ServedModel(rung="R3", model="LEAR-LASSO", kind="single", members={}, fit_end=fit_end)
+
+
+@pytest.mark.parametrize("day,expected", [
+    ("2026-11-26", True),   # inside the calibration window
+    ("2026-11-27", True),   # the last fitted day itself: the refit saw its prices
+    ("2026-11-28", False),  # the first day after the fit: a genuine forecast
+])
+def test_in_sample_is_any_day_up_to_and_including_fit_end(day, expected):
+    assert is_in_sample(pd.Timestamp(day), _fitted_through("2026-11-27")) is expected
+
+
+def test_in_sample_ignores_the_hour_and_timezone_of_the_target_day():
+    served = _fitted_through("2026-11-27")
+    assert is_in_sample(pd.Timestamp("2026-11-27 23:00"), served) is True
+    assert is_in_sample(pd.Timestamp("2026-11-27", tz="UTC"), served) is True
+    assert is_in_sample(pd.Timestamp("2026-11-28", tz="UTC"), served) is False
+
+
+def test_in_sample_is_false_when_the_fit_end_is_unknown():
+    assert is_in_sample(pd.Timestamp("2026-11-27"), _fitted_through("")) is False

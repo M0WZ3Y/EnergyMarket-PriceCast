@@ -119,6 +119,21 @@ def staleness_days(served: ServedModel, today: pd.Timestamp | None = None) -> in
     return int((today - pd.Timestamp(served.fit_end)).days)
 
 
+def is_in_sample(target_day: pd.Timestamp, served: ServedModel) -> bool:
+    """True when the served model was fitted on this day's prices (day <= fit_end).
+
+    A refit runs through the last day with complete prices, which is the latest
+    day the app can score -- so its error there is a training error, not a
+    forecast score. Calendar-day comparison: hour and timezone are dropped.
+    """
+    if not served.fit_end:
+        return False
+    day = pd.Timestamp(target_day)
+    if day.tzinfo is not None:
+        day = day.tz_localize(None)
+    return day.normalize() <= pd.Timestamp(served.fit_end).normalize()
+
+
 def history_frame(recent: pd.DataFrame | None = None) -> pd.DataFrame:
     """Pinned snapshot + live cache (+ `recent`), later sources win on overlap."""
     parts = [pd.read_csv(SNAPSHOT, index_col=0, parse_dates=True)]

@@ -6077,3 +6077,22 @@ Author: landscape pages not wanted. Table 2-1 is now three portrait longtables u
 (study column + columns 2-6, 7-11, 12-15), pp. 34-39; pdflscape removed. 203 pp (body +6 vs v15).
 Narrow-column fixes only: Markov-Switching -> Markov Switching, ARIMA/SARIMA and GBT/LightGBM -> 'و',
 SARIMAX orders split into two math groups, Llorente's (Encoder-Decoder/Self-Attention) given in Persian.
+
+## 2026-11-26 — PriceCast: live model refreshed; in-sample flag and ENTSO-E error message
+
+Served v2 model was 11 days stale (fit_end 2026-11-15); refreshed both variants with
+scripts/refresh_live_model.py (shadow R3, exante R3x, regime-aware ensemble) — fit_end now
+2026-11-27 (the D+1 auction had cleared). models/live/ is gitignored; nothing frozen touched.
+Fixes found while checking the app:
+- After a refit, the default ENTSO-E view (latest day with prices) is the last fitted day, so its
+  MAE is a training error (24.04 vs. 32.82 genuinely out of sample on the old model). New
+  `is_in_sample(target_day, served)` in app/live_service.py (day <= fit_end, calendar-day
+  comparison); the page warns above the metrics when it holds. v2 only: the frozen v1 model's
+  fit end is not stored in its metadata, and the demo/live sources are 2026 data anyway.
+- ENTSO-E fetch failures said "The Energy-Charts API did not answer", and the ENTSO-E spinner said
+  "Fetching from Energy-Charts". Own strings now (EN + FA), distinguishing 5xx from 401.
+- A broken string literal in pricecast.py passed the whole suite: no test executed the page.
+  Added an offline AppTest smoke test on the demo source (tests/test_app.py).
+Pre-existing failures, not from this change: test_regressions_hygiene stress-threshold check
+(scripts/thesis/make_litrev_table.py hardcodes 62.6989) and test_ledger_gate repo-ledger check.
+Pages: no thesis pages banked — tool maintenance, nothing for the thesis text.

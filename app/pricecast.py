@@ -57,6 +57,7 @@ from app.live_service import (
     fetch_recent,
     forecast_day,
     history_frame,
+    is_in_sample,
     load_served,
     staleness_days,
     v2_context,
@@ -74,6 +75,7 @@ STRINGS = {
         "spinner_model": "Loading the frozen model…",
         "spinner_demo": "Loading the cached demo window…",
         "spinner_live": "Fetching from Energy-Charts…",
+        "spinner_entsoe": "Fetching from ENTSO-E…",
         "spinner_forecast": "Forecasting…",
         "source_label": "Data source",
         "src_demo": "Cached demo (offline)",
@@ -83,6 +85,13 @@ STRINGS = {
         "v2_note": "v2 model: {rung} / {model}, refitted through {fit_end}. On the {n_days}-day 2026 "
         "test window it scored rMAE {rmae:.3f} (MAE {mae:.2f} EUR/MWh) -- rMAE below 1 beats a weekly naive forecast.",
         "v2_stale": "The served model is {age} days old; run scripts/refresh_live_model.py.",
+        "in_sample": "**This day is in-sample.** The served model was refitted through {fit_end} "
+        "and saw this day's prices in training, so the error below is a training error, not a "
+        "forecast score. Pick a day after {fit_end} for a genuine out-of-sample check.",
+        "api_down_entsoe": "The ENTSO-E Transparency Platform did not answer: {exc}\n\n"
+        "A 5xx status is the platform failing under load, not your network: try again in a "
+        "minute. A 401 means ENTSOE_API_TOKEN is missing or wrong. Either way, **{demo}** "
+        "carries on with the committed 2026 window.",
         "v2_unavailable": "Live ENTSO-E needs ENTSOE_API_TOKEN and a fitted model (scripts/refresh_live_model.py).",
         "warning": "**These forecasts are not accurate on current prices, and that is "
         "a finding, not a bug.** The model is frozen on 2017-12-31 market "
@@ -137,6 +146,7 @@ STRINGS = {
         "spinner_model": "در حال بارگذاری مدل تثبیت‌شده…",
         "spinner_demo": "در حال بارگذاری داده نمایشی ذخیره‌شده…",
         "spinner_live": "در حال دریافت داده از Energy-Charts…",
+        "spinner_entsoe": "در حال دریافت داده از ENTSO-E…",
         "spinner_forecast": "در حال پیش‌بینی…",
         "source_label": "منبع داده",
         "src_demo": "داده نمایشی ذخیره‌شده (برون‌خط)",
@@ -146,6 +156,13 @@ STRINGS = {
         "v2_note": "مدل نسخه ۲: {rung} / {model}، بازآموزی‌شده تا {fit_end}. در پنجره آزمون ۲۰۲۶ ({n_days} روز) "
         "rMAE برابر {rmae:.3f} و MAE برابر {mae:.2f} یورو/مگاوات‌ساعت به دست آورد؛ rMAE کمتر از ۱ یعنی بهتر از پیش‌بینی ساده هفتگی.",
         "v2_stale": "مدل در حال سرویس {age} روز عمر دارد؛ scripts/refresh_live_model.py را اجرا کنید.",
+        "in_sample": "**این روز درون نمونه آموزشی است.** مدل در حال سرویس تا {fit_end} بازآموزی "
+        "شده و قیمت‌های همین روز را در آموزش دیده است؛ پس خطای زیر خطای برازش است، نه نمره "
+        "پیش‌بینی. برای سنجش واقعی، روزی پس از {fit_end} را انتخاب کنید.",
+        "api_down_entsoe": "پلتفرم شفافیت ENTSO-E پاسخ نداد: {exc}\n\n"
+        "کد وضعیت 5xx یعنی خطای سمت سرور این پلتفرم زیر بار است، نه شبکه شما؛ یک دقیقه "
+        "بعد دوباره تلاش کنید. کد 401 یعنی ENTSOE_API_TOKEN تنظیم نشده یا نادرست است. در هر "
+        "دو حالت، گزینه **{demo}** کار را با داده ثبت‌شده سال ۲۰۲۶ ادامه می‌دهد.",
         "v2_unavailable": "منبع ENTSO-E زنده به ENTSOE_API_TOKEN و یک مدل آموزش‌دیده (scripts/refresh_live_model.py) نیاز دارد.",
         "warning": "این پیش‌بینی‌ها بر قیمت‌های جاری دقیق نیستند. مدل بر شرایط بازار تا "
         "۳۱ دسامبر ۲۰۱۷ تثبیت شده است و بر داده زنده سال ۲۰۲۶ مقدار {rMAE} آن "
@@ -297,7 +314,7 @@ def _served():
     return load_served()
 
 
-@st.cache_data(ttl=1800, show_spinner=S["spinner_live"])
+@st.cache_data(ttl=1800, show_spinner=S["spinner_entsoe"])
 def _live_entsoe() -> pd.DataFrame:
     return history_frame(fetch_recent(days_back=14))
 
@@ -398,7 +415,7 @@ def _load_data(source: str):
         try:
             return _live_entsoe(), None
         except Exception as exc:  # noqa: BLE001 -- message is already token-redacted
-            return None, t("api_down", exc=exc, demo=t("src_demo"))
+            return None, t("api_down_entsoe", exc=exc, demo=t("src_demo"))
 
     # Live
     default_target = pd.Timestamp.now('UTC').normalize().tz_localize(None)
@@ -471,6 +488,10 @@ def main() -> None:
         return
 
     st.plotly_chart(_chart(result, pd.Timestamp(target)), width="stretch")
+
+    # A refit runs through the latest scoreable day, so the default view is in-sample.
+    if v2 and result.actual is not None and is_in_sample(pd.Timestamp(target), _served()):
+        st.warning(t("in_sample", fit_end=day_label(_served().fit_end)), icon="⚠️")
 
     left, mid, right = st.columns(3)
     left.metric(t("m_forecast"), f"{result.forecast.mean():.2f}")
