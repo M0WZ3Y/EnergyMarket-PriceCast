@@ -6111,3 +6111,15 @@ Pages: no thesis pages banked — tool maintenance, nothing for the thesis text.
   the new script write a lit_review_comparison.tex byte-identical to the tracked one.
 Suite: 640 passed offline (7 network deselected), 0 failed.
 Pages: none banked — test/tooling maintenance.
+
+## 2026-12-05 — PriceCast: live model refreshed (weekly); R4 still not run
+
+Served v2 model was 8 days stale (fit_end 2026-11-27, past the app's 7-day warning). Refit both
+variants with scripts/refresh_live_model.py: shadow R3 and ex-ante R3x, regime-aware ensemble,
+selection unchanged; fit_end now 2026-12-05 (12-06 auction not yet cleared at 07:16Z).
+models/live/ is gitignored; nothing frozen touched. Offline suite 640 passed (7 network
+deselected); app health ok and the default page renders with no exceptions (AppTest).
+R4 (scripts/tune_live.py, LightGBM + LSTM, 50 trials each) remains unrun: no configs/tuned/live/
+exists on any branch. Author chose refresh-only today; R4 would re-score the selection and could
+change the served pick, so it stays a separate decision.
+Pages: none banked — tool maintenance, nothing for the thesis text.
