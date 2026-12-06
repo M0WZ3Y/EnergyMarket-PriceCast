@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-06 00:29 CET",
+ "generated_at": "2026-12-06 01:13 CET",
  "target_day": "2026-12-07",
  "forecast": null,
  "forecasts": {
@@ -8,7 +8,7 @@
  },
  "pending_reason": "Tomorrow's load forecast (A65) is not published yet.",
  "stale": true,
- "model_age_days": 48,
+ "model_age_days": 49,
  "recent": [
   {
    "ts": "2026-12-04 00:00",
