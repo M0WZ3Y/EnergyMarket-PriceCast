@@ -1,10 +1,8 @@
 {
- "last_run": "2026-12-08 16:27",
+ "last_run": "2026-12-08 17:03",
  "last_exit": 0,
- "last_success": "2026-12-08 16:27",
+ "last_success": "2026-12-08 17:03",
  "next_run": null,
- "alerts": [
-  "Run finished but fetch failed: ENTSO-E request failed (A44): HTTPError: 599 Server Error: status code 599"
- ],
+ "alerts": [],
  "timezone": "Europe/Berlin"
 }
