@@ -6123,3 +6123,16 @@ R4 (scripts/tune_live.py, LightGBM + LSTM, 50 trials each) remains unrun: no con
 exists on any branch. Author chose refresh-only today; R4 would re-score the selection and could
 change the served pick, so it stays a separate decision.
 Pages: none banked — tool maintenance, nothing for the thesis text.
+
+## 2026-12-09 — PriceCast MVP taken offline (author request)
+
+Author asked to take the MVP off the web and stop the servers.
+- PC: all 12 "PriceCast *" Windows scheduled tasks (11 daily slots + weekly refresh) DISABLED,
+  not deleted; re-enable with `Get-ScheduledTask 'PriceCast*' | Enable-ScheduledTask`.
+- pricecast-de.surge.sh: torn down (`surge teardown`, PC's Surge account).
+- pricecast-de-cloud.surge.sh: NOT torn down from here — owned by the Surge account behind the
+  repo's SURGE_LOGIN/SURGE_TOKEN secrets, and the GitHub Actions workflow (pricecast.yml, 16
+  daily crons on main) would republish it anyway. Pending author action on GitHub: disable the
+  workflow, then tear the cloud domain down with that account (or let the workflow do it).
+Code, models/live/ and the pricecast-live state branch are untouched; nothing frozen affected.
+Pages: none banked — infrastructure shutdown, nothing for the thesis text.
