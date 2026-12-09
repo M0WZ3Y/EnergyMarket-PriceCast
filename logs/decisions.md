@@ -6134,5 +6134,8 @@ Author asked to take the MVP off the web and stop the servers.
   repo's SURGE_LOGIN/SURGE_TOKEN secrets, and the GitHub Actions workflow (pricecast.yml, 16
   daily crons on main) would republish it anyway. Pending author action on GitHub: disable the
   workflow, then tear the cloud domain down with that account (or let the workflow do it).
+- Later the same day: cron `schedule:` block removed from .github/workflows/pricecast.yml on main
+  and pushed (workflow_dispatch kept), so no more cloud runs fire. The cloud domain still serves
+  its last page until it is torn down with the SURGE_LOGIN account.
 Code, models/live/ and the pricecast-live state branch are untouched; nothing frozen affected.
 Pages: none banked — infrastructure shutdown, nothing for the thesis text.

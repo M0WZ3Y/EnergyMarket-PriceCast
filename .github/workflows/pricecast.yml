@@ -5,31 +5,8 @@ name: PriceCast daily
 # out and commits state back to; main itself is never written by a run.
 # ci/pricecast.yml is the source; the copy on main must match it (Task 6).
 on:
-  schedule:
-    # UTC, no DST. Berlin = UTC+2 (CEST) / UTC+1 (CET). Off the hour: GitHub
-    # delays on-the-hour schedules most. Gate closure is 12:00 Berlin (10:00 UTC
-    # in CEST, 11:00 UTC in CET); shadow runs after A69 (due 18:00 Berlin).
-    # GitHub fired every morning cron 4.6-5.7 h late on 2026-10-20..23, so no
-    # run landed before gate closure (logs/decisions.md 2026-10-23). The 00:20-
-    # 04:50 slots exist to absorb that delay. A run that lands before A65 is
-    # published issues nothing (daily_run waits for its inputs) and raises no
-    # alert, so the early slots are harmless if the delay ever disappears.
-    - cron: "20 0 * * *"
-    - cron: "5 1 * * *"
-    - cron: "50 1 * * *"
-    - cron: "35 2 * * *"
-    - cron: "20 3 * * *"
-    - cron: "5 4 * * *"
-    - cron: "50 4 * * *"
-    - cron: "50 5 * * *"
-    - cron: "50 6 * * *"
-    - cron: "35 7 * * *"
-    - cron: "20 8 * * *"
-    - cron: "5 9 * * *"
-    - cron: "50 16 * * *"
-    - cron: "35 17 * * *"
-    - cron: "20 18 * * *"
-    - cron: "5 19 * * *"
+  # schedule removed 2026-12-09: PriceCast MVP taken offline (logs/decisions.md).
+  # Restore the cron block from git history to bring the cloud run back.
   workflow_dispatch: {}
 concurrency: { group: pricecast, cancel-in-progress: false }
 permissions: { contents: write }
