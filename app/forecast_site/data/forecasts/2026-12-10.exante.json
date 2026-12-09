@@ -1,0 +1,251 @@
+{
+ "target_day": "2026-12-10",
+ "generated_at": "2026-12-09 12:46 CET",
+ "status": "shadow",
+ "provisional": false,
+ "variant": "exante",
+ "model": {
+  "rung": "R3x",
+  "name": "Ensemble (regime-aware)",
+  "fit_end": "2026-10-18"
+ },
+ "band": {
+  "method": "rolling",
+  "window_days": 91,
+  "pooled": false,
+  "from": "2026-08-17",
+  "through": "2026-12-09"
+ },
+ "hourly": [
+  {
+   "hour": 0,
+   "forecast": 153.16,
+   "lo": 135.94,
+   "hi": 174.47
+  },
+  {
+   "hour": 1,
+   "forecast": 149.25,
+   "lo": 127.31,
+   "hi": 170.79
+  },
+  {
+   "hour": 2,
+   "forecast": 145.02,
+   "lo": 121.96,
+   "hi": 168.51
+  },
+  {
+   "hour": 3,
+   "forecast": 141.32,
+   "lo": 119.03,
+   "hi": 168.96
+  },
+  {
+   "hour": 4,
+   "forecast": 141.6,
+   "lo": 117.92,
+   "hi": 172.34
+  },
+  {
+   "hour": 5,
+   "forecast": 146.91,
+   "lo": 122.56,
+   "hi": 181.02
+  },
+  {
+   "hour": 6,
+   "forecast": 172.37,
+   "lo": 139.88,
+   "hi": 222.33
+  },
+  {
+   "hour": 7,
+   "forecast": 206.53,
+   "lo": 174.56,
+   "hi": 256.54
+  },
+  {
+   "hour": 8,
+   "forecast": 242.09,
+   "lo": 191.17,
+   "hi": 300.0
+  },
+  {
+   "hour": 9,
+   "forecast": 233.59,
+   "lo": 169.13,
+   "hi": 289.69
+  },
+  {
+   "hour": 10,
+   "forecast": 201.8,
+   "lo": 148.82,
+   "hi": 271.51
+  },
+  {
+   "hour": 11,
+   "forecast": 175.96,
+   "lo": 119.29,
+   "hi": 258.03
+  },
+  {
+   "hour": 12,
+   "forecast": 154.77,
+   "lo": 98.46,
+   "hi": 250.38
+  },
+  {
+   "hour": 13,
+   "forecast": 151.1,
+   "lo": 101.26,
+   "hi": 245.02
+  },
+  {
+   "hour": 14,
+   "forecast": 147.26,
+   "lo": 101.13,
+   "hi": 243.86
+  },
+  {
+   "hour": 15,
+   "forecast": 158.09,
+   "lo": 109.68,
+   "hi": 262.38
+  },
+  {
+   "hour": 16,
+   "forecast": 171.94,
+   "lo": 112.62,
+   "hi": 271.48
+  },
+  {
+   "hour": 17,
+   "forecast": 201.27,
+   "lo": 143.53,
+   "hi": 293.56
+  },
+  {
+   "hour": 18,
+   "forecast": 201.77,
+   "lo": 153.77,
+   "hi": 301.33
+  },
+  {
+   "hour": 19,
+   "forecast": 201.05,
+   "lo": 160.35,
+   "hi": 311.77
+  },
+  {
+   "hour": 20,
+   "forecast": 187.65,
+   "lo": 158.23,
+   "hi": 297.65
+  },
+  {
+   "hour": 21,
+   "forecast": 177.18,
+   "lo": 151.99,
+   "hi": 270.59
+  },
+  {
+   "hour": 22,
+   "forecast": 175.14,
+   "lo": 153.48,
+   "hi": 247.59
+  },
+  {
+   "hour": 23,
+   "forecast": 159.35,
+   "lo": 130.7,
+   "hi": 228.29
+  }
+ ],
+ "summary": {
+  "baseload": 174.84,
+  "peak": 186.72,
+  "offpeak": 162.96,
+  "min_hour": 3,
+  "min": 141.32,
+  "max_hour": 8,
+  "max": 242.09,
+  "negative_hours": []
+ },
+ "opportunities": {
+  "cheapest_hour": {
+   "hour": 3,
+   "price": 141.32
+  },
+  "cheapest_2h": {
+   "start": 3,
+   "end": 5,
+   "mean": 141.46
+  },
+  "cheapest_4h": {
+   "start": 2,
+   "end": 6,
+   "mean": 143.71
+  },
+  "dearest_2h": {
+   "start": 8,
+   "end": 10,
+   "mean": 237.84
+  },
+  "spread_2h": 96.38
+ },
+ "inputs": {
+  "load_mw": [
+   19359.9,
+   18657.6,
+   18390.0,
+   18430.3,
+   18941.4,
+   20350.2,
+   22528.0,
+   24544.2,
+   25699.4,
+   26099.0,
+   26354.7,
+   26627.5,
+   26708.3,
+   26501.9,
+   26145.3,
+   25923.6,
+   25970.4,
+   26165.3,
+   26184.4,
+   25663.0,
+   24624.3,
+   23307.1,
+   21878.5,
+   20456.3
+  ],
+  "wind_solar_mw": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ }
+}
